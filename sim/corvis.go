@@ -12,7 +12,7 @@ import (
 
 // Luftstoß und Augenlagerung (kalibriert am gesunden 35-jährigen Standardauge, siehe Handbuch).
 var (
-	PuffPeakMmHg = 55.0 // Spitzendruck am Apex
+	PuffPeakMmHg = 58.0 // Spitzendruck am Apex
 	PuffSigmaMm  = 1.3  // räumliche Breite (σ)
 	PuffCenterMs = 12.0 // zeitliche Spitze
 	PuffWidthMs  = 5.0  // zeitliche Breite (σ, Gauß)
@@ -24,8 +24,8 @@ var (
 	CorvisDtMs   = 0.2  // Zeitschritt (implizit)
 	CorvisDebug  = false
 	// IOP aus der A1-Zeit (Kalibrierung am Referenzauge) und biomechanisch korrigiert
-	NCTa, NCTb                     = -45.34, 7.876                   // IOPnct = a + b · A1-Zeit (ms)
-	BIOPc0, BIOPc1, BIOPc2, BIOPc3 = -47.95, 8.203, -0.0529, -0.1074 // bIOP = c0 + c1·A1 + c2·(CCT−545) + c3·(Alter−35)
+	NCTa, NCTb                     = -44.28, 7.839                   // IOPnct = a + b · A1-Zeit (ms)
+	BIOPc0, BIOPc1, BIOPc2, BIOPc3 = -46.97, 8.181, -0.0525, -0.1108 // bIOP = c0 + c1·A1 + c2·(CCT−545) + c3·(Alter−35)
 )
 
 // CorvisFrame: horizontales Profil der Vorderfläche (Laborsystem) zu einem Zeitpunkt.

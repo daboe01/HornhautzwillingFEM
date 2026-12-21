@@ -310,6 +310,23 @@ func (md *Model) Solve(x []Vec, maxIt int, tol float64) (int, float64) {
 					}
 				}
 			}
+			// Gleitlager: K = k (I − d dᵀ)
+			if md.SlideDir != nil {
+				for i, d := range md.SlideDir {
+					if d == (Vec{}) || m.Fixed[i] {
+						continue
+					}
+					for q := 0; q < 3; q++ {
+						for r := 0; r < 3; r++ {
+							v := -md.SlideK * d[q] * d[r]
+							if q == r {
+								v += md.SlideK
+							}
+							B.addTo(3*p[i]+q, 3*p[i]+r, v)
+						}
+					}
+				}
+			}
 			// Platte
 			if md.Plate != nil {
 				for i := 0; i < N; i++ {

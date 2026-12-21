@@ -240,6 +240,11 @@ func Simulate(cfg cornea.Config) (*Result, error) {
 	kv("KmaxZonalMean 1 mm (dpt)", pair(b.T.ZM1, a.T.ZM1, f2, P, ""))
 	kv("KmaxZonalMean 3 mm (dpt)", pair(b.T.ZM3, a.T.ZM3, f2, P, ""))
 	kv("KmaxZonalMean 5 mm (dpt)", pair(b.T.ZM5, a.T.ZM5, f2, P, ""))
+	if P {
+		if d, ar := OffConeDZ(b.T, a.T); ar > 1 {
+			kv("Δ Krümmung außerhalb des Konus (dpt, 6 mm)", strings.Replace(fmt.Sprintf("%+.2f", d), ".", ",", 1))
+		}
+	}
 	kv("Sim-K steil / flach (dpt, 3-mm-Zone)", f2(b.T.Ks)+" / "+f2(b.T.Kf)+map[bool]string{true: "  →  " + f2(a.T.Ks) + " / " + f2(a.T.Kf), false: ""}[P])
 	kv("Hornhautastigmatismus (dpt × Achse °)", f2(b.T.Cyl)+" × "+f0(b.T.Axis)+map[bool]string{true: "  →  " + f2(a.T.Cyl) + " × " + f0(a.T.Axis), false: ""}[P])
 	kv("Zentrale Dicke (µm)", pair(b.T.CCT, a.T.CCT, f0, P, ""))

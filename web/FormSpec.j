@@ -51,6 +51,7 @@ function AZFormTabs()
         ["sec", "Numerik"],
         ["num", "Ringe des Gitters (Anzahl)", "numerics.rings", [10, 30]],
         ["num", "Meridiane des Gitters (Anzahl)", "numerics.meridians", [24, 64]],
+        ["pop", "Lagerung am Limbus", "numerics.boundary", [["slide", "gleitend (radial zur Bezugssphäre, Standard)"], ["fixed", "fest eingespannt"]]],
         ["note", "Feinere Gitter rechnen genauer, aber länger (Kalibrierung mit 20 × 40)."]
     ]]);
 

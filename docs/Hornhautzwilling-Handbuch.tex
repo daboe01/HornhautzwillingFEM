@@ -148,7 +148,7 @@ dichter) trägt die Mittelfläche; Vorder- und Rückfläche ergeben sich über d
 
 \section{Material}
 Jedes Dreieck hat zwölf Schichten über die Dicke. Matrix: inkompressibles Neo-Hooke-Material
-($\mu=\SI{0,030}{MPa}$). Kollagen: Faserfamilien nach Holzapfel-Gasser-Ogden,
+($\mu=\SI{0,10}{MPa}$). Kollagen: Faserfamilien nach Holzapfel-Gasser-Ogden,
 $W_f = \frac{k_1}{2k_2}\bigl(e^{k_2 E^2}-1\bigr)$ mit $E = I_4-1$, nur unter Zug (mit glattem Übergang),
 $k_1 = \SI{0,70}{MPa}$, $k_2 = 1000$. Zentral liegen die Fasern nasal-temporal und superior-inferior,
 zum Limbus hin zunehmend zirkulär. $k_1$ nimmt von vorn nach hinten auf 38\,\% ab (Nambiar et al.\ 2023,
@@ -157,9 +157,12 @@ wie bei Frigelli et al.\ 2026). Das Epithel trägt keinen Zug. Das Kollagen vers
 
 \section{Schale und Löser}
 Membran: Dreiecke mit konstanter Dehnung (total Lagrange) mit den über die Dicke integrierten Steifigkeiten.
-Biegung: diskrete Schale (Diederwinkel je Innenkante), Biegesteifigkeit aus den Schichten; die Fasern tragen nur
-30\,\% zur Biegesteifigkeit bei, weil Lamellen unter Druck kaum Last aufnehmen (Modellannahme). Last: Augeninnendruck
-als Folgelast, am Limbus fest gelagert. Gleichgewicht mit einem Newton-Verfahren (Tangente elementweise numerisch,
+Biegung: diskrete Schale (Diederwinkel je Innenkante), Biegesteifigkeit aus den Schichten; Fasern und Matrix tragen
+je nur 30\,\% zur Biegesteifigkeit bei, weil Lamellen unter Druck kaum Last aufnehmen und gegeneinander gleiten
+(Modellannahme). Last: Augeninnendruck als Folgelast. \textbf{Limbus:} Standard ist eine gleitende Lagerung wie bei
+Frigelli et al.\ (IOVS 2025): Die Randknoten dürfen sich nur in Richtung zum Mittelpunkt der Bezugssphäre
+(Radius $337{,}5/K$) bewegen, quer dazu hält sie eine steife Feder ($\SI{100}{N/mm}$). Unter \ui{Numerik} lässt sich die
+feste Einspannung wählen. Gleichgewicht mit einem Newton-Verfahren (Tangente elementweise numerisch,
 Bandmatrix nach Umnummerierung der Meridiane, Faktorisierung wird wiederverwendet), Druck-Volumen-Kopplung als
 Rang-1-Anteil.
 
@@ -201,6 +204,41 @@ sind Modellannahmen. Neue Biegesteifigkeit entsteht in der belasteten Lage (Vern
 Unter 400\,µm Stroma warnt das Programm (Endothelschutz); unter 330\,µm wird die Wirkung halbiert
 (Modellannahme nach Hafezi 2011 und Lohmüller 2025).
 
+\textbf{Sättigung:} Bei starker Versteifung nähert sich die vernetzte Kappe ihrer spannungsfreien Form; die Abflachung
+wächst dann kaum noch. Im Zwilling flacht Dextran-Riboflavin ($\eta=1{,}47$) etwa gleich stark ab wie Dresden
+($-1{,}19$ gegenüber $-1{,}23$\,dpt), obwohl die vordere Steifigkeit größer ist (×9,4 gegenüber ×6,5);
+30\,mW/cm² flacht weniger ab ($-0{,}99$\,dpt, \texttt{TestCXLProtokolle}).
+
+\subsection*{Standard- und individualisiertes CXL (IOVS 2025)}
+Frigelli et al.\ haben 40 Patienten nachgerechnet: Standard-CXL (9\,mW/cm², 9-mm-Zone zentriert) flachte
+KmaxMean3 klinisch um $-0{,}33$\,dpt ab, ELZA-PACE um $-1{,}33$\,dpt; ihr FEM ergab $-0{,}56$, Standard auf den Konus
+zentriert $-0{,}49$ und ELZA $-1{,}51$\,dpt. Höherer IOP und schwächerer Konus verstärkten die Abflachung. Außerhalb des
+Konus steilte die Hornhaut nach ELZA klinisch um $+2{,}2$\,dpt auf (FEM $+1{,}18$), nach Standard-CXL nicht (FEM $-0{,}71$).
+Das Programm zeigt dazu die Kennzahl \ui{Δ Krümmung außerhalb des Konus}: mittlere Änderung der tangentialen
+Krümmung in der 6-mm-Zone mehr als 2\,mm vom Kmax entfernt (eigene Abgrenzung, im Paper nicht genau festgelegt).
+Am Standardfall der Prüfung (Stadium 2,6, Konus 2\,mm unten, $\alpha = 2{,}33$, 28 Jahre) ergibt der Zwilling Standard
+$-0{,}79$, ELZA $-1{,}55$\,dpt (Verhältnis 0,51 gegenüber 0,37 im FEM-Paper), außerhalb des Konus $-0{,}63$ bzw.\
+$-0{,}04$\,dpt, ELZA bei 13/20\,mmHg $-1{,}42$/$-1{,}78$\,dpt (\texttt{TestCXLStandardVsIndividualisiert}). Die Richtung
+stimmt überall; das Aufsteilen außerhalb des Konus nach ELZA ist schwächer als im Paper. Zur Abstimmung wurde die
+Matrix von 0,03 auf 0,10\,MPa versteift (kleinere Standardwirkung, sonst $-1{,}5$\,dpt) und die gleitende Lagerung
+eingeführt. Ein gleichmäßig statt gaußförmig versteifter 4-mm-Fleck ergäbe $-4$\,dpt und wurde verworfen.
+
+\subsection*{Hydratation während der Behandlung (Sci Rep 2024/2025)}
+Frigelli, Büchler und Kling (Sci Rep 2024) haben die Dehnung von Schweinehornhäuten mit OCE alle 20\,s gemessen. Ab
+etwa 10\,min nach UV-Beginn verdichtet sich bei Dresden-CXL das vordere Stroma bis 200\,µm Tiefe (axial $-2{,}5$\,‰
+vorn bis $+4$\,‰ hinten, Nulldurchgang bei 40\,\% der Dicke), was in keiner Kontrollgruppe auftrat. PBS ließ das
+vordere Stroma in 20\,min um 3,7\,\% quellen, MeM mit 7\,\% Dextran in 45\,min um 11,3\,\% entquellen, mit 5\,\% Dextran blieb
+es fast gleich ($-1{,}8$\,\%); das hintere Stroma quoll in allen Fällen. Der Zwilling übernimmt daraus zwei Hinweise:
+\begin{itemize}[leftmargin=*]
+  \item Die Riboflavinlösung ändert die Dicke während der Behandlung (Faktor aus Lohmüller 2025, Tab.~4, ex vivo ohne
+        Endothelpumpe, also obere Schranke): ohne Zusatz ×1,31, HPMC ×1,24, Dextran ×0,77. Unter Kennzahlen → Modell steht
+        die geschätzte Stromadicke; fällt sie mit Dextran unter 400\,µm, warnt das Programm (\texttt{TestCXLHydratation}).
+  \item Bei UV-Dauer unter 10\,min (18 und 30\,mW/cm²) weist das Programm darauf hin, dass die sauerstoffabhängige
+        Verdichtung erst nach etwa 10\,min einsetzt – passend zur geringeren Wirksamkeit dieser Protokolle.
+\end{itemize}
+Die Verdichtung selbst wird nicht als Eigendehnung gerechnet: Gemessen ist nur die axiale Komponente (wenige µm),
+die Wirkung in der Fläche ist unbekannt (Kapitel~\ref{kap:grenzen}).
+
 \begin{achtung}
 Die CXL-Rechnung zeigt Zusammenhänge; sie ist keine Planung einer individualisierten Behandlung.
 \end{achtung}
@@ -233,7 +271,7 @@ dass ein 40-jähriges Auge mit 520\,µm bei 15\,mmHg genau 15\,mmHg misst (Goldm
 \end{figure}
 
 \section{Corvis ST}
-Der Luftstoß ist ein räumlich und zeitlich gaußförmiger Druck (Spitze 55\,mmHg am Apex, $\sigma=1{,}3$\,mm,
+Der Luftstoß ist ein räumlich und zeitlich gaußförmiger Druck (Spitze 58\,mmHg am Apex, $\sigma=1{,}3$\,mm,
 Maximum bei 12\,ms, $\sigma_t = 5$\,ms). Gerechnet wird implizit (Newmark, 0,2\,ms) mit Hornhautmasse, mitbewegtem
 Kammerwasser, viskoser Dämpfung, Druck-Volumen-Kopplung und einer gedämpft federnden Augenbewegung. A1 und A2 sind
 die Zeitpunkte, an denen die zentrale Krümmung (Fit über ±1\,mm) das Vorzeichen wechselt. Die
@@ -256,7 +294,7 @@ größerer Radius in der höchsten Konkavität.}
 \section{Nanoindentation}
 Surrogatmodell nach Lohmüller et al.\ 2025: $E_\text{HZ} = (E_\text{flat} + a\,T^b)\,(1+\gamma\,(g-1))$ mit
 der Membrankraft $T$ der Schale am Messort, dem Flatmount-Wert $E_\text{flat}=\SI{32,65}{kPa}$ und dem
-Steifigkeitsverhältnis $g$ der vorderen 120\,µm Stroma. $a=1135$, $b=0{,}502$ wurden an Tab.~2 (E$_\text{HZ}$ bei 10–40\,mmHg)
+Steifigkeitsverhältnis $g$ der vorderen 120\,µm Stroma. $a=1154$, $b=0{,}505$ wurden an Tab.~2 (E$_\text{HZ}$ bei 10–40\,mmHg)
 angepasst, $\gamma$ an die Dresden-Wirkung (Tab.~5). Das Kriechen $C_\text{IT}$ hängt über $T^{-0,158}$ vom Druck ab.
 Die viskoelastischen Parameter von Frigelli 2026 ($g_1$, $\tau_1$) ergeben in einem einfachen Hertz-Kriechmodell
 nicht die gemessene Abnahme von $C_\text{IT}$; sie wurden deshalb nicht verwendet.
@@ -289,7 +327,7 @@ Relaxationsschnitten vom Augendruck abhängt (Vorlage „Relaxationsschnitte: Dr
 Tonometrie in wenigen Sekunden).
 
 Im Modell (Astigmatismus 2,5\,dpt, paarige 60°-Schnitte, 85\,\% Tiefe, Geometrie festgehalten) senken die Schnitte
-den Zylinder bei 10\,mmHg um 0,76\,dpt und bei 30\,mmHg um 0,70\,dpt (\texttt{TestDruckreihe}): Die Wirkung nimmt mit
+den Zylinder bei 10\,mmHg um 0,85\,dpt und bei 30\,mmHg um 0,79\,dpt (\texttt{TestDruckreihe}): Die Wirkung nimmt mit
 steigendem Druck leicht ab, weil das Kollagen mit der Dehnung versteift. Am Schnitt selbst steigt der lokale
 Kmax mit dem Druck deutlich an (klaffende Wunde). Die geringe Druckabhängigkeit der zentralen Wirkung ist ein
 Modellergebnis ohne Wundheilung und ohne Klaffen über die Elementbreite hinaus (Kapitel~\ref{kap:grenzen}).
@@ -334,17 +372,19 @@ Die Tests stehen in \texttt{sim/physics\_test.go}; \texttt{go test ./...} rechne
 \toprule
 Prüfung (Test) & Modell & Referenz \\
 \midrule
-CXL ELZA-PACE am Keratokonus\newline{\scriptsize\texttt{TestCXLFrigelli}} & ΔKmaxZonalMean3 $-1{,}75$\,dpt & klinisch $-1{,}50$ bis $-1{,}76$, FEM $-1{,}57$ bis $-1{,}91$ (Frigelli 2026) \\
-Protokolle\newline{\scriptsize\texttt{TestCXLProtokolle}} & Dextran $-1{,}68$, Dresden $-1{,}66$, 30\,mW $-1{,}21$\,dpt & Reihenfolge wie ΔE$_\text{HZ}$ (Lohmüller 2025) \\
-Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 12,3; 650: 21,9\,mmHg (0,48\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
-Corvis Normalauge\newline{\scriptsize\texttt{TestCorvisVorNachCXL}} & A1 7,65\,ms, A2 21,5\,ms, DA 0,98\,mm & 7,44 / 21,76\,ms, 1,03\,mm (Li 2022) \\
-Corvis vor/nach CXL & A1 7,32 → 8,11\,ms, DA 1,09 → 0,92\,mm, Radius 3,5 → 5,1\,mm & steifere Antwort \\
-Corvis und Dicke\newline{\scriptsize\texttt{TestCorvisHornhautdicke}} & IOPnct 11,9 → 18,4, bIOP 15,2 → 15,0\,mmHg (480 → 610\,µm) & IOPnct 3,1\,mmHg/100\,µm (Joda 2016) \\
-Nanoindentation\newline{\scriptsize\texttt{TestNanoindentation}} & 144 → 174\,kPa (20\,mmHg, Dresden) & 147,9\,kPa; +23,8\,kPa (Lohmüller 2025) \\
-Schnitte/Nähte\newline{\scriptsize\texttt{TestSchnitteUndNaehte}} & Zylinder 2,49 → 1,74 bzw.\ 1,03\,dpt & Richtung \\
-Druckreihe\newline{\scriptsize\texttt{TestDruckreihe}} & Schnitte: Δ Zylinder $-0{,}76$ / $-0{,}73$ / $-0{,}70$\,dpt bei 10/20/30\,mmHg & Richtung \\
-Verlauf\newline{\scriptsize\texttt{TestVerlauf}} & KC +3,3\,dpt/5\,J., mit CXL 0; LASIK PTA 29\,\% stabil, PTA 42\,\% −63\,µm & Richtung \\
-Rezidiv\newline{\scriptsize\texttt{TestRezidivTransplantatrand}} & Kmax am Rand 47,1 → 64,6\,dpt in 8\,J. & Richtung \\
+CXL ELZA-PACE am Keratokonus\newline{\scriptsize\texttt{TestCXLFrigelli}} & ΔKmaxZonalMean3 $-1{,}17$\,dpt & klinisch $-1{,}50$ bis $-1{,}76$, FEM $-1{,}57$ bis $-1{,}91$ (Frigelli 2026) \\
+Standard gegen ELZA\newline{\scriptsize\texttt{TestCXLStandardVs\-Individualisiert}} & $-0{,}79$ / $-1{,}55$\,dpt; außerhalb des Konus $-0{,}63$ / $-0{,}04$\,dpt; ELZA 13/20\,mmHg $-1{,}42$/$-1{,}78$ & FEM $-0{,}56$ / $-1{,}51$; $-0{,}71$ / $+1{,}18$; $-1{,}72$/$-2{,}12$ (IOVS 2025) \\
+Protokolle\newline{\scriptsize\texttt{TestCXLProtokolle}} & Steifigkeit ×9,4 / ×6,5 / ×3,3; ΔZM3 $-1{,}19$ / $-1{,}23$ / $-0{,}99$\,dpt (Dextran/Dresden/30\,mW) & Reihenfolge wie ΔE$_\text{HZ}$ (Lohmüller 2025) \\
+Hydratation\newline{\scriptsize\texttt{TestCXLHydratation}} & 470\,µm CCT: Warnung bei Dextran (×0,77), nicht bei HPMC & Lohmüller 2025 Tab.~4 \\
+Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 12,3; 650: 22,1\,mmHg (0,49\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
+Corvis Normalauge\newline{\scriptsize\texttt{TestCorvisVorNachCXL}} & A1 7,55\,ms, A2 21,4\,ms, DA 1,00\,mm & 7,44 / 21,76\,ms, 1,03\,mm (Li 2022) \\
+Corvis vor/nach CXL & A1 7,22 → 8,11\,ms, DA 1,11 → 0,95\,mm, Radius 3,5 → 4,8\,mm & steifere Antwort \\
+Corvis und Dicke\newline{\scriptsize\texttt{TestCorvisHornhautdicke}} & IOPnct 12,0 → 18,3, bIOP 15,2 → 14,9\,mmHg (480 → 610\,µm) & IOPnct 3,1\,mmHg/100\,µm (Joda 2016) \\
+Nanoindentation\newline{\scriptsize\texttt{TestNanoindentation}} & 143 → 171\,kPa (20\,mmHg, Dresden) & 147,9\,kPa; +23,8\,kPa (Lohmüller 2025) \\
+Schnitte/Nähte\newline{\scriptsize\texttt{TestSchnitteUndNaehte}} & Zylinder 2,49 → 1,64 bzw.\ 1,27\,dpt & Richtung \\
+Druckreihe\newline{\scriptsize\texttt{TestDruckreihe}} & Schnitte: Δ Zylinder $-0{,}85$ / $-0{,}83$ / $-0{,}79$\,dpt bei 10/20/30\,mmHg & Richtung \\
+Verlauf\newline{\scriptsize\texttt{TestVerlauf}} & KC Kmax 50,2 → 55,1\,dpt/5\,J., mit CXL 0; LASIK PTA 29\,\% stabil, PTA 42\,\% 416 → 298\,µm & Richtung \\
+Rezidiv\newline{\scriptsize\texttt{TestRezidivTransplantatrand}} & Kmax am Rand 47,3 → 66,8\,dpt in 8\,J. & Richtung \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -359,8 +399,15 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
 % =====================================================================================
 \chapter{Grenzen}\label{kap:grenzen}
 \begin{itemize}[leftmargin=*]
-  \item Kalibriert an wenigen Literaturdaten: drei Patienten (Frigelli 2026), Spenderhornhäute von
-        75–83-Jährigen (Lohmüller 2025), Normwerte aus einer Kohorte (Li 2022).
+  \item Kalibriert an wenigen Literaturdaten: drei Patienten (Frigelli 2026), 40 Patienten nur als Mittelwerte
+        (Frigelli IOVS 2025), Spenderhornhäute von 75–83-Jährigen (Lohmüller 2025), Normwerte aus einer Kohorte (Li 2022).
+  \item Das Verhältnis Standard-CXL/ELZA-PACE ist mit 0,51 größer als im FEM-Paper (0,37), das Aufsteilen außerhalb des
+        Konus nach ELZA schwächer. Der Preis der Abstimmung auf die 40 IOVS-Patienten: Den Fall aus Frigelli 2026
+        trifft der Zwilling jetzt mit $-1{,}17$ statt klinisch $-1{,}50$ bis $-1{,}76$\,dpt. Die epi-on-Außenzone von ELZA wird wie Standard-CXL gerechnet (wie im Paper).
+  \item Die CXL-bedingte Verdichtung des vorderen Stromas (Sci Rep 2024) und die Quellung durch die Lösungen gehen
+        nicht in die Mechanik ein; die Dickenfaktoren stammen von Schweinehornhäuten bzw.\ Spenderhornhäuten ohne
+        Endothelfunktion und überschätzen die Änderung in vivo. Der klinische Dickenverlust nach CXL (Epithel, PTK)
+        ist damit nicht erklärt.
   \item Goldmann reagiert im Modell etwa doppelt so stark auf die Hornhautdicke wie in Metaanalysen gesunder Augen;
         IOPnct ebenfalls stärker als bei Joda 2016. Nach CXL steigen GAT, IOPnct und bIOP deutlich
         (Beispiel ELZA: +6 bzw.\ +8\,mmHg) – stärker als klinisch berichtet. bIOP korrigiert Dicke und Alter,
@@ -372,7 +419,7 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
   \item Der Verlauf ist eine qualitative Rückkopplungshypothese ohne Biologie (Wundheilung, Epithelremodelling,
         Abflachung über Jahre nach CXL, alters­bedingte Vernetzung).
   \item Viskoelastizität ist nur in der Nanoindentation (phänomenologisch) und als Dämpfung im Luftstoß enthalten.
-  \item Kein Epithelremodelling, keine Hydratation, keine Sklera (Limbus fest gelagert).
+  \item Kein Epithelremodelling, keine Hydratation, keine Sklera (Limbus gleitend gelagert statt Sklera).
 \end{itemize}
 
 % =====================================================================================
@@ -381,6 +428,8 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
 \begin{itemize}[leftmargin=*]
 \item Frigelli M, Lohmüller R, Ariza Gracia MA, et al. Integration of mechanical testing, in vivo optical coherence elastography and personalized finite element modeling to predict geometrical outcomes of corneal cross-linking. Ann Biomed Eng 2026;54:2786--2800. doi:10.1007/s10439-026-04236-0
 \item Lohmüller R, Schlunck G, Bressler B, Böhringer D, Reinhard T, Lang SJ. Nanoindentation under retrocorneal pressure to determine the biomechanical response of the human cornea to accelerated UVA crosslinking and riboflavin osmolarity ex vivo. Sci Rep 2025;15:36509. doi:10.1038/s41598-025-24522-6
+\item Frigelli M, Ariza Gracia MA, Aydemir ME, Torres-Netto EA, Hafezi F, Rozema J, Büchler P, Kling S. Predicting the effects of customized corneal cross-linking on corneal geometry. Invest Ophthalmol Vis Sci 2025;66(12):51. doi:10.1167/iovs.66.12.51
+\item Frigelli M, Büchler P, Kling S. Dynamic evaluation of corneal cross-linking and osmotic diffusion effects using optical coherence elastography. Sci Rep 2024;14:16614. doi:10.1038/s41598-024-67278-1
 \item Nambiar MH, Seiler TG, Senti S, et al. Depth-dependent mechanical properties of the human cornea by uniaxial extension. Exp Eye Res 2023;237:109718. doi:10.1016/j.exer.2023.109718
 \item Gasser TC, Ogden RW, Holzapfel GA. Hyperelastic modelling of arterial layers with distributed collagen fibre orientations. J R Soc Interface 2006;3:15--35. doi:10.1098/rsif.2005.0073
 \item Elsheikh A, Wang D, Brown M, et al. Assessment of corneal biomechanical properties and their variation with age. Curr Eye Res 2007;32:11--19. doi:10.1080/02713680601077145

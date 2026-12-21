@@ -15,13 +15,15 @@ const MMHG = 1.33322e-4
 
 // Kalibrierte Materialkonstanten (siehe Handbuch, Kapitel Kalibrierung).
 var (
-	Mu0      = 0.030 // MPa, Matrix (Neo-Hooke, μ = 2 C10)
+	Mu0      = 0.100 // MPa, Matrix (Neo-Hooke, μ = 2 C10)
 	K10      = 0.70  // MPa, Kollagen k1 (vorn)
 	K20      = 1000. // k2
 	PostFrac = 0.38  // k1 hinten / vorn (Nambiar 2023)
 	NL       = 12    // Schichten über die Dicke
 	KCXLRef  = 16.3  // Steifigkeitsfaktor Dresden-CXL (Frigelli 2026, Tab. 1)
 	EBendFib = 0.3   // Faseranteil an der Biegesteifigkeit (Lamellen tragen Druck kaum)
+	EBendMat = 0.3   // Matrixanteil an der Biegesteifigkeit (Lamellen gleiten, schubweicher Lagenaufbau)
+	EBendCXL = 1.0   // Anteil der CXL-Versteifung in der Biegesteifigkeit (1 = voll, Abflachung kaum empfindlich)
 )
 
 // Layer ist eine Schicht eines Dreiecks.
@@ -296,6 +298,21 @@ func Build(cfg Config) (*Model, error) {
 
 	// Material je Dreieck
 	md := fem.NewModel(mesh)
+	// Lagerung am Limbus
+	switch c.Numerics.Boundary {
+	case "fixed":
+	default:
+		// gleitend: nur radial im Kugelkoordinatensystem um den Krümmungsmittelpunkt (Frigelli 2025/2026)
+		md.SlideDir = make([]fem.Vec, N)
+		md.SlideK = 100
+		Rc := 337.5 / e.KMeanD
+		for j := 0; j < mesh.NM; j++ {
+			n := mesh.Node(mesh.NR, j)
+			mesh.Fixed[n] = false
+			d := fem.Sub(m.Target[n], fem.Vec{0, 0, -Rc})
+			md.SlideDir[n] = fem.Scale(d, 1/fem.Norm(d))
+		}
+	}
 	md.K2 = K20
 	m.Md = md
 	nT := len(mesh.Tris)
@@ -410,7 +427,7 @@ func (m *Model) UpdateMaterial() {
 			k1 := l.K1 * l.Mult * l.Cxl * dm
 			Mm += mu * dz
 			K1m += k1 * dz
-			E := 3*mu + EBendFib*k1
+			E := EBendMat*3*mu + EBendFib*l.K1*l.Mult*(1+(l.Cxl-1)*EBendCXL)*dm
 			Es += E * dz
 			Ez += E * l.Z * dz
 		}
@@ -425,8 +442,7 @@ func (m *Model) UpdateMaterial() {
 			}
 			dz := l.Dz * math.Pow(dm, 0.3)
 			mu := l.Mu * l.MultMu * math.Sqrt(dm)
-			k1 := l.K1 * l.Mult * l.Cxl * dm
-			E := 3*mu + EBendFib*k1
+			E := EBendMat*3*mu + EBendFib*l.K1*l.Mult*(1+(l.Cxl-1)*EBendCXL)*dm
 			D += 4.0 / 3.0 * E * ((l.Z-zn)*(l.Z-zn)*dz + dz*dz*dz/12)
 		}
 		md.El[t].Mm = Mm

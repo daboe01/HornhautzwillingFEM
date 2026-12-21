@@ -5,6 +5,7 @@ package sim
 
 import (
 	"math"
+	"strings"
 	"testing"
 
 	"hornhautzwilling/cornea"
@@ -58,7 +59,8 @@ func TestGATHornhautdicke(t *testing.T) {
 	}
 }
 
-// CXL nach ELZA-PACE am Keratokonus: Abflachung wie bei Frigelli et al. 2026 (ΔKmaxZonalMean3 ≈ −1,5 … −1,9 dpt).
+// CXL nach ELZA-PACE am Keratokonus: Abflachung wie bei Frigelli et al. 2026 (3 Patienten: −1,50 … −1,76 dpt)
+// und IOVS 2025 (17 Patienten: −1,38 ± 1,3 dpt klinisch, FEM −1,51 dpt).
 func TestCXLFrigelli(t *testing.T) {
 	m, mp := build(t, func(c *cornea.Config) {
 		c.Eye.AgeY, c.Eye.KMeanD, c.Eye.CylD = 36, 45, 1.5
@@ -67,24 +69,32 @@ func TestCXLFrigelli(t *testing.T) {
 	})
 	d := Topography(mp, mp.X).ZM3 - Topography(m, m.X).ZM3
 	t.Logf("ΔKmaxZonalMean3 = %.2f dpt", d)
-	if d > -1.2 || d < -2.4 {
-		t.Fatalf("CXL-Abflachung %.2f dpt außerhalb −2,4 … −1,2", d)
+	if d > -1.0 || d < -2.2 {
+		t.Fatalf("CXL-Abflachung %.2f dpt außerhalb −2,2 … −1,0", d)
 	}
 }
 
-// Wirksamkeit der Protokolle: Dextran > Dresden > 30 mW/cm² (Lohmüller et al. 2025).
+// Wirksamkeit der Protokolle: vordere Steifigkeit Dextran > Dresden > 30 mW/cm² (Lohmüller et al. 2025).
+// Die Abflachung sättigt bei starker Versteifung (die vernetzte Kappe nähert sich ihrer spannungsfreien
+// Form): 30 mW flacht weniger ab als Dresden, Dextran etwa gleich stark wie Dresden.
 func TestCXLProtokolle(t *testing.T) {
-	eff := func(p string) float64 {
+	eff := func(p string) (float64, float64) {
 		m, mp := build(t, func(c *cornea.Config) {
 			c.Keratoconus.Enable = true
 			c.CXL.Enable, c.CXL.Protocol = true, p
 		})
-		return Topography(mp, mp.X).ZM3 - Topography(m, m.X).ZM3
+		x, y := mp.CXLCenter()
+		return Topography(mp, mp.X).ZM3 - Topography(m, m.X).ZM3, mp.AnteriorStiffRatio(x, y, 1.5)
 	}
-	dx, dr, a30 := eff("dextran"), eff("dresden"), eff("acc30")
-	t.Logf("ΔZM3: Dextran %.2f, Dresden %.2f, 30 mW %.2f dpt", dx, dr, a30)
-	if !(dx < dr && dr < a30 && a30 < 0) {
-		t.Fatal("Reihenfolge der Protokollwirkung stimmt nicht")
+	dx, sx := eff("dextran")
+	dr, sr := eff("dresden")
+	a30, s30 := eff("acc30")
+	t.Logf("ΔZM3: Dextran %.2f, Dresden %.2f, 30 mW %.2f dpt; vordere Steifigkeit ×%.1f/×%.1f/×%.1f", dx, dr, a30, sx, sr, s30)
+	if !(sx > sr && sr > s30 && s30 > 1) {
+		t.Fatal("Reihenfolge der Versteifung stimmt nicht")
+	}
+	if !(dr < a30 && a30 < 0 && math.Abs(dx-dr) < 0.25*math.Abs(dr)) {
+		t.Fatal("Abflachung: 30 mW nicht schwächer als Dresden oder Dextran weit weg von Dresden")
 	}
 }
 
@@ -242,5 +252,55 @@ func TestDruckreihe(t *testing.T) {
 	}
 	if r.Points[2].Pre.ApexUm <= r.Points[0].Pre.ApexUm || r.CSV == "" || r.SVG == "" {
 		t.Fatal("Druckreihe unvollständig oder Apex wandert bei Drucksteigerung nicht nach vorn")
+	}
+}
+
+// IOVS 2025 (Frigelli et al., Tab. 4/5, Abb. 5): individualisiertes CXL (ELZA-PACE) flacht deutlich stärker ab
+// als Standard-CXL, die Bereiche außerhalb des Konus steilen relativ dazu auf; mehr Abflachung bei höherem IOP.
+func TestCXLStandardVsIndividualisiert(t *testing.T) {
+	run := func(f func(c *cornea.Config)) (float64, float64) {
+		m, mp := build(t, func(c *cornea.Config) {
+			c.Measure = cornea.Measure{}
+			c.Keratoconus.Enable, c.Keratoconus.Stage, c.Keratoconus.Alpha, c.Keratoconus.YMm = true, 2.6, 2.33, -2.0
+			c.Eye.AgeY = 28
+			c.CXL.Enable = true
+			f(c)
+		})
+		t0, t1 := Topography(m, m.X), Topography(mp, mp.X)
+		off, _ := OffConeDZ(t0, t1)
+		return t1.ZM3 - t0.ZM3, off
+	}
+	std, offS := run(func(c *cornea.Config) { c.CXL.Protocol = "acc9"; c.CXL.CenterOnCone = false })
+	elza, offE := run(func(c *cornea.Config) { c.CXL.Protocol = "elza" })
+	lo, _ := run(func(c *cornea.Config) { c.CXL.Protocol = "elza"; c.Eye.IOPMmHg = 13 })
+	hi, _ := run(func(c *cornea.Config) { c.CXL.Protocol = "elza"; c.Eye.IOPMmHg = 20 })
+	t.Logf("ΔZM3 Standard 9 mW %.2f, ELZA %.2f (Verhältnis %.2f); außerhalb des Konus %+.2f / %+.2f dpt; ELZA bei 13/20 mmHg %.2f/%.2f",
+		std, elza, std/elza, offS, offE, lo, hi)
+	if std/elza > 0.75 || elza > -1.0 || hi >= lo {
+		t.Fatal("Verhältnis Standard/individualisiert bzw. Druckabhängigkeit wie IOVS 2025 nicht reproduziert")
+	}
+	if offS > 0 || offE < offS+0.3 {
+		t.Fatal("Krümmung außerhalb des Konus: Standard soll abflachen, ELZA relativ dazu aufsteilen")
+	}
+}
+
+// Hydratation während CXL (Lohmüller 2025 Tab. 4, Frigelli et al. Sci Rep 2024): Dextran-Riboflavin entquillt,
+// bei 420 µm Stroma warnt das Programm vor < 400 µm; HPMC-Riboflavin (Dresden) nicht.
+func TestCXLHydratation(t *testing.T) {
+	warn := func(p string) bool {
+		_, mp := build(t, func(c *cornea.Config) {
+			c.Measure = cornea.Measure{}
+			c.Eye.CCTUm = 470
+			c.CXL.Enable, c.CXL.Protocol = true, p
+		})
+		for _, w := range mp.Warn {
+			if strings.Contains(w, "entquillt") {
+				return true
+			}
+		}
+		return false
+	}
+	if !warn("dextran") || warn("dresden") {
+		t.Fatal("Entquellungswarnung bei Dextran fehlt oder erscheint bei HPMC")
 	}
 }

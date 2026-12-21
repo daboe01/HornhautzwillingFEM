@@ -12,7 +12,7 @@ import (
 
 // GATTearN: Anziehung des Tränenmeniskus (N). Kalibriert so, dass ein 40-jähriges Auge mit
 // 520 µm zentraler Dicke bei 15 mmHg genau 15 mmHg misst (Goldmanns Annahme; Kalibriertest).
-var GATTearN = 0.00798
+var GATTearN = 0.00884
 
 // GATResult: virtuelle Goldmann-Applanation.
 type GATResult struct {

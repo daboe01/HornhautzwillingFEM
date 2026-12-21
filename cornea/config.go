@@ -127,8 +127,9 @@ type Series struct {
 
 // Numerics: Gitter.
 type Numerics struct {
-	Rings     int `json:"rings"`
-	Meridians int `json:"meridians"`
+	Rings     int    `json:"rings"`
+	Meridians int    `json:"meridians"`
+	Boundary  string `json:"boundary"` // Limbus: slide (gleitend radial, Standard) oder fixed
 }
 
 // Default liefert ein gesundes Standardauge ohne Eingriffe.
@@ -144,7 +145,7 @@ func Default() Config {
 		Sutures:     Sutures{AxisDeg: 0, Count: 2, SpacingDeg: 20, RInMm: 3.0, ROutMm: 4.5, TightenUm: 20, Paired: true},
 		Measure:     Measure{GAT: true, Corvis: true, NI: true},
 		Progression: Progression{Years: 5},
-		Numerics:    Numerics{Rings: 20, Meridians: 40},
+		Numerics:    Numerics{Rings: 20, Meridians: 40, Boundary: "slide"},
 		Series:      Series{FromMmHg: 10, ToMmHg: 30, StepMmHg: 5, Mode: "rebuild"},
 	}
 }
@@ -156,21 +157,23 @@ type Protocol struct {
 	DepthUm   float64 // Demarkationstiefe (Annahme/Literatur)
 	EpiOn     bool
 	ELZA      bool
+	UVMin     float64 // UV-Bestrahlungsdauer (min)
+	SwellT2   float64 // Dickenfaktor während der Behandlung (ex vivo Schwein, Lohmüller 2025 Tab. 4); 0 = unbekannt
 }
 
 // Protocols: ΔE_HZ aus den LMEM-Schätzern von Lohmüller et al. 2025 (Tab. 3 und 5) relativ zu
 // 3 mW/cm² mit 0,1 % Riboflavin + 1,1 % HPMC (23,8 kPa). Tiefen: 300 µm Dresden (Frigelli 2026),
 // beschleunigte Protokolle flacher (Modellannahme), ELZA-PACE 400 µm im Konusfleck.
 var Protocols = []Protocol{
-	{"dresden", "Dresden 3 mW/cm² · 30 min · Riboflavin + HPMC", 1.0, 300, false, false},
-	{"iso", "Dresden 3 mW/cm² · Riboflavin 0,1 % ohne Zusatz", 27.64 / 23.82, 300, false, false},
-	{"dextran", "Dresden 3 mW/cm² · Riboflavin + 20 % Dextran", 35.07 / 23.82, 300, false, false},
-	{"acc6", "beschleunigt 6 mW/cm² · 15 min", 27.52 / 23.75, 280, false, false},
-	{"acc9", "beschleunigt 9 mW/cm² · 10 min", 18.74 / 23.75, 250, false, false},
-	{"acc18", "beschleunigt 18 mW/cm² · 5–6 min", 23.52 / 23.75, 200, false, false},
-	{"acc30", "beschleunigt 30 mW/cm² · 3 min", 13.77 / 23.75, 150, false, false},
-	{"epion", "epi-on (transepithelial), Annahme", 0.4, 150, true, false},
-	{"elza", "ELZA-PACE (4 mm 15 J/cm², 9 mm 8,1 J/cm²)", 1.0, 300, false, true},
+	{"dresden", "Dresden 3 mW/cm² · 30 min · Riboflavin + HPMC", 1.0, 300, false, false, 30, 519.13 / 420.25},
+	{"iso", "Dresden 3 mW/cm² · Riboflavin 0,1 % ohne Zusatz", 27.64 / 23.82, 300, false, false, 30, 630.08 / 480.33},
+	{"dextran", "Dresden 3 mW/cm² · Riboflavin + 20 % Dextran", 35.07 / 23.82, 300, false, false, 30, 338.59 / 437.36},
+	{"acc6", "beschleunigt 6 mW/cm² · 15 min", 27.52 / 23.75, 280, false, false, 15, 0},
+	{"acc9", "beschleunigt 9 mW/cm² · 10 min", 18.74 / 23.75, 250, false, false, 10, 0},
+	{"acc18", "beschleunigt 18 mW/cm² · 5–6 min", 23.52 / 23.75, 200, false, false, 5, 0},
+	{"acc30", "beschleunigt 30 mW/cm² · 3 min", 13.77 / 23.75, 150, false, false, 3, 0},
+	{"epion", "epi-on (transepithelial), Annahme", 0.4, 150, true, false, 0, 0},
+	{"elza", "ELZA-PACE (4 mm 14–15 J/cm² epi-off, 9 mm 8,1 J/cm² epi-on)", 1.0, 300, false, true, 0, 0},
 }
 
 // ProtocolByKey sucht ein Protokoll.

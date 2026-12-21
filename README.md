@@ -22,11 +22,16 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
 ## Highlights
 
 - **Crosslinking reproduziert:** k1-Faktor 16,3 (Dresden) nach Frigelli et al., Ann Biomed Eng 2026, Tiefen- und
-  Radialabfall, ELZA-PACE. Am Keratokonus flacht ELZA-PACE im Modell um ΔKmaxZonalMean3 = −1,75 dpt ab
-  (Frigelli: klinisch −1,50 bis −1,76, FEM −1,57 bis −1,91). Weitere Protokolle (Riboflavin-Dextran,
-  beschleunigt 6–30 mW/cm²) sind nach der ΔE_HZ aus Lohmüller et al., Sci Rep 2025 skaliert.
+  Radialabfall, ELZA-PACE; Protokolle (Riboflavin-Dextran, beschleunigt 6–30 mW/cm²) nach der ΔE_HZ aus
+  Lohmüller et al., Sci Rep 2025 skaliert. Gleitende Lagerung am Limbus wie im FEM von Frigelli et al.
+- **Standard- gegen individualisiertes CXL** (Frigelli et al., IOVS 2025): beim exzentrischen Konus flacht Standard-CXL
+  um ΔKmaxZonalMean3 −0,79 dpt ab, ELZA-PACE um −1,55 dpt (Paper-FEM −0,56 / −1,51 dpt); stärker bei höherem IOP.
+  Neue Kennzahl **Krümmungsänderung außerhalb des Konus** (6-mm-Zone). Zwei Vorlagen zum Vergleichen.
+- **Hydratation während CXL** (Frigelli et al., Sci Rep 2024; Lohmüller 2025): geschätzte Stromadicke unter der
+  Riboflavinlösung mit Warnung, wenn Dextran sie unter 400 µm drückt; Hinweis auf die erst nach ≈ 10 min einsetzende
+  Verdichtung bei sehr kurzen Protokollen.
 - **Augendruck und Hornhautdicke:** Goldmann-Applanation als Kontaktrechnung (Tränenfilm, Druck-Volumen-Kopplung):
-  450 µm → 12,3, 520 µm → 15,0, 650 µm → 21,9 mmHg bei wahren 15 mmHg. Corvis-IOPnct steigt mit der Dicke,
+  450 µm → 12,3, 520 µm → 15,0, 650 µm → 22,1 mmHg bei wahren 15 mmHg. Corvis-IOPnct steigt mit der Dicke,
   das modellinterne bIOP korrigiert Dicke und Alter.
 - **Corvis ST vor/nach CXL:** dynamische Luftstoßrechnung mit A1/A2, höchster Konkavität, Peak Distance,
   DA-Verhältnis, integriertem inversem Radius, SP-A1. Nach CXL: A1 später, Deformationsamplitude kleiner,

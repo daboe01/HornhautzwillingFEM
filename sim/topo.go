@@ -28,6 +28,8 @@ type Topo struct {
 	ThinX, ThinY   float64
 	CCT            float64
 	ApexZ          float64
+	XY             [][2]float64 // Grundriss der Knoten (mm)
+	Area           []float64    // Knotenflächen (mm²)
 	Ant            []fem.Vec
 }
 
@@ -134,6 +136,7 @@ func Topography(m *cornea.Model, x []fem.Vec) *Topo {
 		return s / a
 	}
 	T.ZM1, T.ZM3, T.ZM5 = zm(1.0+0.25), zm(3), zm(5)
+	T.XY, T.Area = mesh.XY, area
 	// Sim-K: axiale Krümmung im Ring bei ρ ≈ 1,5 mm, Fit K0 + A cos2θ + B sin2θ
 	var s0, sc, ss, n float64
 	for i := 0; i < N; i++ {
@@ -179,4 +182,26 @@ func Topography(m *cornea.Model, x []fem.Vec) *Topo {
 		T.Elev[i] = (ant[i][2] - (a0 - R + math.Sqrt(math.Max(R*R-r*r, 0)))) * 1000
 	}
 	return T
+}
+
+// OffConeDZ: mittlere Änderung der tangentialen Krümmung in der 6-mm-Zone außerhalb des Konus
+// (Abstand > 2 mm vom präoperativen Kmax), wie „KC-freie Bereiche“ bei Frigelli et al., IOVS 2025.
+// Positiv = Aufsteilen. Zweiter Rückgabewert: Fläche der Auswertezone (mm²).
+func OffConeDZ(pre, post *Topo) (float64, float64) {
+	s, a := 0.0, 0.0
+	for i, xy := range pre.XY {
+		if math.Hypot(xy[0], xy[1]) > 3 || math.Hypot(xy[0]-pre.KmaxX, xy[1]-pre.KmaxY) <= 2 {
+			continue
+		}
+		d := post.Tan[i] - pre.Tan[i]
+		if math.IsNaN(d) {
+			continue
+		}
+		s += d * pre.Area[i]
+		a += pre.Area[i]
+	}
+	if a == 0 {
+		return math.NaN(), 0
+	}
+	return s / a, a
 }

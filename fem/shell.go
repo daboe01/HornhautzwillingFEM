@@ -208,14 +208,18 @@ type Model struct {
 	KFried float64 // Rigiditätskoeffizient (1/µl, log10)
 
 	PlateForce float64
-	mass       []float64
-	lu         *band
-	luW, luG   []float64
-	luBeta     float64
-	luDt       float64
-	ReuseLU    bool // Faktorisierung über Aufrufe hinweg weiterverwenden (Zeitintegration)
-	LastIt     int
-	LastRes    float64
+	// Gleitlager: Knoten mit SlideDir ≠ 0 bewegen sich nur entlang dieser Richtung (Straffeder senkrecht dazu)
+	SlideDir []Vec
+	SlideX0  []Vec
+	SlideK   float64
+	mass     []float64
+	lu       *band
+	luW, luG []float64
+	luBeta   float64
+	luDt     float64
+	ReuseLU  bool // Faktorisierung über Aufrufe hinweg weiterverwenden (Zeitintegration)
+	LastIt   int
+	LastRes  float64
 
 	// Dynamik (Newmark, mittlere Beschleunigung): Trägheits- und Dämpfungskräfte im Residuum
 	Dyn              bool
@@ -243,6 +247,9 @@ func NewModel(m *Mesh) *Model {
 // SetRef übernimmt die Referenzlage und berechnet Elementdaten und Ruhewinkel.
 func (md *Model) SetRef(X []Vec) {
 	copy(md.X, X)
+	if md.SlideDir != nil {
+		md.SlideX0 = Copy(X)
+	}
 	for t, tr := range md.M.Tris {
 		e := &md.El[t]
 		x0, x1, x2 := X[tr[0]], X[tr[1]], X[tr[2]]
@@ -399,6 +406,17 @@ func (md *Model) Forces(x []Vec, f []Vec) {
 		F := scale(d, s.K*(L-s.L0)/L)
 		f[s.A] = add(f[s.A], F)
 		f[s.B] = sub(f[s.B], F)
+	}
+	// Gleitlager
+	if md.SlideDir != nil {
+		for i, d := range md.SlideDir {
+			if d == (Vec{}) {
+				continue
+			}
+			u := sub(x[i], md.SlideX0[i])
+			perp := sub(u, scale(d, dot(u, d)))
+			f[i] = sub(f[i], scale(perp, md.SlideK))
+		}
 	}
 	// Trägheit und Dämpfung
 	if md.Dyn {

@@ -18,6 +18,8 @@ function AZPresets()
         ["Keratokonus Stadium 2 + Dresden-CXL (Verlauf 5 J.)", function(c) { kc(c, 2); c.cxl.enable = true; c.progression.enable = true; }],
         ["Keratokonus + CXL: Corvis vor/nach", function(c) { kc(c, 2.5); c.cxl.enable = true; }],
         ["Keratokonus + ELZA-PACE (wie Frigelli 2026)", function(c) { kc(c, 2.5); c.keratoconus.alpha = 2.36; c.eye.ageY = 36; c.eye.kMeanD = 45; c.eye.cylD = 1.5; c.cxl.enable = true; c.cxl.protocol = "elza"; }],
+        ["Exzentrischer Konus: Standard-CXL 9 mW zentriert (IOVS 2025)", function(c) { kc(c, 2.6); c.keratoconus.alpha = 2.33; c.keratoconus.yMm = -2; c.eye.ageY = 28; c.cxl.enable = true; c.cxl.protocol = "acc9"; c.cxl.centerOnCone = false; c.measure.gat = false; c.measure.corvis = false; c.measure.ni = false; }],
+        ["Exzentrischer Konus: ELZA-PACE auf dem Konus (IOVS 2025)", function(c) { kc(c, 2.6); c.keratoconus.alpha = 2.33; c.keratoconus.yMm = -2; c.eye.ageY = 28; c.cxl.enable = true; c.cxl.protocol = "elza"; c.measure.gat = false; c.measure.corvis = false; c.measure.ni = false; }],
         ["Keratokonus + beschleunigtes CXL 30 mW/cm²", function(c) { kc(c, 2.5); c.cxl.enable = true; c.cxl.protocol = "acc30"; }],
         ["Keratokonus + CXL mit Riboflavin-Dextran", function(c) { kc(c, 2.5); c.cxl.enable = true; c.cxl.protocol = "dextran"; }],
         ["LASIK −4 dpt, PTA < 40 % (Verlauf 5 J.)", function(c) { c.refractive.enable = true; c.refractive.corrD = -4; c.progression.enable = true; }],

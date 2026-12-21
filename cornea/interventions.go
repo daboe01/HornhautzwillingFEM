@@ -222,6 +222,10 @@ func (m *Model) CXLCenter() (float64, float64) {
 	return c.CXL.XMm, c.CXL.YMm
 }
 
+// ELZASpotFlat: Konusfleck (4 mm) bei ELZA-PACE gleichmäßig statt gaußförmig versteift. Gleichmäßig
+// ergäbe im Zwilling ΔZM3 ≈ −4 dpt statt −1,5 dpt (IOVS 2025), daher gaußförmig wie die Außenzone.
+var ELZASpotFlat = false
+
 func (m *Model) applyCXL() {
 	c := m.Cfg
 	pr := ProtocolByKey(c.CXL.Protocol)
@@ -237,17 +241,31 @@ func (m *Model) applyCXL() {
 			m.Warn = append(m.Warn, "Stroma < 330 µm: Wirksamkeit halbiert angesetzt (Modellannahme nach Hafezi 2011, Lohmüller 2025).")
 		}
 	}
+	if pr.SwellT2 > 0 {
+		// Quellung/Entquellung durch die Riboflavinlösung (ex vivo Schwein ohne Endothelpumpe: obere Schranke).
+		st := m.StromaMin * pr.SwellT2
+		m.Events = append(m.Events, fmt.Sprintf("Riboflavinlösung: Dickenfaktor ×%.2f während der Behandlung (ex vivo, Lohmüller 2025 Tab. 4), dünnstes Stroma ≈ %.0f → %.0f µm.", pr.SwellT2, m.StromaMin, st))
+		if !pr.EpiOn && pr.SwellT2 < 1 && m.StromaMin >= 400 && st < 400 {
+			m.Warn = append(m.Warn, fmt.Sprintf("Hyperosmolares Riboflavin (Dextran) entquillt: dünnstes Stroma kann während der Bestrahlung unter 400 µm fallen (≈ %.0f µm, ex-vivo-Schätzung).", st))
+		}
+	}
+	if pr.UVMin > 0 && pr.UVMin < 10 {
+		m.Events = append(m.Events, fmt.Sprintf("UV-Dauer %.0f min: die sauerstoffabhängige Verdichtung des vorderen Stromas setzt erst ≈ 10 min nach UV-Beginn ein (OCE, Frigelli 2024) – passt zur geringeren Wirksamkeit sehr kurzer Protokolle.", pr.UVMin))
+	}
 	x0, y0 := m.CXLCenter()
 	K := 1 + (KCXLRef-1)*eta
 	epi := c.Eye.EpiUm / 1000
 	zone := c.CXL.ZoneMm / 2
-	apply := func(t int, K, depth, R float64) {
+	apply := func(t int, K, depth, R float64, flat bool) {
 		cx, cy := m.Centroid(t)
 		rho := math.Hypot(cx-x0, cy-y0) / R
 		if rho > 1 {
 			return
 		}
 		Kr := 1 + (K-1)*math.Exp(-math.Ln10*(rho/0.9)*(rho/0.9))
+		if flat {
+			Kr = K
+		}
 		for k := range m.Lay[t] {
 			l := &m.Lay[t][k]
 			if !l.Alive || l.Depth0 < epi {
@@ -264,9 +282,9 @@ func (m *Model) applyCXL() {
 		}
 	}
 	for t := range m.Mesh.Tris {
-		apply(t, K, depth, zone)
+		apply(t, K, depth, zone, false)
 		if pr.ELZA {
-			apply(t, 1+(KCXLRef-1)*1.33*eta, 0.4, 2.0)
+			apply(t, 1+(KCXLRef-1)*1.33*eta, 0.4, 2.0, ELZASpotFlat)
 		}
 	}
 	m.Events = append(m.Events, fmt.Sprintf("CXL %s: k1-Faktor %.1f (η = %.2f), Tiefe %.0f µm, Zone %.1f mm um (%.1f; %.1f) mm%s",
