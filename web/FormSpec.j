@@ -91,7 +91,7 @@ function AZFormTabs()
         ["chk", "aktiv", "edema.enable"],
         ["num", "Zunahme der Stromadicke (µm)", "edema.stromaUm", [0, 500]],
         ["chk", "Epithelödem (Mikrozysten)", "edema.epithelial"],
-        ["note", "Das Stroma quillt, Kollagen und Matrix bleiben erhalten (verdünnt), die Lamellen verlieren Kopplung. Unter der Goldmann-Platte gibt das gequollene Gewebe in der Dicke nach: Goldmann misst trotz dickerer Hornhaut zu wenig, um so mehr, je höher der Druck (Modellannahme, abgestimmt an Kontadakis 2020). Die zentrale Dicke im Reiter Auge ist die Dicke vor dem Ödem."]
+        ["note", "Das Stroma quillt, Kollagen und Matrix bleiben erhalten (verdünnt), die Lamellen verlieren Kopplung. Unter der Goldmann-Platte gibt das gequollene Gewebe in der Dicke nach: Goldmann misst trotz dickerer Hornhaut zu wenig, um so mehr, je höher der Druck (Modellannahme, abgestimmt an Neuburger 2013 und Kontadakis 2020). Die zentrale Dicke im Reiter Auge ist die Dicke vor dem Ödem."]
     ]]);
 
     tabs.push(["Eingriffe", [

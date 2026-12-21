@@ -42,7 +42,7 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
   Radius größer.
 - **Hornhautödem und Goldmann:** gequollenes Stroma (verdünnt, Lamellen entkoppelt) und optional Epithelödem;
   unter der Platte gibt das Gewebe in der Dicke nach. Goldmann misst trotz dickerer Hornhaut zu wenig, der Fehler
-  wächst mit dem Druck (abgestimmt an Kontadakis et al. 2020); Vorlage mit Goldmann-Druckreihe.
+  wächst mit dem Druck (abgestimmt an Neuburger et al. 2013 und Kontadakis et al. 2020); Vorlage mit Goldmann-Druckreihe.
 - **Keratektasie:** LASIK/PRK/SMILE mit PTA und Reststroma; im Verlauf bleibt PTA 29 % stabil, PTA 42 % dünnt aus.
 - **Relaxationsschnitte und aufsteilende Kompressionsnähte** ändern den Astigmatismus in der erwarteten Richtung.
 - **Keratokonus und Rezidiv am Transplantatrand:** Progression durch dehnungsgesteuerte Schwächung, durch CXL

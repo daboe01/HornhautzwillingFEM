@@ -19,9 +19,13 @@ var GATTearN = 0.00884
 // 3,06 mm Kontakt erreicht sind; die verbleibende Krümmung trägt einen Teil des Drucks über die Membrankraft
 // (∝ IOP), die Platte misst zu wenig – um so mehr, je höher der Druck. Das gesunde Stroma gilt als starr
 // (in der Kalibrierung enthalten). Nachgiebigkeit in mm/MPa (= µm/kPa), Modellannahmen, siehe Handbuch.
+// Die Nachgiebigkeit sättigt mit der Quellung (der Quelldruck des Stromas fällt mit der Hydratation steil ab):
+// c = cmax · (1 − exp(−(s − 1)/λ)); abgestimmt an Neuburger et al. 2013 (Spenderhornhäute, 616 µm) und
+// Kontadakis et al. 2020 (Schweineaugen, ≈ 915 µm).
 var (
-	GATComplStroma = 13.3 // je Einheit Quellung (s − 1); an Kontadakis 2020 abgestimmt
-	GATComplEpi    = 3.0  // Epithelödem
+	GATComplMax = 11.8 // mm/MPa
+	GATComplLam = 0.4
+	GATComplEpi = 3.0 // Epithelödem
 )
 
 // GATCompliance: Nachgiebigkeit des Gewebes zwischen Platte und tragender Membran (mm/MPa).
@@ -30,12 +34,16 @@ func GATCompliance(m *cornea.Model) float64 {
 	if !ed.Enable {
 		return 0
 	}
-	c := GATComplStroma * (ed.Swell() - 1)
+	c := GATComplMax * (1 - math.Exp(-(ed.Swell()-1)/GATComplLam))
 	if ed.Epithelial {
 		c += GATComplEpi
 	}
 	return c
 }
+
+// GATManometric: Druck während der Messung festgehalten (künstliche Vorderkammer am Infusionssystem,
+// Neuburger et al. 2013) statt Druckanstieg nach Friedenwald.
+var GATManometric = false
 
 // GATResult: virtuelle Goldmann-Applanation.
 type GATResult struct {
@@ -80,7 +88,7 @@ func GAT(m *cornea.Model, x0 []fem.Vec) GATResult {
 	md := mc.Md
 	iop := m.Cfg.Eye.IOPMmHg
 	md.P = iop * cornea.MMHG
-	md.Fried = true
+	md.Fried = !GATManometric
 	md.Pref = md.P
 	md.Vref = md.Volume(x0)
 	ant := m.Anterior(x0)

@@ -404,3 +404,33 @@ func TestJodaGleichung(t *testing.T) {
 		}
 	}
 }
+
+// Neuburger et al. 2013: acht ödematöse Spenderhornhäute (616 µm, 86 Jahre) in der künstlichen Vorderkammer,
+// Druck manometrisch festgehalten; Perkins bei 10–50 mmHg: 10,4 / 16,5 / 21,9 / 29,8 / 35,1 mmHg.
+// Modell: Stroma +71 µm gegenüber 545 µm, Rand fest eingespannt.
+func TestGATNeuburger(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	GATManometric = true
+	defer func() { GATManometric = false }()
+	ref := []float64{10.4, 16.5, 21.9, 29.8, 35.1}
+	var s []string
+	for k, p := range []float64{10, 20, 30, 40, 50} {
+		c := cornea.Default()
+		c.Eye.IOPMmHg, c.Eye.AgeY, c.Eye.CylD = p, 86, 0
+		c.Numerics.Boundary = "fixed"
+		c.Measure = cornea.Measure{GAT: true}
+		c.Edema.Enable, c.Edema.StromaUm = true, 71
+		m, err := cornea.Build(c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		g := GAT(m, m.X).IOP
+		s = append(s, fmt.Sprintf("%.0f → %.1f (%.1f)", p, g, ref[k]))
+		if math.Abs(g-ref[k]) > 3 {
+			t.Fatalf("%.0f mmHg: GAT %.1f, Neuburger %.1f", p, g, ref[k])
+		}
+	}
+	t.Logf("Perkins/GAT: %s mmHg", strings.Join(s, ", "))
+}

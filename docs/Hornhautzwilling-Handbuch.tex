@@ -202,16 +202,23 @@ Bei Endothelinsuffizienz (Fuchs-Dystrophie, Dekompensation, nach Operation) quil
         sind aber schwächer gekoppelt. Der Zwilling setzt die Kopplung $\propto s^{-2}$, die Biegesteifigkeit bleibt so etwa
         gleich – die zusätzliche Dicke macht die Hornhaut für die Applanation nicht steifer.
   \item \textbf{Nachgiebigkeit in der Dicke:} Unter der Goldmann-Platte gibt gequollenes Gewebe nach (Bettung zwischen
-        Platte und tragender Schale, 13,3\,µm/kPa je Einheit $s-1$; Epithelödem zusätzlich 3\,µm/kPa). Bis 3,06\,mm Kontakt
+        Platte und tragender Schale). Weil der Quelldruck des Stromas mit der Hydratation steil fällt, sättigt die
+        Nachgiebigkeit: $c = 11{,}8\,\text{µm/kPa}\cdot\bigl(1-e^{-(s-1)/0{,}4}\bigr)$; Epithelödem zusätzlich 3\,µm/kPa. Bis 3,06\,mm Kontakt
         erreicht sind, muss sich die Hornhaut weniger abflachen; die verbliebene Krümmung trägt über die Membrankraft
         einen Teil des Drucks, die Platte misst zu wenig – um so mehr, je höher der Druck.
 \end{itemize}
-Abgestimmt ist die Nachgiebigkeit an Schweineaugen mit sehr starkem Ödem (Stroma $\approx 915$\,µm), bei denen Goldmann
-bei 17, 33 und 50\,mmHg nur 7,7, 14,6 und 17,4\,mmHg maß (Kontadakis et al.\ 2020). Der Zwilling ergibt für Stroma
-+370\,µm 8,3, 14,8 und 20,0\,mmHg; bei +100\,µm und 15\,mmHg 11,9\,mmHg, mit Epithelödem 9,8\,mmHg
-(\texttt{TestGATOedem}). In Spenderhornhäuten mit Stromaödem in der künstlichen Vorderkammer unterschätzte Goldmann
-(Perkins) ab 20\,mmHg (Neuburger et al.\ 2013); ein Epithelödem führt klinisch zu deutlicher Unterschätzung
-(Whitacre \& Stein 1993). Die Vorlage „Hornhautödem: Goldmann-Druckreihe“ zeigt den mit dem Druck wachsenden Fehler.
+Abgestimmt ist die Nachgiebigkeit an zwei Ex-vivo-Studien mit manometrisch eingestelltem Druck:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Neuburger et al.\ 2013:} acht ödematöse Spender\-hornhäute (616\,µm, 86 Jahre, organ\-kultiviert, mit Epithel)
+        in einer künstlichen Vorderkammer am Infusionssystem; Perkins bei 10–50\,mmHg: 10,4 / 16,5 / 21,9 / 29,8 /
+        35,1\,mmHg. Der Zwilling (Stroma +71\,µm gegenüber 545\,µm, Rand fest, Druck festgehalten) ergibt
+        11,3 / 18,1 / 24,2 / 29,9 / 35,1\,mmHg (\texttt{TestGATNeuburger}).
+  \item \textbf{Kontadakis et al.\ 2020:} Schweineaugen mit sehr starkem Ödem (Stroma $\approx 915$\,µm, ohne Epithel);
+        Goldmann bei 17 / 33 / 50\,mmHg: 7,7 / 14,6 / 17,4\,mmHg. Der Zwilling (Stroma +370\,µm): 8,3 / 14,8 / 19,9\,mmHg.
+\end{itemize}
+Bei +100\,µm und 15\,mmHg misst der Zwilling 10,4\,mmHg, mit Epithelödem 8,8\,mmHg (\texttt{TestGATOedem}). Ein
+Epithelödem führt klinisch zu deutlicher Unterschätzung (Whitacre \& Stein 1993); sein Wert ist eine Modellannahme.
+Die Vorlage „Hornhautödem: Goldmann-Druckreihe“ zeigt den mit dem Druck wachsenden Fehler.
 
 \begin{achtung}
 Die Ödem-Rechnung zeigt den Mechanismus der Fehlmessung; sie ist keine Korrekturformel für den gemessenen Augendruck.
@@ -453,7 +460,8 @@ Prüfung (Test) & Modell & Referenz \\
 CXL ELZA-PACE am Keratokonus\newline{\scriptsize\texttt{TestCXLFrigelli}} & ΔKmaxZonalMean3 $-1{,}17$\,dpt & klinisch $-1{,}50$ bis $-1{,}76$, FEM $-1{,}57$ bis $-1{,}91$ (Frigelli 2026) \\
 Standard gegen ELZA\newline{\scriptsize\texttt{TestCXLStandardVs\-Individualisiert}} & $-0{,}79$ / $-1{,}55$\,dpt; außerhalb des Konus $-0{,}63$ / $-0{,}04$\,dpt; ELZA 13/20\,mmHg $-1{,}42$/$-1{,}78$ & FEM $-0{,}56$ / $-1{,}51$; $-0{,}71$ / $+1{,}18$; $-1{,}72$/$-2{,}12$ (IOVS 2025) \\
 Protokolle\newline{\scriptsize\texttt{TestCXLProtokolle}} & Steifigkeit ×9,4 / ×6,5 / ×3,3; ΔZM3 $-1{,}19$ / $-1{,}23$ / $-0{,}99$\,dpt (Dextran/Dresden/30\,mW) & Reihenfolge wie ΔE$_\text{HZ}$ (Lohmüller 2025) \\
-Ödem und Goldmann\newline{\scriptsize\texttt{TestGATOedem}} & Stroma +370\,µm: 17/33/50 → 8,3/14,8/20,0\,mmHg; +100\,µm: 15 → 11,9 (Epithelödem 9,8) & 7,7/14,6/17,4\,mmHg (Kontadakis 2020) \\
+Ödem und Goldmann\newline{\scriptsize\texttt{TestGATOedem}} & Stroma +370\,µm: 17/33/50 → 8,3/14,8/19,9\,mmHg; +100\,µm: 15 → 10,4 (Epithelödem 8,8) & 7,7/14,6/17,4\,mmHg (Kontadakis 2020) \\
+Ödem, Spenderhornhäute\newline{\scriptsize\texttt{TestGATNeuburger}} & 10–50\,mmHg → 11,3 / 18,1 / 24,2 / 29,9 / 35,1\,mmHg & 10,4 / 16,5 / 21,9 / 29,8 / 35,1 (Neuburger 2013) \\
 Hydratation\newline{\scriptsize\texttt{TestCXLHydratation}} & 470\,µm CCT: Warnung bei Dextran (×0,77), nicht bei HPMC & Lohmüller 2025 Tab.~4 \\
 Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 12,3; 650: 22,1\,mmHg (0,49\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
 Corvis Normalauge\newline{\scriptsize\texttt{TestCorvisVorNachCXL}} & A1 7,56\,ms, A2 21,7\,ms, DA 1,05\,mm & 7,44 / 21,76\,ms, 1,03\,mm (Li 2022) \\
@@ -504,8 +512,8 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
         Glied ist nur an Nanoindentation von Spenderhornhäuten (75–83 Jahre) angepasst; die Ratenabhängigkeit im
         Inflationsversuch bleibt unter Whitford 2018, die Kriechabnahme nach CXL unter Lohmüller 2025. Seit der Viskosität hängt IOPnct noch stärker von der
         Dicke ab (6,3\,mmHg/100\,µm statt 3,1 bei Joda 2016).
-  \item Ödem: Lamellenkopplung und Nachgiebigkeit in der Dicke sind Modellannahmen, abgestimmt an einer
-        Ex-vivo-Studie an Schweineaugen; die Nachgiebigkeit wirkt nur in der Goldmann-Applanation, nicht im Luftstoß
+  \item Ödem: Lamellenkopplung und Nachgiebigkeit in der Dicke sind Modellannahmen, abgestimmt an zwei
+        Ex-vivo-Studien (Spenderhornhäute, Schweineaugen); die Ausgangsdicke vor dem Ödem ist dort nicht gemessen; die Nachgiebigkeit wirkt nur in der Goldmann-Applanation, nicht im Luftstoß
         und nicht in der Nanoindentation. Ein Ödem nimmt der Zwilling als gleichmäßig über die Hornhaut an.
   \item Kein Epithelremodelling, keine Hydratation (außer dem Ödem), keine Sklera (Limbus gleitend gelagert statt Sklera).
 \end{itemize}
