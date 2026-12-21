@@ -1,0 +1,223 @@
+// Copyright © 2026 Prof. Dr. Daniel Böhringer, Klinik für Augenheilkunde, Universitätsklinikum Freiburg.
+// Alle Rechte vorbehalten. Nur für Forschung sowie Aus- und Weiterbildung, kein Medizinprodukt.
+
+package sim
+
+import (
+	"math"
+	"testing"
+
+	"hornhautzwilling/cornea"
+)
+
+func build(t *testing.T, f func(c *cornea.Config)) (*cornea.Model, *cornea.Model) {
+	t.Helper()
+	c := cornea.Default()
+	f(&c)
+	m, err := cornea.Build(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mp := m.Clone()
+	if err := mp.ApplyInterventions(); err != nil {
+		t.Fatal(err)
+	}
+	return m, mp
+}
+
+// Gesundes Auge: Topographie entspricht der Vorgabe, Apexhub bei Drucksteigerung plausibel.
+func TestGesundesAuge(t *testing.T) {
+	m, _ := build(t, func(c *cornea.Config) {})
+	T := Topography(m, m.X)
+	mean := (T.Ks + T.Kf) / 2
+	if math.Abs(mean-43.5) > 0.6 || math.Abs(T.Cyl-0.5) > 0.3 {
+		t.Fatalf("Sim-K %.2f, Zylinder %.2f – erwartet 43,5 / 0,5 dpt", mean, T.Cyl)
+	}
+	if math.Abs(T.CCT-545) > 20 {
+		t.Fatalf("zentrale Dicke %.0f µm statt 545", T.CCT)
+	}
+}
+
+// Goldmann: 520 µm → 15 mmHg (Kalibrierung), dickere Hornhaut misst höher (0,2–0,8 mmHg je 10 µm).
+func TestGATHornhautdicke(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	gat := func(cct float64) float64 {
+		m, _ := build(t, func(c *cornea.Config) { c.Eye.AgeY = 40; c.Eye.CCTUm = cct; c.Eye.CylD = 0 })
+		return GAT(m, m.X).IOP
+	}
+	g450, g520, g650 := gat(450), gat(520), gat(650)
+	slope := (g650 - g450) / 20
+	t.Logf("GAT: 450 µm %.1f, 520 µm %.1f, 650 µm %.1f mmHg; %.2f mmHg/10 µm", g450, g520, g650, slope)
+	if math.Abs(g520-15) > 0.6 {
+		t.Fatalf("Kalibrierung verloren: %.2f mmHg bei 520 µm", g520)
+	}
+	if slope < 0.2 || slope > 0.8 {
+		t.Fatalf("Dickenabhängigkeit %.2f mmHg/10 µm außerhalb 0,2–0,8", slope)
+	}
+}
+
+// CXL nach ELZA-PACE am Keratokonus: Abflachung wie bei Frigelli et al. 2026 (ΔKmaxZonalMean3 ≈ −1,5 … −1,9 dpt).
+func TestCXLFrigelli(t *testing.T) {
+	m, mp := build(t, func(c *cornea.Config) {
+		c.Eye.AgeY, c.Eye.KMeanD, c.Eye.CylD = 36, 45, 1.5
+		c.Keratoconus.Enable, c.Keratoconus.Stage, c.Keratoconus.Alpha = true, 2.5, 2.36
+		c.CXL.Enable, c.CXL.Protocol = true, "elza"
+	})
+	d := Topography(mp, mp.X).ZM3 - Topography(m, m.X).ZM3
+	t.Logf("ΔKmaxZonalMean3 = %.2f dpt", d)
+	if d > -1.2 || d < -2.4 {
+		t.Fatalf("CXL-Abflachung %.2f dpt außerhalb −2,4 … −1,2", d)
+	}
+}
+
+// Wirksamkeit der Protokolle: Dextran > Dresden > 30 mW/cm² (Lohmüller et al. 2025).
+func TestCXLProtokolle(t *testing.T) {
+	eff := func(p string) float64 {
+		m, mp := build(t, func(c *cornea.Config) {
+			c.Keratoconus.Enable = true
+			c.CXL.Enable, c.CXL.Protocol = true, p
+		})
+		return Topography(mp, mp.X).ZM3 - Topography(m, m.X).ZM3
+	}
+	dx, dr, a30 := eff("dextran"), eff("dresden"), eff("acc30")
+	t.Logf("ΔZM3: Dextran %.2f, Dresden %.2f, 30 mW %.2f dpt", dx, dr, a30)
+	if !(dx < dr && dr < a30 && a30 < 0) {
+		t.Fatal("Reihenfolge der Protokollwirkung stimmt nicht")
+	}
+}
+
+// Corvis: Normalauge im Bereich gesunder Augen (Li et al. 2022), nach CXL steifer.
+func TestCorvisVorNachCXL(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	m, mp := build(t, func(c *cornea.Config) { c.Keratoconus.Enable = true; c.CXL.Enable = true })
+	n, _ := build(t, func(c *cornea.Config) {})
+	r := Corvis(n, n.X)
+	t.Logf("normal: A1 %.2f ms, A2 %.2f ms, HC %.2f ms, DA %.3f mm, PD %.2f mm", r.A1T, r.A2T, r.HCT, r.DAmax, r.PD)
+	if r.A1T < 7.0 || r.A1T > 7.9 || r.A2T < 20.5 || r.A2T > 23 || r.DAmax < 0.85 || r.DAmax > 1.25 {
+		t.Fatal("Normalauge außerhalb des Normbereichs")
+	}
+	a, b := Corvis(m, m.X), Corvis(mp, mp.X)
+	t.Logf("KC vor/nach CXL: A1 %.2f/%.2f ms, DA %.3f/%.3f mm, HC-Radius %.2f/%.2f mm", a.A1T, b.A1T, a.DAmax, b.DAmax, a.HCR, b.HCR)
+	if !(b.A1T > a.A1T && b.DAmax < a.DAmax && b.HCR > a.HCR) {
+		t.Fatal("nach CXL müsste die Hornhaut steifer reagieren (A1 später, DA kleiner, Radius größer)")
+	}
+}
+
+// Corvis-IOP hängt von der Hornhautdicke ab, bIOP weniger.
+func TestCorvisHornhautdicke(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	run := func(cct float64) *CorvisResult {
+		m, _ := build(t, func(c *cornea.Config) { c.Eye.CCTUm = cct })
+		return Corvis(m, m.X)
+	}
+	a, b := run(480), run(610)
+	t.Logf("IOPnct %.1f → %.1f, bIOP %.1f → %.1f mmHg (480 → 610 µm)", a.IOPnct, b.IOPnct, a.BIOP, b.BIOP)
+	if b.IOPnct-a.IOPnct < 2 || math.Abs(b.BIOP-a.BIOP) > math.Abs(b.IOPnct-a.IOPnct)/2 {
+		t.Fatal("Dickenabhängigkeit der Luftstoßtonometrie bzw. Korrektur unplausibel")
+	}
+}
+
+// Nanoindentation: Spenderhornhaut wie Lohmüller 2025 (E_HZ bei 20 mmHg), Dresden-CXL erhöht E_HZ.
+func TestNanoindentation(t *testing.T) {
+	m, mp := build(t, func(c *cornea.Config) {
+		c.Eye.AgeY, c.Eye.CCTUm, c.Eye.CylD = 75, 540, 0
+		c.CXL.Enable, c.CXL.CenterOnCone = true, false
+	})
+	a, b := NanoIndent(m, m.X, 20, 0, 0), NanoIndent(mp, mp.X, 20, 0, 0)
+	t.Logf("E_HZ 20 mmHg: %.1f → %.1f kPa; C_IT %.2f → %.2f %%", a.EHZ, b.EHZ, a.CIT, b.CIT)
+	if math.Abs(a.EHZ-147.9) > 15 || b.EHZ-a.EHZ < 15 || b.EHZ-a.EHZ > 40 || b.CIT >= a.CIT {
+		t.Fatal("Nanoindentation weicht von Lohmüller 2025 ab")
+	}
+}
+
+// Relaxationsschnitte flachen den geschnittenen Meridian ab, Kompressionsnähte steilen ihren Meridian auf.
+func TestSchnitteUndNaehte(t *testing.T) {
+	m, mp := build(t, func(c *cornea.Config) { c.Eye.CylD = 2.5; c.Eye.CylAxisDeg = 90; c.Incisions.Enable = true })
+	a, b := Topography(m, m.X), Topography(mp, mp.X)
+	t.Logf("Schnitte: Zylinder %.2f × %.0f → %.2f × %.0f", a.Cyl, a.Axis, b.Cyl, b.Axis)
+	if b.Cyl > a.Cyl-0.4 {
+		t.Fatal("Relaxationsschnitte im steilen Meridian müssten den Astigmatismus senken")
+	}
+	_, mq := build(t, func(c *cornea.Config) {
+		c.Eye.CylD = 2.5
+		c.Eye.CylAxisDeg = 90
+		c.Sutures.Enable = true
+		c.Sutures.AxisDeg = 0
+	})
+	q := Topography(mq, mq.X)
+	t.Logf("Nähte bei 0°: Zylinder %.2f × %.0f → %.2f × %.0f", a.Cyl, a.Axis, q.Cyl, q.Axis)
+	if !(q.Cyl < a.Cyl-0.4 || math.Abs(math.Mod(q.Axis+90, 180)-90) > 60) {
+		t.Fatal("Nähte im flachen Meridian müssten diesen aufsteilen")
+	}
+}
+
+// LASIK flacht zentral ab; Ektasie nur bei hohem PTA, Keratokonus schreitet fort, CXL stoppt ihn.
+func TestVerlauf(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	prog := func(f func(c *cornea.Config)) (ProgPoint, ProgPoint, float64) {
+		c := cornea.Default()
+		c.Measure = cornea.Measure{}
+		f(&c)
+		_, mp := build(t, f)
+		ref, _ := HealthyRef(c)
+		p := Progress(mp.Clone(), ref, 5)
+		return p[0], p[len(p)-1], mp.PTA
+	}
+	a0, a5, _ := prog(func(c *cornea.Config) { c.Keratoconus.Enable = true })
+	b0, b5, _ := prog(func(c *cornea.Config) { c.Keratoconus.Enable = true; c.CXL.Enable = true })
+	l0, l5, pl := prog(func(c *cornea.Config) { c.Refractive.Enable = true; c.Refractive.CorrD = -4 })
+	h0, h5, ph := prog(func(c *cornea.Config) { c.Refractive.Enable = true; c.Refractive.CorrD = -10 })
+	t.Logf("KC: Kmax %.1f → %.1f; KC+CXL %.1f → %.1f; LASIK −4 (PTA %.0f %%) dünnste %.0f → %.0f; LASIK −10 (PTA %.0f %%) %.0f → %.0f",
+		a0.Kmax, a5.Kmax, b0.Kmax, b5.Kmax, pl*100, l0.Thinnest, l5.Thinnest, ph*100, h0.Thinnest, h5.Thinnest)
+	if a5.Kmax-a0.Kmax < 1 || b5.Kmax-b0.Kmax > 0.3 {
+		t.Fatal("Keratokonusverlauf bzw. CXL-Wirkung unplausibel")
+	}
+	if l0.Thinnest-l5.Thinnest > 10 || h0.Thinnest-h5.Thinnest < 20 {
+		t.Fatal("Ektasie nach LASIK: nur bei hohem PTA erwartet")
+	}
+}
+
+// Rezidiv am Transplantatrand: Restkonus im Wirtsrand steilt über die Jahre am Rand auf.
+func TestRezidivTransplantatrand(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	c := cornea.Default()
+	c.Graft.Enable = true
+	c.Keratoconus.Stage, c.Keratoconus.XMm, c.Keratoconus.YMm, c.Keratoconus.WidthMm = 3, 0, -3.6, 1.2
+	m, err := cornea.Build(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ref, _ := HealthyRef(c)
+	p := Progress(m.Clone(), ref, 8)
+	T := Topography(m, m.X)
+	r := math.Hypot(T.KmaxX, T.KmaxY)
+	t.Logf("Kmax bei r = %.1f mm: %.1f → %.1f dpt", r, p[0].Kmax, p[len(p)-1].Kmax)
+	if math.Abs(r-c.Graft.DiamMm/2) > 1.0 || p[len(p)-1].Kmax-p[0].Kmax < 2 {
+		t.Fatal("Rezidiv am Transplantatrand nicht reproduziert")
+	}
+}
+
+// Jede Vorlage im Web zeigt, was sie verspricht – hier die Kernfälle der Engine.
+func TestSimulateKurz(t *testing.T) {
+	c := cornea.Default()
+	c.Measure = cornea.Measure{}
+	c.Keratoconus.Enable = true
+	c.CXL.Enable = true
+	r, err := Simulate(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !r.HasPost || r.MapsSVG == "" || r.SchematicSVG == "" || len(r.Metrics) < 8 {
+		t.Fatal("Ergebnis unvollständig")
+	}
+}

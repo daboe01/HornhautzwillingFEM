@@ -1,0 +1,9 @@
+bin/
+*.test
+*.out
+docs/*.aux
+docs/*.log
+docs/*.toc
+docs/*.fdb_latexmk
+docs/*.fls
+docs/*.xdv

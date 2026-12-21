@@ -1,0 +1,68 @@
+# Biomechanischer Hornhautzwilling – Finite-Elemente-Modell der Hornhaut („digitaler Zwilling“)
+
+**Klinik für Augenheilkunde, Universitätsklinikum Freiburg**  
+Autor und Rechteinhaber: **Prof. Dr. Daniel Böhringer** · © 2026 Prof. Dr. Daniel Böhringer. Alle Rechte vorbehalten.
+
+> [!WARNING]
+> **Nur für Forschung sowie Aus- und Weiterbildung.** Der Hornhautzwilling ist kein Medizinprodukt und nicht für
+> Diagnose, Therapieentscheidungen oder die Berechnung von Behandlungen bestimmt – insbesondere **nicht zur Planung von
+> Crosslinking, LASIK/PRK/SMILE, Relaxationsschnitten oder Nähten und nicht zur Festlegung eines Zieldrucks**.
+> Ergebnisse sind Modellrechnungen mit teils empirischen, nur an wenigen Literaturdaten kalibrierten Annahmen.
+
+Ein nichtlineares Schalenmodell der Hornhaut (Kollagenfasern nach Holzapfel-Gasser-Ogden, Biegung, Augeninnendruck,
+spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begleiter des
+[Digitalen Augenzwillings](https://github.com/daboe01/EyeTwin) – gleiche Architektur und Bedienung.
+
+- **Backend:** Go ohne externe Abhängigkeiten, eigener FEM-Kern (Newton im Band, implizite Dynamik)
+- **Frontend:** Cappuccino-SPA (Objective-J, Frameworks liegen bei)
+- **Handbuch:** [`docs/Hornhautzwilling-Handbuch.pdf`](docs/Hornhautzwilling-Handbuch.pdf)
+
+## Highlights
+
+- **Crosslinking reproduziert:** k1-Faktor 16,3 (Dresden) nach Frigelli et al., Ann Biomed Eng 2026, Tiefen- und
+  Radialabfall, ELZA-PACE. Am Keratokonus flacht ELZA-PACE im Modell um ΔKmaxZonalMean3 = −1,75 dpt ab
+  (Frigelli: klinisch −1,50 bis −1,76, FEM −1,57 bis −1,91). Weitere Protokolle (Riboflavin-Dextran,
+  beschleunigt 6–30 mW/cm²) sind nach der ΔE_HZ aus Lohmüller et al., Sci Rep 2025 skaliert.
+- **Augendruck und Hornhautdicke:** Goldmann-Applanation als Kontaktrechnung (Tränenfilm, Druck-Volumen-Kopplung):
+  450 µm → 12,3, 520 µm → 15,0, 650 µm → 21,9 mmHg bei wahren 15 mmHg. Corvis-IOPnct steigt mit der Dicke,
+  das modellinterne bIOP korrigiert Dicke und Alter.
+- **Corvis ST vor/nach CXL:** dynamische Luftstoßrechnung mit A1/A2, höchster Konkavität, Peak Distance,
+  DA-Verhältnis, integriertem inversem Radius, SP-A1. Nach CXL: A1 später, Deformationsamplitude kleiner,
+  Radius größer.
+- **Keratektasie:** LASIK/PRK/SMILE mit PTA und Reststroma; im Verlauf bleibt PTA 29 % stabil, PTA 42 % dünnt aus.
+- **Relaxationsschnitte und aufsteilende Kompressionsnähte** ändern den Astigmatismus in der erwarteten Richtung.
+- **Keratokonus und Rezidiv am Transplantatrand:** Progression durch dehnungsgesteuerte Schwächung, durch CXL
+  gestoppt. Liegt nach PKP ein Restkonus im Wirtsrand, steilt sich der Rand über die Jahre auf.
+- **Nanoindentation unter retrokornealem Druck** wie im Freiburger Aufbau (Lohmüller 2025), vor und nach CXL.
+
+## Start
+
+```
+./start-macos-linux.sh        # oder start-windows.bat
+```
+
+Ist Go installiert, wird gebaut und `http://127.0.0.1:8081/` im Browser geöffnet. Tests: `go test ./...`
+(mit `-short` ohne die langen Läufe). Neukalibrierung der empirischen Konstanten:
+`HHZ_KALIBRIERUNG=1 go test -run Kalibrierung -v ./sim`.
+
+## Aufbau
+
+```
+cmd/server/   HTTP-Server, /api/defaults, /api/simulate, /api/schematic
+cornea/       Konfiguration, Geometrie, Material (Schichten), Erkrankungen, Eingriffe, Vorspannung
+fem/          Schalenelemente, Biegung, Newton-Löser im Band, Newmark-Dynamik
+sim/          Topographie, Goldmann, Corvis ST, Nanoindentation, Verlauf, Karten und Diagramme
+web/          Cappuccino-Oberfläche (FormSpec.j, Presets.j, AppController.j)
+docs/         Handbuch (XeLaTeX)
+```
+
+## Quellen
+
+- Frigelli M, Lohmüller R, et al. Ann Biomed Eng 2026;54:2786–2800. https://doi.org/10.1007/s10439-026-04236-0
+- Lohmüller R, Schlunck G, Bressler B, Böhringer D, Reinhard T, Lang SJ. Sci Rep 2025;15:36509. https://doi.org/10.1038/s41598-025-24522-6
+- Li Y, et al. Front Bioeng Biotechnol 2022;10:863240 (Corvis-Normwerte). https://doi.org/10.3389/fbioe.2022.863240
+- Santhiago MR, et al. Am J Ophthalmol 2014;158:87–95 (PTA). https://doi.org/10.1016/j.ajo.2014.04.002
+- Weitere Quellen im Handbuch.
+
+---
+© 2026 Prof. Dr. Daniel Böhringer, Klinik für Augenheilkunde, Universitätsklinikum Freiburg. Alle Rechte vorbehalten.

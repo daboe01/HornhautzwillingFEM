@@ -1,0 +1,360 @@
+// Copyright © 2026 Prof. Dr. Daniel Böhringer, Klinik für Augenheilkunde, Universitätsklinikum Freiburg.
+// Alle Rechte vorbehalten. Nur für Forschung sowie Aus- und Weiterbildung, kein Medizinprodukt.
+
+package sim
+
+import (
+	"fmt"
+	"math"
+	"strings"
+	"sync"
+	"time"
+
+	"hornhautzwilling/cornea"
+	"hornhautzwilling/fem"
+)
+
+// KV ist eine Kennzahl (Name, formatierter Wert).
+type KV struct {
+	Name  string `json:"name"`
+	Value string `json:"value"`
+}
+
+// Result ist das Ergebnis einer Simulation.
+type Result struct {
+	MapsSVG      string   `json:"mapsSvg"`
+	SchematicSVG string   `json:"schematicSvg"`
+	CorvisSVG    string   `json:"corvisSvg"`
+	TonometrySVG string   `json:"tonometrySvg"`
+	NISVG        string   `json:"niSvg"`
+	ProgressSVG  string   `json:"progressSvg"`
+	Metrics      []KV     `json:"metrics"`
+	Notes        []string `json:"notes"`
+	Warnings     []string `json:"warnings"`
+	ElapsedMs    int64    `json:"elapsedMs"`
+	HasPost      bool     `json:"hasPost"`
+}
+
+func f1(v float64) string { return strings.Replace(fmt.Sprintf("%.1f", v), ".", ",", 1) }
+func f2(v float64) string { return strings.Replace(fmt.Sprintf("%.2f", v), ".", ",", 1) }
+func f3(v float64) string { return strings.Replace(fmt.Sprintf("%.3f", v), ".", ",", 1) }
+func f0(v float64) string { return fmt.Sprintf("%.0f", v) }
+
+// pair formatiert "vorher → nachher (Δ)".
+func pair(a, b float64, fm func(float64) string, post bool, unit string) string {
+	if !post {
+		return fm(a) + unit
+	}
+	d := b - a
+	s := "+"
+	if d < 0 {
+		s = "−"
+		d = -d
+	}
+	return fm(a) + " → " + fm(b) + unit + "  (" + s + fm(d) + ")"
+}
+
+// state bündelt die Auswertung eines Zustands.
+type state struct {
+	m   *cornea.Model
+	T   *Topo
+	gat *GATResult
+	cv  *CorvisResult
+	ni  []NIResult
+	nic NIResult
+	fib []float64
+}
+
+func measure(m *cornea.Model, cfg cornea.Config, ref []float64) *state {
+	s := &state{m: m, T: Topography(m, m.X)}
+	s.fib, _ = m.Md.Strains(m.X)
+	if ref != nil {
+		for k := range s.fib {
+			if ref[k] > 0 {
+				s.fib[k] /= ref[k]
+			} else {
+				s.fib[k] = 1
+			}
+		}
+	}
+	var wg sync.WaitGroup
+	if cfg.Measure.GAT {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			g := GAT(m, m.X)
+			s.gat = &g
+		}()
+	}
+	if cfg.Measure.Corvis {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			s.cv = Corvis(m, m.X)
+		}()
+	}
+	if cfg.Measure.NI {
+		cx, cy := 0.0, 0.0
+		if cfg.Keratoconus.Enable {
+			cx, cy = m.Cone[0], m.Cone[1]
+		}
+		rcp := cfg.Measure.NIRcpMmHg
+		if rcp <= 0 {
+			rcp = cfg.Eye.IOPMmHg
+		}
+		ps := []float64{5, 15, 25, 40}
+		s.ni = make([]NIResult, len(ps))
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			s.nic = NanoIndent(m, m.X, rcp, cx, cy)
+			for k, p := range ps {
+				s.ni[k] = NanoIndent(m, m.X, p, cx, cy)
+			}
+		}()
+	}
+	wg.Wait()
+	return s
+}
+
+// elemToNode mittelt Elementwerte auf Knoten.
+func elemToNode(m *cornea.Model, v []float64) []float64 {
+	out := make([]float64, m.Mesh.N)
+	cnt := make([]float64, m.Mesh.N)
+	for t, tr := range m.Mesh.Tris {
+		for _, n := range tr {
+			out[n] += v[t]
+			cnt[n]++
+		}
+	}
+	for i := range out {
+		out[i] /= cnt[i]
+	}
+	return out
+}
+
+// Simulate baut das Auge, wendet die Eingriffe an und führt die virtuellen Messungen aus.
+func Simulate(cfg cornea.Config) (*Result, error) {
+	t0 := time.Now()
+	m, err := cornea.Build(cfg)
+	if err != nil {
+		return nil, err
+	}
+	c := m.Cfg
+	res := &Result{Notes: append([]string(nil), m.Notes...)}
+	var ref []float64
+	if c.Keratoconus.Enable || c.Graft.Enable || c.Refractive.Enable || c.Incisions.Enable || c.Progression.Enable {
+		ref, _ = HealthyRef(c)
+	}
+	var pre, post *state
+	var mp *cornea.Model
+	if c.HasInterventions() {
+		mp = m.Clone()
+		if err := mp.ApplyInterventions(); err != nil {
+			return nil, err
+		}
+		res.HasPost = true
+		res.Notes = append(res.Notes, mp.Events...)
+		res.Warnings = append(res.Warnings, mp.Warn...)
+	}
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() { defer wg.Done(); pre = measure(m, c, ref) }()
+	if mp != nil {
+		wg.Add(1)
+		go func() { defer wg.Done(); post = measure(mp, c, ref) }()
+	}
+	// Verlauf parallel zu den Messungen
+	var nat, with []ProgPoint
+	if c.Progression.Enable {
+		yrs := c.Progression.Years
+		if yrs <= 0 {
+			yrs = 5
+		}
+		mn := m.Clone()
+		wg.Add(1)
+		go func() { defer wg.Done(); nat = Progress(mn, ref, yrs) }()
+		if mp != nil {
+			mw := mp.Clone()
+			wg.Add(1)
+			go func() { defer wg.Done(); with = Progress(mw, ref, yrs) }()
+		}
+	}
+	wg.Wait()
+	res.Warnings = append(res.Warnings, m.Warn...)
+	cur := pre
+	if post != nil {
+		cur = post
+	}
+
+	// Karten
+	tlo, thi := 36.0, 56.0
+	if pre.T.Kmax > 54 || (post != nil && post.T.Kmax > 54) {
+		tlo, thi = 38, 66
+	}
+	sm := func(v []float64) []float64 { return smoothNodes(m, v, 2) }
+	km := func(T *Topo) [][3]float64 { return [][3]float64{{T.KmaxX, T.KmaxY, 0}, {T.ThinX, T.ThinY, 1}} }
+	specs := []mapSpec{{Title: "Tangentiale Krümmung – Ausgangszustand", Vals: sm(pre.T.Tan), Lo: tlo, Hi: thi, Scale: scaleTopo, Unit: "dpt", Step: 0.5, Marks: km(pre.T)}}
+	if post != nil {
+		d := make([]float64, len(pre.T.Tan))
+		for i := range d {
+			d[i] = post.T.Tan[i] - pre.T.Tan[i]
+		}
+		specs = append(specs,
+			mapSpec{Title: "Tangentiale Krümmung – nach Eingriff", Vals: sm(post.T.Tan), Lo: tlo, Hi: thi, Scale: scaleTopo, Unit: "dpt", Step: 0.5, Marks: km(post.T)},
+			mapSpec{Title: "Differenz (nachher − vorher)", Vals: sm(d), Lo: -4, Hi: 4, Scale: scaleDiv, Unit: "dpt", Step: 0.5})
+	}
+	specs = append(specs, mapSpec{Title: "Pachymetrie" + map[bool]string{true: " – nach Eingriff", false: ""}[post != nil], Vals: cur.T.Pachy, Lo: 300, Hi: 700, Scale: scalePachy, Unit: "µm", Step: 20, Marks: [][3]float64{{cur.T.ThinX, cur.T.ThinY, 1}}})
+	if ref != nil {
+		specs = append(specs, mapSpec{Title: "Faserdehnung ÷ gesundes Auge", Vals: elemToNode(cur.m, cur.fib), Lo: 0.6, Hi: 1.6, Scale: scaleDiv, Unit: "×"})
+	}
+	if c.CXL.Enable && post != nil {
+		g := make([]float64, len(post.m.Mesh.Tris))
+		for t := range g {
+			s, n := 0.0, 0.0
+			for _, l := range post.m.Lay[t] {
+				s += l.Cxl
+				n++
+			}
+			g[t] = s / n
+		}
+		specs = append(specs, mapSpec{Title: "CXL: mittlerer k1-Faktor (ganze Dicke)", Vals: elemToNode(post.m, g), Lo: 1, Hi: 8, Scale: scaleSeq, Unit: "×"})
+	}
+	cols := 3
+	if len(specs) == 4 {
+		cols = 2
+	}
+	res.MapsSVG = mapsSVG(m.Mesh, specs, cols, 4.5)
+	res.SchematicSVG = SectionSVG(c, pre, post)
+
+	// Kennzahlen
+	P := post != nil
+	b := pre
+	a := pre
+	if P {
+		a = post
+	}
+	kv := func(n, v string) { res.Metrics = append(res.Metrics, KV{n, v}) }
+	kv("Zustand", map[bool]string{true: "Ausgangszustand → nach Eingriff(en)", false: "Ausgangszustand (keine Eingriffe aktiv)"}[P])
+	kv("Kmax tangential (dpt)", pair(b.T.Kmax, a.T.Kmax, f2, P, ""))
+	kv("KmaxZonalMean 1 mm (dpt)", pair(b.T.ZM1, a.T.ZM1, f2, P, ""))
+	kv("KmaxZonalMean 3 mm (dpt)", pair(b.T.ZM3, a.T.ZM3, f2, P, ""))
+	kv("KmaxZonalMean 5 mm (dpt)", pair(b.T.ZM5, a.T.ZM5, f2, P, ""))
+	kv("Sim-K steil / flach (dpt, 3-mm-Zone)", f2(b.T.Ks)+" / "+f2(b.T.Kf)+map[bool]string{true: "  →  " + f2(a.T.Ks) + " / " + f2(a.T.Kf), false: ""}[P])
+	kv("Hornhautastigmatismus (dpt × Achse °)", f2(b.T.Cyl)+" × "+f0(b.T.Axis)+map[bool]string{true: "  →  " + f2(a.T.Cyl) + " × " + f0(a.T.Axis), false: ""}[P])
+	kv("Zentrale Dicke (µm)", pair(b.T.CCT, a.T.CCT, f0, P, ""))
+	kv("Dünnste Stelle (µm)", pair(b.T.Thinnest, a.T.Thinnest, f0, P, ""))
+	kv("Apexlage (µm, gegenüber Ausgangszustand)", map[bool]string{true: f1((a.T.ApexZ - b.T.ApexZ) * 1000), false: "0"}[P])
+	if m.PTA > 0 || (P && post.m.PTA > 0) {
+		kv("PTA (%)", f0(post.m.PTA*100))
+	}
+	kv("Wahrer Augeninnendruck (mmHg)", f1(c.Eye.IOPMmHg))
+	if pre.gat != nil {
+		kv("Goldmann-Applanation (mmHg)", pair(pre.gat.IOP, a.gat.IOP, f1, P, ""))
+		kv("  Plattenkraft (mN) / Druckanstieg beim Messen (mmHg)", f2(a.gat.ForceMN)+" / "+f2(a.gat.IOPRise))
+	}
+	if pre.cv != nil {
+		cvP, cvA := pre.cv, a.cv
+		kv("Corvis IOPnct (mmHg)", pair(cvP.IOPnct, cvA.IOPnct, f1, P, ""))
+		kv("Corvis bIOP (mmHg)", pair(cvP.BIOP, cvA.BIOP, f1, P, ""))
+		kv("Corvis A1-Zeit (ms)", pair(cvP.A1T, cvA.A1T, f2, P, ""))
+		kv("Corvis A1-Länge (mm)", pair(cvP.A1L, cvA.A1L, f2, P, ""))
+		kv("Corvis A1-Geschwindigkeit (m/s)", pair(cvP.A1V, cvA.A1V, f3, P, ""))
+		kv("Corvis HC-Zeit (ms)", pair(cvP.HCT, cvA.HCT, f2, P, ""))
+		kv("Corvis Deformationsamplitude max (mm)", pair(cvP.DAmax, cvA.DAmax, f3, P, ""))
+		kv("Corvis Augenbewegung max (mm)", pair(cvP.EyeMax, cvA.EyeMax, f3, P, ""))
+		kv("Corvis Peak Distance (mm)", pair(cvP.PD, cvA.PD, f2, P, ""))
+		kv("Corvis HC-Radius (mm)", pair(cvP.HCR, cvA.HCR, f2, P, ""))
+		kv("Corvis A2-Zeit (ms)", pair(cvP.A2T, cvA.A2T, f2, P, ""))
+		kv("Corvis A2-Geschwindigkeit (m/s)", pair(cvP.A2V, cvA.A2V, f3, P, ""))
+		kv("Corvis DA-Verhältnis 2 mm", pair(cvP.DARatio2, cvA.DARatio2, f2, P, ""))
+		kv("Corvis integrierter inverser Radius (1/mm·ms)", pair(cvP.IIR, cvA.IIR, f2, P, ""))
+		kv("Corvis SP-A1 (mmHg/mm)", pair(cvP.SPA1, cvA.SPA1, f1, P, ""))
+		if !cvP.Ok || (P && !cvA.Ok) {
+			res.Warnings = append(res.Warnings, "Corvis-Simulation nicht vollständig konvergiert – Kennwerte unsicher.")
+		}
+	}
+	if c.Measure.NI {
+		kv(fmt.Sprintf("Nanoindentation E_HZ bei %s mmHg RCP (kPa)", f0(a.nic.RCP)), pair(pre.nic.EHZ, a.nic.EHZ, f1, P, ""))
+		kv("Nanoindentation Kriechen C_IT (%)", pair(pre.nic.CIT, a.nic.CIT, f2, P, ""))
+		kv("  Membrankraft am Messort (N/m)", pair(pre.nic.TensionNmm*1000, a.nic.TensionNmm*1000, f2, P, ""))
+	}
+	if P && len(post.m.Md.Springs) > 0 {
+		ts := post.m.Md.SpringTension(post.m.X)
+		s := 0.0
+		for _, v := range ts {
+			s += v
+		}
+		kv("Nahtspannung im Mittel (mN)", f1(s/float64(len(ts))*1000))
+	}
+	if pre.cv != nil {
+		res.CorvisSVG = corvisSVG(pre.cv, map[bool]*CorvisResult{true: post.cvOrNil(), false: nil}[P])
+	}
+	if pre.gat != nil || pre.cv != nil {
+		res.TonometrySVG = tonometrySVG(c.Eye.IOPMmHg, pre, map[bool]*state{true: post, false: nil}[P])
+	}
+	if c.Measure.NI {
+		res.NISVG = niSVG(pre, map[bool]*state{true: post, false: nil}[P])
+	}
+
+	// Verlauf
+	if c.Progression.Enable {
+		yrs := c.Progression.Years
+		if yrs <= 0 {
+			yrs = 5
+		}
+		res.ProgressSVG = progressSVG(nat, with)
+		last := nat[len(nat)-1]
+		kv(fmt.Sprintf("Verlauf ohne Eingriff nach %s J.: Kmax / dünnste Stelle", f0(yrs)), f2(last.Kmax)+" dpt / "+f0(last.Thinnest)+" µm")
+		if with != nil {
+			lw := with[len(with)-1]
+			kv(fmt.Sprintf("Verlauf mit Eingriff nach %s J.: Kmax / dünnste Stelle", f0(yrs)), f2(lw.Kmax)+" dpt / "+f0(lw.Thinnest)+" µm")
+		}
+		res.Notes = append(res.Notes, fmt.Sprintf("Verlauf: dehnungsgesteuerte Schwächung (Toleranz %.0f %% über dem gesunden Gegenstück, Rate %.2f/Jahr, Modellannahme)", ProgTol*100, ProgRate))
+	}
+	res.Notes = append(res.Notes, fmt.Sprintf("Gitter %d Ringe × %d Meridiane, %d Knoten; Material μ = %.3f MPa, k1 = %.2f MPa, k2 = %.0f (kalibriert)",
+		c.Numerics.Rings, c.Numerics.Meridians, m.Mesh.N, cornea.Mu0, cornea.K10, cornea.K20))
+	res.ElapsedMs = time.Since(t0).Milliseconds()
+	return res, nil
+}
+
+func (s *state) cvOrNil() *CorvisResult {
+	if s == nil {
+		return nil
+	}
+	return s.cv
+}
+
+var _ = fem.Vec{}
+var _ = math.Pi
+
+// smoothNodes glättet Knotenwerte (Mittel mit den Nachbarn) für die Kartendarstellung –
+// die Kennzahlen werden aus den ungeglätteten Werten berechnet.
+func smoothNodes(m *cornea.Model, v []float64, passes int) []float64 {
+	N := m.Mesh.N
+	nb := make([][]int, N)
+	for _, tr := range m.Mesh.Tris {
+		for a := 0; a < 3; a++ {
+			for b := 0; b < 3; b++ {
+				if a != b {
+					nb[tr[a]] = append(nb[tr[a]], tr[b])
+				}
+			}
+		}
+	}
+	cur := append([]float64(nil), v...)
+	for p := 0; p < passes; p++ {
+		nx := make([]float64, N)
+		for i := 0; i < N; i++ {
+			s := 2 * cur[i]
+			w := 2.0
+			for _, j := range nb[i] {
+				s += cur[j]
+				w++
+			}
+			nx[i] = s / w
+		}
+		cur = nx
+	}
+	return cur
+}

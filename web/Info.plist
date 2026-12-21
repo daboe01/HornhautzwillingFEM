@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CPBundleName</key>
+	<string>Biomechanischer Hornhautzwilling</string>
+	<key>CPBundleVersion</key>
+	<string>1.0</string>
+	<key>CPApplicationDelegateClass</key>
+	<string>AppController</string>
+	<key>CPPrincipalClass</key>
+	<string>CPApplication</string>
+</dict>
+</plist>

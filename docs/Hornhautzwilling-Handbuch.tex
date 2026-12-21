@@ -1,0 +1,318 @@
+% Biomechanischer Hornhautzwilling – Benutzer- und Methodenhandbuch
+% Übersetzbar mit pdfLaTeX, XeLaTeX oder LuaLaTeX (zweimal übersetzen für Verweise und Inhaltsverzeichnis).
+\documentclass[11pt,a4paper,parskip=half]{scrreprt}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+  \usepackage{textcomp}
+  \usepackage[ngerman]{babel}
+\else
+  \usepackage{fontspec}
+  \usepackage{polyglossia}
+  \setdefaultlanguage[spelling=new]{german}
+\fi
+
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,},group-minimum-digits=4}
+\usepackage{booktabs,longtable,array,tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{graphicx}
+\graphicspath{{abbildungen/}}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{csquotes}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{azblau}{HTML}{1B3A5C}
+\definecolor{azhell}{HTML}{E8F0F9}
+\definecolor{azwarn}{HTML}{FFF3E0}
+\definecolor{azwarnrand}{HTML}{F47230}
+\definecolor{codegrau}{HTML}{F4F4F4}
+
+\newtcolorbox{hinweis}[1][Hinweis]{colback=azhell,colframe=azblau,title=#1,fonttitle=\bfseries,arc=1mm,boxrule=0.6pt}
+\newtcolorbox{achtung}[1][Achtung]{colback=azwarn,colframe=azwarnrand,title=#1,fonttitle=\bfseries,arc=1mm,boxrule=0.6pt}
+
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{codegrau},frame=single,rulecolor=\color{gray!40},
+  breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,
+  literate={ä}{{\"a}}1 {ö}{{\"o}}1 {ü}{{\"u}}1 {Ä}{{\"A}}1 {Ö}{{\"O}}1 {Ü}{{\"U}}1 {ß}{{\ss}}1 {µ}{{\textmu}}1 {°}{{\textdegree}}1 {–}{{--}}1 {→}{{$\rightarrow$}}1}
+
+\setlength{\emergencystretch}{2.5em}
+\newcommand{\ui}[1]{\textsf{\textbf{#1}}}          % Element der Oberfläche
+\newcommand{\cfg}[1]{\texttt{#1}}                   % Konfigurationsschlüssel
+\newcommand{\dpt}{\,dpt}
+\newcommand{\arcmin}{\ensuremath{'}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\usepackage[automark]{scrlayer-scrpage}
+\clearpairofpagestyles
+\ihead{\small Biomechanischer Hornhautzwilling}
+\ohead{\small Klinik für Augenheilkunde, Universitätsklinikum Freiburg}
+\ifoot{\footnotesize © 2026 Prof.\ Dr.\ Daniel Böhringer -- nur Forschung und Lehre, kein Medizinprodukt}
+\ofoot{\pagemark}
+\pagestyle{scrheadings}
+\renewcommand*{\chapterpagestyle}{scrheadings}
+
+\title{Biomechanischer Hornhautzwilling}
+\subtitle{Finite-Elemente-Modell der Hornhaut: Crosslinking, Tonometrie, Corvis ST, Ektasie und Hornhautchirurgie\\[0.5ex]Benutzer- und Methodenhandbuch}
+\author{Prof.\ Dr.\ Daniel Böhringer\\[0.5ex]\normalsize Klinik für Augenheilkunde, Universitätsklinikum Freiburg\\[1ex]\normalsize Version 1.0}
+\date{Dezember 2026\\[2ex]\small © 2026 Prof.\ Dr.\ Daniel Böhringer. Alle Rechte vorbehalten.}
+
+\begin{document}
+\maketitle
+
+\begin{achtung}[Nur für Forschung sowie Aus- und Weiterbildung]
+Der Biomechanische Hornhautzwilling ist \textbf{kein Medizinprodukt}. Er ist nicht für Diagnose,
+Therapieentscheidungen oder die Berechnung von Behandlungen bestimmt, insbesondere \textbf{nicht zur Planung von
+Crosslinking, refraktiven Eingriffen, Relaxationsschnitten oder Nähten und nicht zur Festlegung eines Zieldrucks}.
+Alle Ergebnisse sind Modellrechnungen mit teils empirisch angesetzten, nur an wenigen Literaturdaten kalibrierten
+Annahmen (Kapitel~\ref{kap:grenzen}).
+\end{achtung}
+
+\tableofcontents
+
+% =====================================================================================
+\chapter{Überblick}
+
+Der Hornhautzwilling ist ein nichtlineares Finite-Elemente-Modell der Hornhaut. Er rechnet für ein Auge
+mit wählbarer Grundform, Erkrankung (Keratokonus, Zustand nach perforierender Keratoplastik) und
+kombinierbaren Eingriffen (Crosslinking, LASIK, PRK, SMILE, Relaxations\-schnitte, Kompressions\-nähte):
+
+\begin{itemize}[leftmargin=*]
+  \item die \textbf{Topographie} vor und nach dem Eingriff (tangentiale Krümmung, Kmax, KmaxZonalMean 1/3/5\,mm,
+        Sim-K, Astigmatismus, Pachymetrie),
+  \item die \textbf{Augendruckmessung}: Goldmann-Applanation als Kontaktrechnung und Corvis-ST-Luftstoß als
+        dynamische Rechnung, jeweils mit ihrer Abhängigkeit von Hornhautdicke und -steifigkeit,
+  \item den \textbf{Corvis-ST-Ablauf} mit den üblichen Kennwerten (A1/A2, höchste Konkavität, DA-Verhältnis,
+        integrierter inverser Radius, SP-A1, IOPnct, bIOP) vor und nach Crosslinking,
+  \item eine \textbf{Nanoindentation unter retrokornealem Druck} wie im Freiburger Versuchsaufbau,
+  \item den \textbf{Verlauf über Jahre}: Keratokonusprogression, Keratektasie nach LASIK,
+        Keratokonus\-rezidiv am Transplantat\-rand – jeweils ohne und mit Eingriff.
+\end{itemize}
+
+\section{Systemaufbau}
+Der Aufbau folgt dem Digitalen Augenzwilling: ein Go-Server ohne externe Abhängigkeiten (\texttt{cmd/server}),
+das Domänenmodell (\texttt{cornea}), ein eigener FEM-Kern (\texttt{fem}), die virtuellen Messungen mit
+Ergebnisaufbereitung (\texttt{sim}) und die Cappuccino-Oberfläche (\texttt{web}). Gestartet wird mit dem Skript \texttt{start-macos-linux.sh} oder \texttt{start-windows.bat}.
+Danach öffnet sich der Browser mit \texttt{http://127.0.0.1:8081/}.
+
+% =====================================================================================
+\chapter{Bedienung}
+
+Links stehen die Eingaben in vier Reitern: \ui{Auge} (Vorlagen, Grundform, Augendruck, Alter, virtuelle Messungen,
+Gitter), \ui{Erkrankungen} (Keratokonus, PKP), \ui{Eingriffe} (CXL, refraktive Chirurgie, Relaxationsschnitte,
+Kompressionsnähte) und \ui{Verlauf}. Abschnitte mit Schalter lassen sich aufklappen; „$\bullet$ aktiv“ zeigt
+eingeschaltete Abschnitte. Zahlenfelder haben Stepper; nach einer Änderung rechnet das Programm nach etwa
+0,6\,s neu. Rechts erscheinen die Ergebnisse: \ui{Topographie}, \ui{Schnittbild} (live beim Editieren),
+\ui{Corvis ST}, \ui{Tonometrie}, \ui{Nanoindentation}, \ui{Verlauf} und \ui{Kennzahlen}. Alle Kennzahlen
+stehen als „vorher → nachher (Differenz)“.
+
+Die Vorlagen (Reiter \ui{Auge}, \ui{Vorlage}) setzen das Standardauge und ändern nur, was ihr Name sagt,
+z.\,B. „Keratokonus + ELZA-PACE (wie Frigelli 2026)“ oder „PKP mit Restkonus: Rezidiv am Transplantatrand“.
+Eine Rechnung mit allen Messungen dauert etwa 5–20\,s, mit Verlauf etwas länger.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{topographie_cxl.jpg}
+\caption{Topographie bei Keratokonus vor und nach ELZA-PACE-Crosslinking, Differenzkarte, Pachymetrie,
+Faserdehnung relativ zum gesunden Auge und CXL-Faktor.}
+\end{figure}
+
+% =====================================================================================
+\chapter{Modell}\label{kap:modell}
+
+\section{Geometrie}
+Die Vorderfläche ist ein torischer Kegelschnitt (mittlere Keratometrie $K$, Zylinder, Achse, Asphärizität $Q$,
+$n=1{,}3375$). Die Dicke wächst von der zentralen Dicke quadratisch zum Limbus. Ein Keratokonus wird als
+gaußförmige Vorwölbung mit Ausdünnung modelliert; die Amplitude wird so gesucht, dass der geometrische
+tangentiale Kmax dem Zielwert entspricht. Das Polargitter (Standard 20 Ringe × 40 Meridiane, zur Mitte hin
+dichter) trägt die Mittelfläche; Vorder- und Rückfläche ergeben sich über die Dicke entlang der Normalen.
+
+\section{Material}
+Jedes Dreieck hat zwölf Schichten über die Dicke. Matrix: inkompressibles Neo-Hooke-Material
+($\mu=\SI{0,030}{MPa}$). Kollagen: Faserfamilien nach Holzapfel-Gasser-Ogden,
+$W_f = \frac{k_1}{2k_2}\bigl(e^{k_2 E^2}-1\bigr)$ mit $E = I_4-1$, nur unter Zug (mit glattem Übergang),
+$k_1 = \SI{0,70}{MPa}$, $k_2 = 1000$. Zentral liegen die Fasern nasal-temporal und superior-inferior,
+zum Limbus hin zunehmend zirkulär. $k_1$ nimmt von vorn nach hinten auf 38\,\% ab (Nambiar et al.\ 2023,
+wie bei Frigelli et al.\ 2026). Das Epithel trägt keinen Zug. Das Kollagen versteift mit dem Alter
+(Faktor $1+0{,}012\,(\text{Alter}-40)$, Modellannahme nach der Größenordnung von Elsheikh et al.\ 2007).
+
+\section{Schale und Löser}
+Membran: Dreiecke mit konstanter Dehnung (total Lagrange) mit den über die Dicke integrierten Steifigkeiten.
+Biegung: diskrete Schale (Diederwinkel je Innenkante), Biegesteifigkeit aus den Schichten; die Fasern tragen nur
+30\,\% zur Biegesteifigkeit bei, weil Lamellen unter Druck kaum Last aufnehmen (Modellannahme). Last: Augeninnendruck
+als Folgelast, am Limbus fest gelagert. Gleichgewicht mit einem Newton-Verfahren (Tangente elementweise numerisch,
+Bandmatrix nach Umnummerierung der Meridiane, Faktorisierung wird wiederverwendet), Druck-Volumen-Kopplung als
+Rang-1-Anteil.
+
+\textbf{Vorspannung:} Gemessen wird die Hornhaut unter Druck. Das Programm sucht deshalb die spannungsfreie Form, die
+beim eingestellten IOP genau die vorgegebene Geometrie ergibt (Fixpunktiteration wie bei Studer et al.).
+
+% =====================================================================================
+\chapter{Erkrankungen}
+
+\section{Keratokonus}
+Das Stadium nach Amsler-Krumeich (1–4, stetig) setzt Kmax, die dünnste Stelle und die Schwächung
+$\alpha$; gemessene Werte überschreiben es. $\alpha$ ist das Dehnungsverhältnis Konus/übrige Hornhaut aus der
+in-vivo-OCE (Frigelli et al.\ 2026: 2,15–2,72). Im Konuszentrum wird $k_1$ durch $\alpha$ geteilt und fällt zum
+Rand stetig auf den Normalwert.
+
+\section{Perforierende Keratoplastik}
+Im Transplantat gelten Dicke und Alter des Spenders, an der Wunde eine geschwächte Narbe. Mit „Restkeratokonus
+im Wirtsrand“ bleibt die Konusschwächung außerhalb des Transplantats erhalten. Legt man den Konus in den Wirtsrand
+(z.\,B. $y=-3{,}6$\,mm), entwickelt sich im Verlauf das typische Rezidiv am Transplantatrand
+(Abbildung~\ref{abb:pkp}).
+
+% =====================================================================================
+\chapter{Eingriffe}
+
+\section{Crosslinking}
+Nach Frigelli et al.\ 2026 multipliziert CXL das Faser-$k_1$ mit $K_\text{CXL}=16{,}3$ (Dresden). Der Faktor fällt
+linear bis zur Demarkationslinie (300\,µm) auf 1 und radial gaußförmig auf 10\,\% bei 0,9 des Zonenradius. ELZA-PACE:
+im 4-mm-Konusfleck $\times 1{,}33$ bis 400\,µm Tiefe. Andere Protokolle werden mit der relativen Zunahme des
+Hertz-Moduls aus Lohmüller et al.\ 2025 skaliert ($\eta$): Riboflavin ohne Zusatz 1,16, mit Dextran 1,47,
+6\,mW/cm² 1,16, 9\,mW/cm² 0,79, 18\,mW/cm² 0,99, 30\,mW/cm² 0,58 (Tab.~3 und~5 dort);
+$K = 1+15{,}3\,\eta$. Demarkationstiefen der beschleunigten Protokolle und das epi-on-Protokoll ($\eta = 0{,}4$)
+sind Modellannahmen. Neue Biegesteifigkeit entsteht in der belasteten Lage (Vernetzungen bilden sich spannungsfrei).
+Unter 400\,µm Stroma warnt das Programm (Endothelschutz); unter 330\,µm wird die Wirkung halbiert
+(Modellannahme nach Hafezi 2011 und Lohmüller 2025).
+
+\begin{achtung}
+Die CXL-Rechnung zeigt Zusammenhänge; sie ist keine Planung einer individualisierten Behandlung.
+\end{achtung}
+
+\section{LASIK, PRK, SMILE}
+Myoper Abtrag mit der zentralen Krümmungsänderung nach Munnerlyn und glatter Übergangszone bis
+$1{,}3\times$ OZ/2. LASIK: Flap trägt kaum Zug (5\,\% von $k_1$), darunter wird abgetragen. PRK: Abtrag unter dem
+Epithel. SMILE: Kappe trägt weitgehend mit (80\,\%), Lentikel wird entfernt. Angezeigt werden Reststroma und
+PTA $=(\text{Flap}+\text{Abtrag})/\text{CCT}$; ab 40\,\% warnt das Programm (Santhiago et al.\ 2014).
+
+\section{Relaxationsschnitte und Kompressionsnähte}
+Schnitte entfernen im Schnittband die vorderen Schichten bis zur gewählten Tiefe. Nähte sind Zugfedern
+(10-0-Nylon, 0,6\,N/mm) zwischen Ein- und Ausstich, die beim Knüpfen um die eingestellte Länge verkürzt werden; die
+mittlere Nahtspannung steht unter Kennzahlen.
+
+% =====================================================================================
+\chapter{Virtuelle Messungen}
+
+\section{Goldmann-Applanation}
+Eine ebene Platte drückt auf die Vorderfläche (Kontakt mit Straffunktion), bis die Fläche, deren Spalt zur Platte
+kleiner als ein Tränenfilm von 5\,µm ist, einen Durchmesser von 3,06\,mm hat. Dabei steigt der Innendruck
+über die Druck-Volumen-Beziehung nach Friedenwald (Rigiditätskoeffizient 0,0215\,/µl, klassischer Wert,
+Modellannahme). Abgelesen wird (Plattenkraft $-$ Tränenfilm-Konstante)/Fläche. Die Konstante ist so kalibriert,
+dass ein 40-jähriges Auge mit 520\,µm bei 15\,mmHg genau 15\,mmHg misst (Goldmanns Annahme).
+
+\section{Corvis ST}
+Der Luftstoß ist ein räumlich und zeitlich gaußförmiger Druck (Spitze 55\,mmHg am Apex, $\sigma=1{,}3$\,mm,
+Maximum bei 12\,ms, $\sigma_t = 5$\,ms). Gerechnet wird implizit (Newmark, 0,2\,ms) mit Hornhautmasse, mitbewegtem
+Kammerwasser, viskoser Dämpfung, Druck-Volumen-Kopplung und einer gedämpft federnden Augenbewegung. A1 und A2 sind
+die Zeitpunkte, an denen die zentrale Krümmung (Fit über ±1\,mm) das Vorzeichen wechselt. Die
+Luftstoßparameter wurden am gesunden 35-jährigen Standardauge auf die Normwerte von Li et al.\ 2022 abgestimmt
+(A1 7,44\,ms, A2 21,76\,ms, DA 1,03\,mm). IOPnct folgt aus der A1-Zeit (Kalibrierung am Referenzauge),
+bIOP zusätzlich aus Hornhautdicke und Alter (Regression über simulierte Augen, nach dem Prinzip von Joda et al.\ 2016).
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{corvis_cxl.jpg}
+\caption{Corvis ST bei Keratokonus vor (blau) und nach (orange) Crosslinking: A1 später, kleinere Deformation,
+größerer Radius in der höchsten Konkavität.}
+\end{figure}
+
+\section{Nanoindentation}
+Surrogatmodell nach Lohmüller et al.\ 2025: $E_\text{HZ} = (E_\text{flat} + a\,T^b)\,(1+\gamma\,(g-1))$ mit
+der Membrankraft $T$ der Schale am Messort, dem Flatmount-Wert $E_\text{flat}=\SI{32,65}{kPa}$ und dem
+Steifigkeitsverhältnis $g$ der vorderen 120\,µm Stroma. $a=1135$, $b=0{,}502$ wurden an Tab.~2 (E$_\text{HZ}$ bei 10–40\,mmHg)
+angepasst, $\gamma$ an die Dresden-Wirkung (Tab.~5). Das Kriechen $C_\text{IT}$ hängt über $T^{-0,158}$ vom Druck ab.
+Die viskoelastischen Parameter von Frigelli 2026 ($g_1$, $\tau_1$) ergeben in einem einfachen Hertz-Kriechmodell
+nicht die gemessene Abnahme von $C_\text{IT}$; sie wurden deshalb nicht verwendet.
+
+% =====================================================================================
+\chapter{Verlauf}
+
+Modellannahme (Rückkopplungshypothese der Ektasie): Wo die Faserdehnung die des gesunden Gegenstücks
+(gleiche Geometrie, gesundes Material, ohne Eingriff) um mehr als 25\,\% übersteigt, verliert das Gewebe
+Steifigkeit und Dicke (Rate 0,12/Jahr, Halbjahresschritte). Vernetztes Gewebe ist geschützt (Rate geteilt durch das
+Quadrat des mittleren CXL-Faktors). Damit bleiben gesunde Augen und LASIK mit PTA 29\,\% stabil, während
+Keratokonus, LASIK mit PTA 42\,\% und ein Restkonus im Wirtsrand fortschreiten.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.75\linewidth]{pkp_rezidiv.jpg}
+\caption{PKP mit Restkonus im unteren Wirtsrand: Kmax (×) am Transplantatrand, dünnste Stelle ($\circ$), Faserdehnung.}
+\label{abb:pkp}
+\end{figure}
+
+% =====================================================================================
+\chapter{Kalibrierung und Prüfung}
+
+Die Tests stehen in \texttt{sim/physics\_test.go}; \texttt{go test ./...} rechnet alle, mit \texttt{-short} werden die langen übersprungen. Die empirischen Konstanten lassen sich mit
+\texttt{HHZ\_KALIBRIERUNG=1 go test -run Kalibrierung -v ./sim} neu bestimmen (\texttt{calibration\_test.go}).
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{L{4.2cm}XL{3.4cm}}
+\toprule
+Prüfung (Test) & Modell & Referenz \\
+\midrule
+CXL ELZA-PACE am Keratokonus\newline{\scriptsize\texttt{TestCXLFrigelli}} & ΔKmaxZonalMean3 $-1{,}75$\,dpt & klinisch $-1{,}50$ bis $-1{,}76$, FEM $-1{,}57$ bis $-1{,}91$ (Frigelli 2026) \\
+Protokolle\newline{\scriptsize\texttt{TestCXLProtokolle}} & Dextran $-1{,}68$, Dresden $-1{,}66$, 30\,mW $-1{,}21$\,dpt & Reihenfolge wie ΔE$_\text{HZ}$ (Lohmüller 2025) \\
+Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 12,3; 650: 21,9\,mmHg (0,48\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
+Corvis Normalauge\newline{\scriptsize\texttt{TestCorvisVorNachCXL}} & A1 7,65\,ms, A2 21,5\,ms, DA 0,98\,mm & 7,44 / 21,76\,ms, 1,03\,mm (Li 2022) \\
+Corvis vor/nach CXL & A1 7,32 → 8,11\,ms, DA 1,09 → 0,92\,mm, Radius 3,5 → 5,1\,mm & steifere Antwort \\
+Corvis und Dicke\newline{\scriptsize\texttt{TestCorvisHornhautdicke}} & IOPnct 11,9 → 18,4, bIOP 15,2 → 15,0\,mmHg (480 → 610\,µm) & IOPnct 3,1\,mmHg/100\,µm (Joda 2016) \\
+Nanoindentation\newline{\scriptsize\texttt{TestNanoindentation}} & 144 → 174\,kPa (20\,mmHg, Dresden) & 147,9\,kPa; +23,8\,kPa (Lohmüller 2025) \\
+Schnitte/Nähte\newline{\scriptsize\texttt{TestSchnitteUndNaehte}} & Zylinder 2,49 → 1,74 bzw.\ 1,03\,dpt & Richtung \\
+Verlauf\newline{\scriptsize\texttt{TestVerlauf}} & KC +3,3\,dpt/5\,J., mit CXL 0; LASIK PTA 29\,\% stabil, PTA 42\,\% −63\,µm & Richtung \\
+Rezidiv\newline{\scriptsize\texttt{TestRezidivTransplantatrand}} & Kmax am Rand 47,1 → 64,6\,dpt in 8\,J. & Richtung \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================================
+\chapter{Konventionen}
+Achsen nach TABO (0° = rechts in der Draufsicht, 90° = oben); Karten in Draufsicht, oben superior. Konuslage
+$x$ positiv nach rechts, $y$ positiv nach oben. Keratometrische Brechzahl 1,3375. „Vorher“ ist der
+Ausgangszustand mit Erkrankung, „nachher“ der Zustand unmittelbar nach allen aktiven Eingriffen.
+Prognosen (Verlauf) ändern nie den Ausgangszustand.
+
+% =====================================================================================
+\chapter{Grenzen}\label{kap:grenzen}
+\begin{itemize}[leftmargin=*]
+  \item Kalibriert an wenigen Literaturdaten: drei Patienten (Frigelli 2026), Spenderhornhäute von
+        75–83-Jährigen (Lohmüller 2025), Normwerte aus einer Kohorte (Li 2022).
+  \item Goldmann reagiert im Modell etwa doppelt so stark auf die Hornhautdicke wie in Metaanalysen gesunder Augen;
+        IOPnct ebenfalls stärker als bei Joda 2016. Nach CXL steigen GAT, IOPnct und bIOP deutlich
+        (Beispiel ELZA: +6 bzw.\ +8\,mmHg) – stärker als klinisch berichtet. bIOP korrigiert Dicke und Alter,
+        nicht aber eine Versteifung.
+  \item Der HC-Radius (3–5\,mm) und das DA-Verhältnis (2,3–2,7) liegen unter den Normwerten (7,1\,mm; 4,2):
+        Die eingedellte Hornhaut ist im Modell zu spitz. Der Luftstoß ist idealisiert.
+  \item Relaxationsschnitte wirken schwächer als klinisch (Bandbreite eines Gitterelements); Kompressionsnähte
+        flachen die ganze Hornhaut zusätzlich ab.
+  \item Der Verlauf ist eine qualitative Rückkopplungshypothese ohne Biologie (Wundheilung, Epithelremodelling,
+        Abflachung über Jahre nach CXL, alters­bedingte Vernetzung).
+  \item Viskoelastizität ist nur in der Nanoindentation (phänomenologisch) und als Dämpfung im Luftstoß enthalten.
+  \item Kein Epithelremodelling, keine Hydratation, keine Sklera (Limbus fest gelagert).
+\end{itemize}
+
+% =====================================================================================
+\chapter*{Literatur}\addcontentsline{toc}{chapter}{Literatur}
+\small
+\begin{itemize}[leftmargin=*]
+\item Frigelli M, Lohmüller R, Ariza Gracia MA, et al. Integration of mechanical testing, in vivo optical coherence elastography and personalized finite element modeling to predict geometrical outcomes of corneal cross-linking. Ann Biomed Eng 2026;54:2786--2800. doi:10.1007/s10439-026-04236-0
+\item Lohmüller R, Schlunck G, Bressler B, Böhringer D, Reinhard T, Lang SJ. Nanoindentation under retrocorneal pressure to determine the biomechanical response of the human cornea to accelerated UVA crosslinking and riboflavin osmolarity ex vivo. Sci Rep 2025;15:36509. doi:10.1038/s41598-025-24522-6
+\item Nambiar MH, Seiler TG, Senti S, et al. Depth-dependent mechanical properties of the human cornea by uniaxial extension. Exp Eye Res 2023;237:109718. doi:10.1016/j.exer.2023.109718
+\item Gasser TC, Ogden RW, Holzapfel GA. Hyperelastic modelling of arterial layers with distributed collagen fibre orientations. J R Soc Interface 2006;3:15--35. doi:10.1098/rsif.2005.0073
+\item Elsheikh A, Wang D, Brown M, et al. Assessment of corneal biomechanical properties and their variation with age. Curr Eye Res 2007;32:11--19. doi:10.1080/02713680601077145
+\item Santhiago MR, Smadja D, Gomes BF, et al. Association between the percent tissue altered and post-laser in situ keratomileusis ectasia in eyes with normal preoperative topography. Am J Ophthalmol 2014;158:87--95. doi:10.1016/j.ajo.2014.04.002
+\item Doughty MJ, Zaman ML. Human corneal thickness and its impact on intraocular pressure measures: a review and meta-analysis approach. Surv Ophthalmol 2000;44:367--408. doi:10.1016/s0039-6257(00)00110-7
+\item Joda AA, Shervin MMS, Kook D, Elsheikh A. Development and validation of a correction equation for Corvis tonometry. Comput Methods Biomech Biomed Engin 2016;19:943--953. doi:10.1080/10255842.2015.1077515
+\item Li Y, Tian L, Guo LL, Hao Y, Jie Y. In vivo corneal biomechanical properties in a selected Chinese population, measured using the Corneal Visualization Scheimpflug Technology. Front Bioeng Biotechnol 2022;10:863240. doi:10.3389/fbioe.2022.863240
+\item Hafezi F. Limitation of collagen cross-linking with hypoosmolar riboflavin solution: failure in an extremely thin cornea. Cornea 2011;30:917--919. doi:10.1097/ICO.0b013e31820143d1
+\item Kymionis GD, et al. Corneal stromal demarcation line depth following standard and a modified high intensity corneal cross-linking protocol. J Refract Surg 2016;32:218--222. doi:10.3928/1081597X-20160216-01
+\item Studer HP, Riedwyl H, Amstutz CA, Hanson JVM, Büchler P. Patient-specific finite-element simulation of the human cornea: a clinical validation study on cataract surgery. J Biomech 2013;46:751--758. doi:10.1016/j.jbiomech.2012.11.018
+\end{itemize}
+
+\end{document}

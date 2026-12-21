@@ -1,0 +1,32 @@
+/*
+ * Copyright © 2026 Prof. Dr. Daniel Böhringer, Klinik für Augenheilkunde, Universitätsklinikum Freiburg.
+ * Alle Rechte vorbehalten. Nur für Forschung sowie Aus- und Weiterbildung, kein Medizinprodukt.
+ */
+
+/*
+ * Presets.j – klinische Beispielfälle (verändern eine frische Standardkonfiguration).
+ */
+
+function AZPresets()
+{
+    function kc(c, st) { c.keratoconus.enable = true; c.keratoconus.stage = st; }
+    return [
+        ["Gesundes Auge (Standard)", function(c) { }],
+        ["Dünne Hornhaut 470 µm (Augendruck)", function(c) { c.eye.cctUm = 470; }],
+        ["Dicke Hornhaut 620 µm (Augendruck)", function(c) { c.eye.cctUm = 620; }],
+        ["Keratokonus Stadium 2, unbehandelt (Verlauf 5 J.)", function(c) { kc(c, 2); c.progression.enable = true; }],
+        ["Keratokonus Stadium 2 + Dresden-CXL (Verlauf 5 J.)", function(c) { kc(c, 2); c.cxl.enable = true; c.progression.enable = true; }],
+        ["Keratokonus + CXL: Corvis vor/nach", function(c) { kc(c, 2.5); c.cxl.enable = true; }],
+        ["Keratokonus + ELZA-PACE (wie Frigelli 2026)", function(c) { kc(c, 2.5); c.keratoconus.alpha = 2.36; c.eye.ageY = 36; c.eye.kMeanD = 45; c.eye.cylD = 1.5; c.cxl.enable = true; c.cxl.protocol = "elza"; }],
+        ["Keratokonus + beschleunigtes CXL 30 mW/cm²", function(c) { kc(c, 2.5); c.cxl.enable = true; c.cxl.protocol = "acc30"; }],
+        ["Keratokonus + CXL mit Riboflavin-Dextran", function(c) { kc(c, 2.5); c.cxl.enable = true; c.cxl.protocol = "dextran"; }],
+        ["LASIK −4 dpt, PTA < 40 % (Verlauf 5 J.)", function(c) { c.refractive.enable = true; c.refractive.corrD = -4; c.progression.enable = true; }],
+        ["LASIK −10 dpt, PTA > 40 %: Keratektasie (Verlauf 5 J.)", function(c) { c.refractive.enable = true; c.refractive.corrD = -10; c.progression.enable = true; }],
+        ["PRK −6 dpt", function(c) { c.refractive.enable = true; c.refractive.kind = "prk"; }],
+        ["SMILE −6 dpt", function(c) { c.refractive.enable = true; c.refractive.kind = "smile"; }],
+        ["Astigmatismus 2,5 dpt + Relaxationsschnitte", function(c) { c.eye.cylD = 2.5; c.eye.cylAxisDeg = 90; c.incisions.enable = true; }],
+        ["Astigmatismus 2,5 dpt + Kompressionsnähte (flacher Meridian)", function(c) { c.eye.cylD = 2.5; c.eye.cylAxisDeg = 90; c.sutures.enable = true; c.sutures.axisDeg = 0; }],
+        ["PKP mit Restkonus: Rezidiv am Transplantatrand (10 J.)", function(c) { c.graft.enable = true; c.keratoconus.stage = 3; c.keratoconus.xMm = 0; c.keratoconus.yMm = -3.6; c.keratoconus.widthMm = 1.2; c.progression.enable = true; c.progression.years = 10; }],
+        ["PKP mit Restkonus + CXL des Wirtsrands (10 J.)", function(c) { c.graft.enable = true; c.keratoconus.stage = 3; c.keratoconus.xMm = 0; c.keratoconus.yMm = -3.6; c.keratoconus.widthMm = 1.2; c.cxl.enable = true; c.cxl.zoneMm = 6; c.progression.enable = true; c.progression.years = 10; }]
+    ];
+}

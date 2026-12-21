@@ -1,0 +1,118 @@
+/*
+ * Copyright © 2026 Prof. Dr. Daniel Böhringer, Klinik für Augenheilkunde, Universitätsklinikum Freiburg.
+ * Alle Rechte vorbehalten. Nur für Forschung sowie Aus- und Weiterbildung, kein Medizinprodukt.
+ */
+
+/*
+ * FormSpec.j – deklarative Beschreibung der Parameterformulare (Muster wie im Digitalen Augenzwilling).
+ * Typen: sec (Abschnitt), sub (Trenner), num (Zahl), chk (Checkbox), pop (Auswahl), btn (Aktion), note (Hinweis), preset (Vorlagen)
+ */
+
+function AZFormTabs()
+{
+    var protocols = [["dresden", "Dresden 3 mW/cm² · 30 min · Riboflavin + HPMC"], ["iso", "Dresden · Riboflavin 0,1 % ohne Zusatz"],
+                     ["dextran", "Dresden · Riboflavin + 20 % Dextran"], ["acc6", "beschleunigt 6 mW/cm² · 15 min"],
+                     ["acc9", "beschleunigt 9 mW/cm² · 10 min"], ["acc18", "beschleunigt 18 mW/cm² · 5–6 min"],
+                     ["acc30", "beschleunigt 30 mW/cm² · 3 min"], ["epion", "epi-on (Annahme)"], ["elza", "ELZA-PACE (individualisiert)"]];
+    var kinds = [["lasik", "LASIK"], ["prk", "PRK"], ["smile", "SMILE"]];
+    var tabs = [];
+
+    tabs.push(["Auge", [
+        ["sec", "Vorlage"],
+        ["preset", "Beispielfall laden"],
+        ["sec", "Grundform der Hornhaut (Ausgangszustand)"],
+        ["num", "Mittlere Keratometrie K (dpt)", "eye.kMeanD", [36, 52]],
+        ["num", "Hornhautastigmatismus (dpt)", "eye.cylD", [0, 8]],
+        ["num", "Steiler Meridian (°, TABO)", "eye.cylAxisDeg", [0, 180]],
+        ["num", "Asphärizität Q", "eye.q", [-1, 0.5]],
+        ["num", "Zentrale Dicke inkl. Epithel (µm)", "eye.cctUm", [380, 700]],
+        ["num", "Dickenzunahme bis Limbus (µm)", "eye.periphUm", [0, 250]],
+        ["num", "Epitheldicke (µm)", "eye.epiUm", [30, 80]],
+        ["num", "Hornhautdurchmesser (mm)", "eye.limbusMm", [10.5, 13]],
+        ["sec", "Augendruck und Gewebe"],
+        ["num", "Wahrer Augeninnendruck (mmHg)", "eye.iopMmHg", [5, 45]],
+        ["num", "Alter (Jahre)", "eye.ageY", [5, 95]],
+        ["num", "Steifigkeitsfaktor (1 = Mittel)", "eye.stiffness", [0.4, 2.5]],
+        ["note", "Das Kollagen versteift mit dem Alter (Faktor 1 + 0,012·(Alter − 40)). Der Steifigkeitsfaktor bildet individuelle Unterschiede ab, z. B. ein in-vivo-Elastographiewert."],
+        ["sec", "Virtuelle Messungen"],
+        ["chk", "Goldmann-Applanationstonometrie", "measure.gat"],
+        ["chk", "Corvis ST (Luftstoß, dynamisch)", "measure.corvis"],
+        ["chk", "Nanoindentation unter Vorspannung", "measure.ni"],
+        ["num", "Retrokornealer Druck für die Indentation (mmHg, 0 = IOP)", "measure.niRcpMmHg", [0, 45]],
+        ["note", "Gemessen wird jeweils vor und nach den Eingriffen. Ohne Messungen rechnet die Simulation in wenigen Sekunden."],
+        ["sec", "Numerik"],
+        ["num", "Ringe des Gitters (Anzahl)", "numerics.rings", [10, 30]],
+        ["num", "Meridiane des Gitters (Anzahl)", "numerics.meridians", [24, 64]],
+        ["note", "Feinere Gitter rechnen genauer, aber länger (Kalibrierung mit 20 × 40)."]
+    ]]);
+
+    tabs.push(["Erkrankungen", [
+        ["sec", "Keratokonus"],
+        ["chk", "aktiv", "keratoconus.enable"],
+        ["num", "Stadium nach Amsler-Krumeich (1–4)", "keratoconus.stage", [1, 4]],
+        ["note", "Das Stadium setzt Kmax, dünnste Stelle und die Schwächung α stetig. Gemessene Werte überschreiben es (0 = aus dem Stadium)."],
+        ["sub", "Details: Befund und Konuslage"],
+        ["num", "Kmax gemessen (dpt, 0 = Stadium)", "keratoconus.kmaxD", [0, 80]],
+        ["num", "Dünnste Stelle gemessen (µm, 0 = Stadium)", "keratoconus.thinnestUm", [0, 600]],
+        ["num", "Schwächung α (OCE-Dehnungsverhältnis, 0 = Stadium)", "keratoconus.alpha", [0, 5]],
+        ["num", "Konuslage x (mm, + = rechts)", "keratoconus.xMm", [-4, 4]],
+        ["num", "Konuslage y (mm, + = oben)", "keratoconus.yMm", [-4, 4]],
+        ["num", "Konusbreite σ (mm)", "keratoconus.widthMm", [0.5, 3]],
+        ["sec", "Perforierende Keratoplastik (PKP)"],
+        ["chk", "aktiv", "graft.enable"],
+        ["num", "Transplantatdurchmesser (mm)", "graft.diamMm", [6, 9]],
+        ["num", "Spenderalter (Jahre)", "graft.donorAgeY", [10, 95]],
+        ["num", "Dicke des Transplantats (µm)", "graft.donorCctUm", [400, 700]],
+        ["num", "Steifigkeit der Narbe (relativ, 0–1)", "graft.scarFactor", [0.1, 1]],
+        ["chk", "Restkeratokonus im Wirtsrand (Konuseinstellungen)", "graft.hostKc"],
+        ["note", "Für ein Rezidiv am Transplantatrand den Konus in den Wirtsrand legen (z. B. y = −3,6 mm) und im Reiter Verlauf rechnen."]
+    ]]);
+
+    tabs.push(["Eingriffe", [
+        ["note", "Die Eingriffe sind kombinierbar und werden in klinischer Reihenfolge angewandt: refraktiver Eingriff, Relaxationsschnitte, CXL, Nähte. Alle Kennzahlen zeigen vorher → nachher."],
+        ["sec", "Corneales Crosslinking (CXL)"],
+        ["chk", "aktiv", "cxl.enable"],
+        ["pop", "Protokoll", "cxl.protocol", protocols],
+        ["num", "Behandlungszone Ø (mm)", "cxl.zoneMm", [4, 11]],
+        ["chk", "auf den Konus zentrieren", "cxl.centerOnCone"],
+        ["sub", "Details"],
+        ["num", "Zentrum x (mm, ohne Konus)", "cxl.xMm", [-3, 3]],
+        ["num", "Zentrum y (mm, ohne Konus)", "cxl.yMm", [-3, 3]],
+        ["num", "Demarkationstiefe (µm, 0 = Protokoll)", "cxl.depthUm", [0, 450]],
+        ["note", "Wirkung: k1 der Kollagenfasern × 16,3 bei Dresden (Frigelli 2026), linear bis zur Demarkationslinie abfallend, radial gaußförmig. Andere Protokolle skaliert nach ΔE_HZ (Lohmüller 2025)."],
+        ["sec", "Refraktive Chirurgie (LASIK / PRK / SMILE)"],
+        ["chk", "aktiv", "refractive.enable"],
+        ["pop", "Verfahren", "refractive.kind", kinds],
+        ["num", "Korrigierte Refraktion (dpt, myop)", "refractive.corrD", [-14, 0]],
+        ["num", "Optische Zone (mm)", "refractive.ozMm", [5, 8]],
+        ["sub", "Details: Flap und Kappe"],
+        ["num", "Flapdicke LASIK (µm)", "refractive.flapUm", [80, 180]],
+        ["num", "Flapdurchmesser (mm)", "refractive.flapMm", [7.5, 10]],
+        ["num", "Kappendicke SMILE (µm)", "refractive.capUm", [100, 160]],
+        ["note", "Nur zur Lehre: Abtrag mit Übergangszone, keine Planung. PTA ≥ 40 % gilt als Ektasierisiko – im Reiter Verlauf prüfen."],
+        ["sec", "Relaxationsschnitte (AK / LRI)"],
+        ["chk", "aktiv", "incisions.enable"],
+        ["num", "Radius der Schnitte (mm)", "incisions.radiusMm", [2.5, 5.5]],
+        ["num", "Tiefe (% der Dicke)", "incisions.depthPct", [30, 95]],
+        ["num", "Bogenlänge (°)", "incisions.arcDeg", [10, 120]],
+        ["num", "Achse = steiler Meridian (°)", "incisions.axisDeg", [0, 180]],
+        ["chk", "paarig (gegenüberliegend)", "incisions.paired"],
+        ["sec", "Aufsteilende Kompressionsnähte"],
+        ["chk", "aktiv", "sutures.enable"],
+        ["num", "Meridian, der aufgesteilt wird (°)", "sutures.axisDeg", [0, 180]],
+        ["num", "Nähte je Seite (Anzahl)", "sutures.count", [1, 6]],
+        ["num", "Abstand der Nähte (°)", "sutures.spacingDeg", [5, 40]],
+        ["num", "Einstich innen (mm)", "sutures.rInMm", [2, 5]],
+        ["num", "Ausstich außen (mm)", "sutures.rOutMm", [3, 5.7]],
+        ["num", "Verkürzung beim Knüpfen (µm)", "sutures.tightenUm", [0, 120]],
+        ["chk", "paarig (gegenüberliegend)", "sutures.paired"]
+    ]]);
+
+    tabs.push(["Verlauf", [
+        ["sec", "Verlauf über Jahre"],
+        ["chk", "Verlauf rechnen", "progression.enable"],
+        ["num", "Zeitraum (Jahre)", "progression.years", [1, 20]],
+        ["note", "Dehnungsgesteuerte Schwächung: Wo die Kollagenfasern stärker gedehnt sind als im gesunden Gegenstück (gleiche Geometrie, gesundes Material), verliert das Gewebe mit der Zeit Steifigkeit und Dicke. Vernetztes Gewebe ist geschützt. Gezeigt werden der natürliche Verlauf und der Verlauf nach den Eingriffen. Modellannahme – qualitativ, nicht kalibriert auf einzelne Patienten."]
+    ]]);
+    return tabs;
+}
