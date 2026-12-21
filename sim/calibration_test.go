@@ -94,30 +94,58 @@ func TestKalibrierungNI(t *testing.T) {
 	c := cornea.Default()
 	c.Eye.AgeY, c.Eye.CylD, c.Eye.CCTUm = 75, 0, 540
 	m, _ := cornea.Build(c)
-	var lx, ly, lc []float64
-	for k, p := range lohRCP {
+	var Ts []float64
+	for _, p := range lohRCP {
 		mc := m.Clone()
 		mc.Md.P = p * cornea.MMHG
 		x := fem.Copy(m.X)
 		mc.Md.Solve(x, 40, 1e-7)
-		T := apexTension(m, x, 0, 0)
-		lx = append(lx, math.Log(T))
-		ly = append(ly, math.Log(lohE[k]-NIEflat))
-		lc = append(lc, math.Log(lohC[k]))
-		if p == 20 {
-			t.Logf("NIT20 = %.5f", T)
+		Ts = append(Ts, apexTension(m, x, 0, 0))
+	}
+	t.Logf("Membrankraft T (N/mm) bei %v mmHg: %.5f", lohRCP, Ts)
+	// Gauß-Newton auf log a und b (die Relaxationsglieder bleiben; sie kommen aus dem Gesamtfit, siehe Handbuch)
+	res := func(la, b float64) []float64 {
+		a0, b0 := NIa, NIb
+		NIa, NIb = math.Exp(la), b
+		var r []float64
+		for k, T := range Ts {
+			o := NIAt(T, 1, lohRCP[k])
+			r = append(r, (o.EHZ-lohE[k])/5, (o.CIT-lohC[k])/0.5)
 		}
+		NIa, NIb = a0, b0
+		return r
 	}
-	X := make([][]float64, len(lx))
-	for i := range lx {
-		X[i] = []float64{1, lx[i]}
+	la, b := math.Log(NIa), NIb
+	for it := 0; it < 8; it++ {
+		r0 := res(la, b)
+		ra, rb := res(la+1e-4, b), res(la, b+1e-4)
+		var A00, A01, A11, g0, g1 float64
+		for i := range r0 {
+			ja, jb := (ra[i]-r0[i])/1e-4, (rb[i]-r0[i])/1e-4
+			A00 += ja * ja
+			A01 += ja * jb
+			A11 += jb * jb
+			g0 += ja * r0[i]
+			g1 += jb * r0[i]
+		}
+		det := A00*A11 - A01*A01
+		la -= (A11*g0 - A01*g1) / det
+		b -= (A00*g1 - A01*g0) / det
 	}
-	e := lsq(X, ly)
-	cc := lsq(X, lc)
-	t.Logf("NIa = %.1f, NIb = %.3f; C_IT: C0·T20^β mit β = %.3f, Vorfaktor %.3f", math.Exp(e[0]), e[1], cc[1], math.Exp(cc[0]))
+	t.Logf("NIa = %.1f, NIb = %.4f", math.Exp(la), b)
 	m2 := m.Clone()
 	m2.Cfg.CXL.Enable, m2.Cfg.CXL.CenterOnCone = true, false
 	m2.ApplyInterventions()
 	g := m2.AnteriorStiffRatio(0, 0, 0.7)
-	t.Logf("NIgD = %.2f, NIgamma = %.4f (ΔE/E = 0,185, Lohmüller 2025 Tab. 5)", g, 0.185/(g-1))
+	base := NIAt(Ts[2], 1, 20).EHZ
+	lo, hi := 0.0, 0.2
+	for i := 0; i < 50; i++ {
+		NIgamma = (lo + hi) / 2
+		if NIAt(Ts[2], g, 20).EHZ-base > 23.8 {
+			hi = NIgamma
+		} else {
+			lo = NIgamma
+		}
+	}
+	t.Logf("g = %.2f im Messfeld nach Dresden-CXL, NIgamma = %.5f (+23,8 kPa, Lohmüller 2025 Tab. 5)", g, NIgamma)
 }

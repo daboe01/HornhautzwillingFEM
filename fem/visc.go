@@ -12,7 +12,8 @@ import "math"
 //	Q(n+1) = exp(−Δt/τ)·Q(n) + β·exp(−Δt/2τ)·(S∞(n+1) − S∞(n)).
 //
 // Das gilt für die Membranspannung je Dreieck und das Biegemoment je Kante. Wirksam nur in der
-// Zeitintegration (Dyn) nach ViscInit; statische Rechnungen sehen das Gleichgewicht.
+// Zeitintegration (Dyn) oder in quasistatischen Laststufen (ViscQS, DynDt = Stufendauer) nach ViscInit;
+// alle übrigen statischen Rechnungen sehen das Gleichgewicht.
 
 // memStress: elastische 2. Piola-Kirchhoff-Membranspannung (über die Dicke integriert, N/mm).
 func (md *Model) memStress(t int, C00, C01, C11 float64) (S00, S01, S11 float64) {
@@ -42,7 +43,7 @@ func (md *Model) memStress(t int, C00, C01, C11 float64) (S00, S01, S11 float64)
 
 // viscCoef: a = β·exp(−Δt/2τ), b = exp(−Δt/τ) für den laufenden Schritt; a = 0 ohne Viskosität.
 func (md *Model) viscCoef() (a, b float64) {
-	if !md.Dyn || md.ViscBeta <= 0 || md.ViscTau <= 0 || md.viscQ == nil {
+	if !(md.Dyn || md.ViscQS) || md.ViscBeta <= 0 || md.ViscTau <= 0 || md.viscQ == nil {
 		return 0, 0
 	}
 	xi := -md.DynDt / (2 * md.ViscTau)

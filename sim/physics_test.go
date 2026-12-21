@@ -4,6 +4,7 @@
 package sim
 
 import (
+	"fmt"
 	"math"
 	"strings"
 	"testing"
@@ -143,6 +144,20 @@ func TestNanoindentation(t *testing.T) {
 	t.Logf("E_HZ 20 mmHg: %.1f → %.1f kPa; C_IT %.2f → %.2f %%", a.EHZ, b.EHZ, a.CIT, b.CIT)
 	if math.Abs(a.EHZ-147.9) > 15 || b.EHZ-a.EHZ < 15 || b.EHZ-a.EHZ > 40 || b.CIT >= a.CIT {
 		t.Fatal("Nanoindentation weicht von Lohmüller 2025 ab")
+	}
+	// Kriechen aus dem viskoelastischen Modell: über dem Druck (Tab. 2) und im Flatmount
+	var s []string
+	for k, p := range lohRCP {
+		r := NanoIndent(m, m.X, p, 0, 0)
+		s = append(s, fmt.Sprintf("%.0f mmHg: %.1f kPa / %.2f %%", p, r.EHZ, r.CIT))
+		if math.Abs(r.EHZ-lohE[k]) > 12 || math.Abs(r.CIT-lohC[k]) > 1.2 {
+			t.Fatalf("RCP %.0f: E_HZ %.1f (%.1f), C_IT %.2f (%.2f)", p, r.EHZ, lohE[k], r.CIT, lohC[k])
+		}
+	}
+	f := NIFlatmountModel()
+	t.Logf("%s; Flatmount %.1f kPa / %.2f %%", strings.Join(s, ", "), f.EHZ, f.CIT)
+	if math.Abs(f.EHZ-NIEflat) > 5 || math.Abs(f.CIT-NIEflatCIT) > 3 {
+		t.Fatal("Flatmount weicht von Lohmüller 2025 ab")
 	}
 }
 
@@ -325,5 +340,21 @@ func TestCorvisViskositaet(t *testing.T) {
 	t.Logf("elastisch: A1 %.2f ms, DA %.3f mm, Rest %.3f mm; viskoelastisch: A1 %.2f ms, DA %.3f mm, Rest %.3f mm", e.A1T, e.DAmax, re, v.A1T, v.DAmax, rv)
 	if !e.Ok || !v.Ok || v.A1T <= e.A1T || v.DAmax >= e.DAmax || rv < re+0.01 {
 		t.Fatal("Viskoelastizität wirkt nicht wie erwartet")
+	}
+}
+
+// Ratenabhängigkeit im Inflationsversuch mit dem langsamen Glied aus der Nanoindentation (τ ≈ 91 s):
+// Druckrampen wie bei Elsheikh 2007/Whitford 2018 (3,75 und 37,5 mmHg/min) – schneller ist steifer.
+func TestInflationRate(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	m, _ := build(t, func(c *cornea.Config) { c.Eye.AgeY, c.Measure = 75, cornea.Measure{} })
+	qs := InflationApex(m, 15, 45, 0)
+	slow := InflationApex(m, 15, 45, 3.75)
+	fast := InflationApex(m, 15, 45, 37.5)
+	t.Logf("Apexhub 15 → 45 mmHg: Gleichgewicht %.1f µm, 3,75 mmHg/min %.1f µm, 37,5 mmHg/min %.1f µm (Steifigkeit ×%.2f)", qs, slow, fast, slow/fast)
+	if !(fast < slow && slow < qs) || slow/fast < 1.1 {
+		t.Fatal("Ratenabhängigkeit fehlt")
 	}
 }

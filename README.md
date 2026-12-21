@@ -48,7 +48,9 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
   unter steigendem Druck; Tonometer gegen wahren Druck, Corvis-Kennwerte, Apexhub, Sim-K und die Wirkung eines
   Eingriffs (nachher − vorher) über dem Druck, z. B. ob Relaxationsschnitte druckabhängig wirken. Einstellungen und
   Start im eigenen Reiter „Druckreihe“, mit Hinweis, wenn die Reihe nach Änderungen veraltet ist. Export als CSV.
-- **Nanoindentation unter retrokornealem Druck** wie im Freiburger Aufbau (Lohmüller 2025), vor und nach CXL.
+- **Nanoindentation unter retrokornealem Druck** wie im Freiburger Aufbau (Lohmüller 2025), vor und nach CXL:
+  Rampe und 90-s-Haltephase werden viskoelastisch nachgerechnet (lokaler und Membrananteil mit je einem
+  Relaxationsglied), das Kriechen C_IT folgt daraus über dem Druck und nach CXL.
 
 ## Start
 

@@ -229,6 +229,7 @@ type Model struct {
 
 	// Viskoelastizität (nur in der Zeitintegration, siehe visc.go): Sofortanteil β, Relaxationszeit τ (s)
 	ViscBeta, ViscTau float64
+	ViscQS            bool // Viskosität auch ohne Trägheit (quasistatische Laststufen)
 	viscQ, viscS      [][3]float64
 	viscQh, viscMh    []float64
 }

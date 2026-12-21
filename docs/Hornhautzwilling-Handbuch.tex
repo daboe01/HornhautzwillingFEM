@@ -305,12 +305,29 @@ größerer Radius in der höchsten Konkavität.}
 \end{figure}
 
 \section{Nanoindentation}
-Surrogatmodell nach Lohmüller et al.\ 2025: $E_\text{HZ} = (E_\text{flat} + a\,T^b)\,(1+\gamma\,(g-1))$ mit
-der Membrankraft $T$ der Schale am Messort, dem Flatmount-Wert $E_\text{flat}=\SI{32,65}{kPa}$ und dem
-Steifigkeitsverhältnis $g$ der vorderen 120\,µm Stroma. $a=1154$, $b=0{,}505$ wurden an Tab.~2 (E$_\text{HZ}$ bei 10–40\,mmHg)
-angepasst, $\gamma$ an die Dresden-Wirkung (Tab.~5). Das Kriechen $C_\text{IT}$ hängt über $T^{-0,158}$ vom Druck ab.
-Die viskoelastischen Parameter von Frigelli 2026 ($g_1$, $\tau_1$) ergeben in einem einfachen Hertz-Kriechmodell
-nicht die gemessene Abnahme von $C_\text{IT}$; sie wurden deshalb nicht verwendet.
+Die Messung wird wie im Freiburger Aufbau nachgerechnet (Lohmüller et al.\ 2025; Rampe nach Frigelli 2026): Kugel
+$R = 500$\,µm, Kraftrampe 300\,µN/min bis 25\,µm Tiefe, 90\,s Haltezeit. $E_\text{HZ}$ kommt aus dem Hertz-Fit der Belastung
+(10–98\,\% $F_\text{max}$), $C_\text{IT} = (h_m-h_i)/h_m$. Das Gewebe antwortet mit zwei parallelen Anteilen, jeder mit
+einem Relaxationsglied $E_\infty\,(1 + g\,e^{-t/\tau})$; die Eindrückung folgt Hertz mit dem Prinzip von Lee und Radok:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{lokal} (Matrix, Flüssigkeitsverschiebung, wie im Flatmount): $E_\infty = 13{,}0$\,kPa, $g = 2{,}23$, $\tau = 15$\,s;
+  \item \textbf{Membran} (aus der Vorspannung): $E_\infty = a\,T^b$ mit der Membrankraft $T$ der Schale am Messort,
+        $a = 782$, $b = 0{,}527$, $g = 1{,}19$, $\tau = 91$\,s.
+\end{itemize}
+Die sieben Werte sind gemeinsam an Tab.~2 angepasst ($E_\text{HZ}$ und $C_\text{IT}$ bei 10–40\,mmHg und im Flatmount,
+mit den Membrankräften des Zwillings für 75 Jahre und 540\,µm). Die Relaxationszeit der Membran liegt im Bereich, den
+Whitford et al.\ 2018 für Spenderhornhäute fanden (58–155\,s). Das Kriechen sinkt damit von selbst mit dem Druck, weil
+der weniger viskose Membrananteil wächst. CXL versteift den Membrananteil um $1+\gamma\,(g-1)$ mit dem
+Steifigkeitsverhältnis $g$ der vorderen 120\,µm ($\gamma = 0{,}0192$, Dresden +23,8\,kPa nach Tab.~5). Das Kriechen
+sinkt dabei um 1,0 Prozentpunkte – gemessen waren 1,75 (\texttt{TestNanoindentation}). Die Relaxationsparameter von
+Frigelli 2026 ($g_1 = 3{,}89$, $\tau_1 = 29$\,s; nach CXL 6,83 und 10\,s) ergeben in diesem Hertz-Modell ein Kriechen von
+etwa 26\,\%, nach CXL nicht weniger; sie gelten für ihr eigenes FE-Modell und wurden nicht übernommen.
+
+\textbf{Langsames Glied in der Schale:} Dasselbe Membranglied ($g = 1{,}19$, $\tau = 91$\,s) wirkt in quasistatischen
+Druckrampen (\texttt{InflationApex}). Von 15 auf 45\,mmHg hebt sich der Apex im Gleichgewicht um 61\,µm, bei
+3,75\,mmHg/min um 54\,µm und bei 37,5\,mmHg/min um 41\,µm: Die zehnfache Rate macht die Hornhaut 1,33-mal steifer
+(\texttt{TestInflationRate}). Whitford et al.\ 2018 fanden für die Tangentensteifigkeit etwa den Faktor 2 – der
+Zwilling bleibt darunter. Im Luftstoß ist dieses Glied eingefroren und steckt in der Kalibrierung des Luftstoßes.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=0.75\linewidth]{kc_nanoindentation.jpg}
@@ -404,7 +421,8 @@ Corvis Normalauge\newline{\scriptsize\texttt{TestCorvisVorNachCXL}} & A1 7,56\,m
 Corvis vor/nach CXL & A1 7,17 → 8,26\,ms, DA 1,16 → 0,97\,mm, Radius 3,4 → 4,7\,mm & steifere Antwort \\
 Corvis viskoelastisch\newline{\scriptsize\texttt{TestCorvisViskositaet}} & A1 7,20 → 7,56\,ms, DA 1,10 → 1,05\,mm, Rest 0,00 → 0,03\,mm & Anteil 0,3, $\tau$ 10\,ms (Kling 2014) \\
 Corvis und Dicke\newline{\scriptsize\texttt{TestCorvisHornhautdicke}} & IOPnct 11,1 → 19,3, bIOP 15,2 → 14,9\,mmHg (480 → 610\,µm) & IOPnct 3,1\,mmHg/100\,µm (Joda 2016) \\
-Nanoindentation\newline{\scriptsize\texttt{TestNanoindentation}} & 143 → 171\,kPa (20\,mmHg, Dresden) & 147,9\,kPa; +23,8\,kPa (Lohmüller 2025) \\
+Nanoindentation\newline{\scriptsize\texttt{TestNanoindentation}} & 144 → 169\,kPa, $C_\text{IT}$ 14,96 → 13,98\,\% (20\,mmHg, Dresden); 10/40\,mmHg 111/190\,kPa, 16,7/13,3\,\%; Flatmount 31,6\,kPa / 38,2\,\% & 147,9\,kPa, 14,84\,\%; +23,8\,kPa, $-1{,}75$; 107/186\,kPa, 17,2/13,5\,\%; 32,7\,kPa / 38,2\,\% (Lohmüller 2025) \\
+Ratenabhängigkeit\newline{\scriptsize\texttt{TestInflationRate}} & Apexhub 15 → 45\,mmHg: 54 / 41\,µm bei 3,75 / 37,5\,mmHg/min (×1,33) & etwa ×2 (Whitford 2018) \\
 Schnitte/Nähte\newline{\scriptsize\texttt{TestSchnitteUndNaehte}} & Zylinder 2,49 → 1,64 bzw.\ 1,27\,dpt & Richtung \\
 Druckreihe\newline{\scriptsize\texttt{TestDruckreihe}} & Schnitte: Δ Zylinder $-0{,}85$ / $-0{,}83$ / $-0{,}79$\,dpt bei 10/20/30\,mmHg & Richtung \\
 Verlauf\newline{\scriptsize\texttt{TestVerlauf}} & KC Kmax 50,2 → 55,1\,dpt/5\,J., mit CXL 0; LASIK PTA 29\,\% stabil, PTA 42\,\% 416 → 298\,µm & Richtung \\
@@ -443,8 +461,9 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
   \item Der Verlauf ist eine qualitative Rückkopplungshypothese ohne Biologie (Wundheilung, Epithelremodelling,
         Abflachung über Jahre nach CXL, alters­bedingte Vernetzung).
   \item Viskoelastizität: im Luftstoß ein Relaxationsglied (Kling 2014, gesunde Augen) für das ganze Gewebe, unabhängig
-        von CXL und Keratokonus (vernetzte Hornhaut ex vivo: kürzer und stärker, Kling 2014; Frigelli 2026). In der
-        Nanoindentation bleibt das Kriechen eine Ersatzformel. Seit der Viskosität hängt IOPnct noch stärker von der
+        von CXL und Keratokonus (vernetzte Hornhaut ex vivo: kürzer und stärker, Kling 2014; Frigelli 2026). Das langsame
+        Glied ist nur an Nanoindentation von Spenderhornhäuten (75–83 Jahre) angepasst; die Ratenabhängigkeit im
+        Inflationsversuch bleibt unter Whitford 2018, die Kriechabnahme nach CXL unter Lohmüller 2025. Seit der Viskosität hängt IOPnct noch stärker von der
         Dicke ab (6,3\,mmHg/100\,µm statt 3,1 bei Joda 2016).
   \item Kein Epithelremodelling, keine Hydratation, keine Sklera (Limbus gleitend gelagert statt Sklera).
 \end{itemize}
