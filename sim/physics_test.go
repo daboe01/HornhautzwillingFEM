@@ -304,3 +304,26 @@ func TestCXLHydratation(t *testing.T) {
 		t.Fatal("Entquellungswarnung bei Dextran fehlt oder erscheint bei HPMC")
 	}
 }
+
+// Viskoelastizität im Luftstoß (Kling et al. 2014: Anteil 0,3, τ = 10 ms): Die Hornhaut reagiert sofort steifer
+// (A1 später, geringere Deformation bei gleichem Stoß) und federt verzögert zurück (Restdeformation am Ende).
+func TestCorvisViskositaet(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	run := func(pct float64) *CorvisResult {
+		c := cornea.Default()
+		c.Measure.ViscFracPct = pct
+		m, err := cornea.Build(c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return Corvis(m, m.X)
+	}
+	e, v := run(0), run(30)
+	re, rv := e.Def[len(e.Def)-1], v.Def[len(v.Def)-1]
+	t.Logf("elastisch: A1 %.2f ms, DA %.3f mm, Rest %.3f mm; viskoelastisch: A1 %.2f ms, DA %.3f mm, Rest %.3f mm", e.A1T, e.DAmax, re, v.A1T, v.DAmax, rv)
+	if !e.Ok || !v.Ok || v.A1T <= e.A1T || v.DAmax >= e.DAmax || rv < re+0.01 {
+		t.Fatal("Viskoelastizität wirkt nicht wie erwartet")
+	}
+}

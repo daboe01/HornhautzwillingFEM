@@ -34,6 +34,9 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
 - **Augendruck und Hornhautdicke:** Goldmann-Applanation als Kontaktrechnung (Tränenfilm, Druck-Volumen-Kopplung):
   450 µm → 12,3, 520 µm → 15,0, 650 µm → 22,1 mmHg bei wahren 15 mmHg. Corvis-IOPnct steigt mit der Dicke,
   das modellinterne bIOP korrigiert Dicke und Alter.
+- **Viskoelastischer Luftstoß:** Membran und Biegung relaxieren mit einem Prony-Glied (innere Variable nach
+  Holzapfel–Gasser; Anteil 30 %, τ = 10 ms nach Kling et al., PLoS One 2014). A1 kommt später, die Hornhaut federt
+  verzögert zurück (Kennzahl Restdeformation); Anteil und Relaxationszeit sind einstellbar.
 - **Corvis ST vor/nach CXL:** dynamische Luftstoßrechnung mit A1/A2, höchster Konkavität, Peak Distance,
   DA-Verhältnis, integriertem inversem Radius, SP-A1. Nach CXL: A1 später, Deformationsamplitude kleiner,
   Radius größer.

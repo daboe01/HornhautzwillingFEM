@@ -89,3 +89,36 @@ func TestNewtonMatchesFIRE(t *testing.T) {
 		t.Fatal("Lösungen weichen ab")
 	}
 }
+
+// Viskoelastizität: Bei festgehaltener Dehnung klingt die Nichtgleichgewichtsspannung mit exp(−t/τ) ab;
+// ein Sprung erzeugt sofort den Anteil β (Holzapfel–Gasser-Rekursion).
+func TestViscRelaxation(t *testing.T) {
+	m := PolarMesh(4, 12, 5)
+	md := NewModel(m)
+	X := make([]Vec, m.N)
+	for i := range X {
+		X[i] = Vec{m.XY[i][0], m.XY[i][1], 0}
+	}
+	md.SetRef(X)
+	for k := range md.El {
+		md.El[k].Mm = 0.01
+	}
+	md.Dyn, md.DynDt, md.ViscBeta, md.ViscTau = true, 1e-3, 0.5, 10e-3
+	md.ViscInit(X)
+	x := Copy(X)
+	for i := range x {
+		x[i][0] *= 1.02
+		x[i][1] *= 1.02
+	}
+	md.ViscCommit(x) // Sprung
+	q0 := md.ViscStressRatio()
+	for n := 0; n < 10; n++ {
+		md.ViscCommit(x)
+	}
+	q1 := md.ViscStressRatio()
+	want0 := 0.5 * math.Exp(-0.05)
+	want1 := want0 * math.Exp(-1)
+	if math.Abs(q0-want0) > 1e-6 || math.Abs(q1-want1) > 1e-6 {
+		t.Fatalf("Relaxation: Q/S %.4f → %.4f, erwartet %.4f → %.4f", q0, q1, want0, want1)
+	}
+}

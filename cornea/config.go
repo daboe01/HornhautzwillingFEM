@@ -109,6 +109,9 @@ type Measure struct {
 	Corvis    bool    `json:"corvis"`
 	NI        bool    `json:"ni"`
 	NIRcpMmHg float64 `json:"niRcpMmHg"` // 0 = IOP des Auges
+	// Viskoelastizität im Luftstoß (ein Prony-Glied, Kling et al. 2014): Anteil an der Sofortsteifigkeit, Relaxationszeit
+	ViscFracPct float64 `json:"viscFracPct"` // 0 = rein elastisch
+	ViscTauMs   float64 `json:"viscTauMs"`
 }
 
 // Progression: Verlauf über Jahre (dehnungsgesteuerte Schwächung).
@@ -143,7 +146,7 @@ func Default() Config {
 		Refractive:  Refractive{Kind: "lasik", CorrD: -6, OZMm: 6.5, FlapUm: 110, FlapMm: 9, CapUm: 120},
 		Incisions:   Incisions{RadiusMm: 3.75, DepthPct: 85, ArcDeg: 60, AxisDeg: 90, Paired: true},
 		Sutures:     Sutures{AxisDeg: 0, Count: 2, SpacingDeg: 20, RInMm: 3.0, ROutMm: 4.5, TightenUm: 20, Paired: true},
-		Measure:     Measure{GAT: true, Corvis: true, NI: true},
+		Measure:     Measure{GAT: true, Corvis: true, NI: true, ViscFracPct: 30, ViscTauMs: 10},
 		Progression: Progression{Years: 5},
 		Numerics:    Numerics{Rings: 20, Meridians: 40, Boundary: "slide"},
 		Series:      Series{FromMmHg: 10, ToMmHg: 30, StepMmHg: 5, Mode: "rebuild"},

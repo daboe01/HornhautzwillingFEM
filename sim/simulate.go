@@ -275,6 +275,16 @@ func Simulate(cfg cornea.Config) (*Result, error) {
 		kv("Corvis DA-Verhältnis 2 mm", pair(cvP.DARatio2, cvA.DARatio2, f2, P, ""))
 		kv("Corvis integrierter inverser Radius (1/mm·ms)", pair(cvP.IIR, cvA.IIR, f2, P, ""))
 		kv("Corvis SP-A1 (mmHg/mm)", pair(cvP.SPA1, cvA.SPA1, f1, P, ""))
+		lastDef := func(r *CorvisResult) float64 {
+			if len(r.Def) == 0 {
+				return math.NaN()
+			}
+			return r.Def[len(r.Def)-1]
+		}
+		kv("Corvis Restdeformation bei 32 ms (mm)", pair(lastDef(cvP), lastDef(cvA), f3, P, ""))
+		if c.Measure.ViscFracPct > 0 {
+			res.Notes = append(res.Notes, fmt.Sprintf("Corvis viskoelastisch: Anteil %.0f %% an der Sofortsteifigkeit, Relaxationszeit %.0f ms (Kling 2014); ohne Viskosität 0 %% eintragen.", c.Measure.ViscFracPct, c.Measure.ViscTauMs))
+		}
 		if !cvP.Ok || (P && !cvA.Ok) {
 			res.Warnings = append(res.Warnings, "Corvis-Simulation nicht vollständig konvergiert – Kennwerte unsicher.")
 		}

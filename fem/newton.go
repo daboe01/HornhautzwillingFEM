@@ -114,21 +114,12 @@ func (md *Model) triForce(t int, xa, xb, xc Vec, P float64) (fa, fb, fc Vec) {
 	if det <= 1e-12 {
 		det = 1e-12
 	}
-	ci00, ci01, ci11 := C11/det, -C01/det, C00/det
-	S00 := e.Mm * (1 - ci00/det)
-	S01 := e.Mm * (-ci01 / det)
-	S11 := e.Mm * (1 - ci11/det)
-	for q := 0; q < 3; q++ {
-		w := e.FibW[q]
-		if w == 0 {
-			continue
-		}
-		ax, ay := e.Fib[q][0], e.Fib[q][1]
-		E := ax*ax*C00 + 2*ax*ay*C01 + ay*ay*C11 - 1
-		s := 2 * e.K1m * w * fiberStress(E, md.K2)
-		S00 += s * ax * ax
-		S01 += s * ax * ay
-		S11 += s * ay * ay
+	S00, S01, S11 := md.memStress(t, C00, C01, C11)
+	if va, vb := md.viscCoef(); va > 0 {
+		q, sn := md.viscQ[t], md.viscS[t]
+		S00 = (1+va)*S00 + vb*q[0] - va*sn[0]
+		S01 = (1+va)*S01 + vb*q[1] - va*sn[1]
+		S11 = (1+va)*S11 + vb*q[2] - va*sn[2]
 	}
 	P0 := add(scale(F0, S00), scale(F1, S01))
 	P1 := add(scale(F0, S01), scale(F1, S11))
@@ -152,7 +143,11 @@ func (md *Model) hingeForce(h int, x1, x2, x3, x4 Vec) (f1, f2, f3, f4 Vec) {
 	k := md.HK[h]
 	th := dihedral(x1, x2, x3, x4)
 	g1, g2, g3, g4 := dihedralGrad(x1, x2, x3, x4)
-	dE := -2 * k * (th - md.Theta0[h])
+	dE := 2 * k * (th - md.Theta0[h])
+	if va, vb := md.viscCoef(); va > 0 {
+		dE = (1+va)*dE + vb*md.viscQh[h] - va*md.viscMh[h]
+	}
+	dE = -dE
 	return scale(g1, dE), scale(g2, dE), scale(g3, dE), scale(g4, dE)
 }
 

@@ -226,6 +226,11 @@ type Model struct {
 	DynDt            float64
 	DynM, DynC       []float64 // Knotenmasse (N·s²/mm), Dämpfung (N·s/mm)
 	DynX, DynV, DynA []Vec     // Zustand zu Beginn des Schritts
+
+	// Viskoelastizität (nur in der Zeitintegration, siehe visc.go): Sofortanteil β, Relaxationszeit τ (s)
+	ViscBeta, ViscTau float64
+	viscQ, viscS      [][3]float64
+	viscQh, viscMh    []float64
 }
 
 // DynAccVel: Beschleunigung und Geschwindigkeit am Schrittende für die Lage xi (Newmark β = 1/4, γ = 1/2).
@@ -333,7 +338,7 @@ func (md *Model) Forces(x []Vec, f []Vec) {
 		f[i] = Vec{}
 	}
 	P := md.Pressure(x)
-	k2 := md.K2
+	va, vb := md.viscCoef()
 	for t, tr := range md.M.Tris {
 		e := &md.El[t]
 		a, b, c := tr[0], tr[1], tr[2]
@@ -346,21 +351,12 @@ func (md *Model) Forces(x []Vec, f []Vec) {
 		if det <= 1e-12 {
 			det = 1e-12
 		}
-		ci00, ci01, ci11 := C11/det, -C01/det, C00/det
-		S00 := e.Mm * (1 - ci00/det)
-		S01 := e.Mm * (-ci01 / det)
-		S11 := e.Mm * (1 - ci11/det)
-		for q := 0; q < 3; q++ {
-			w := e.FibW[q]
-			if w == 0 {
-				continue
-			}
-			ax, ay := e.Fib[q][0], e.Fib[q][1]
-			E := ax*ax*C00 + 2*ax*ay*C01 + ay*ay*C11 - 1
-			s := 2 * e.K1m * w * fiberStress(E, k2)
-			S00 += s * ax * ax
-			S01 += s * ax * ay
-			S11 += s * ay * ay
+		S00, S01, S11 := md.memStress(t, C00, C01, C11)
+		if va > 0 {
+			q, sn := md.viscQ[t], md.viscS[t]
+			S00 = (1+va)*S00 + vb*q[0] - va*sn[0]
+			S01 = (1+va)*S01 + vb*q[1] - va*sn[1]
+			S11 = (1+va)*S11 + vb*q[2] - va*sn[2]
 		}
 		P0 := add(scale(F0, S00), scale(F1, S01))
 		P1 := add(scale(F0, S01), scale(F1, S11))
@@ -391,6 +387,9 @@ func (md *Model) Forces(x []Vec, f []Vec) {
 		th := dihedral(x1, x2, x3, x4)
 		g1, g2, g3, g4 := dihedralGrad(x1, x2, x3, x4)
 		dE := 2 * k * (th - md.Theta0[h])
+		if va > 0 {
+			dE = (1+va)*dE + vb*md.viscQh[h] - va*md.viscMh[h]
+		}
 		f[hg.O0] = sub(f[hg.O0], scale(g1, dE))
 		f[hg.O1] = sub(f[hg.O1], scale(g2, dE))
 		f[hg.E0] = sub(f[hg.E0], scale(g3, dE))

@@ -271,13 +271,26 @@ dass ein 40-jähriges Auge mit 520\,µm bei 15\,mmHg genau 15\,mmHg misst (Goldm
 \end{figure}
 
 \section{Corvis ST}
-Der Luftstoß ist ein räumlich und zeitlich gaußförmiger Druck (Spitze 58\,mmHg am Apex, $\sigma=1{,}3$\,mm,
+Der Luftstoß ist ein räumlich und zeitlich gaußförmiger Druck (Spitze 63\,mmHg am Apex, $\sigma=1{,}3$\,mm,
 Maximum bei 12\,ms, $\sigma_t = 5$\,ms). Gerechnet wird implizit (Newmark, 0,2\,ms) mit Hornhautmasse, mitbewegtem
 Kammerwasser, viskoser Dämpfung, Druck-Volumen-Kopplung und einer gedämpft federnden Augenbewegung. A1 und A2 sind
 die Zeitpunkte, an denen die zentrale Krümmung (Fit über ±1\,mm) das Vorzeichen wechselt. Die
 Luftstoßparameter wurden am gesunden 35-jährigen Standardauge auf die Normwerte von Li et al.\ 2022 abgestimmt
 (A1 7,44\,ms, A2 21,76\,ms, DA 1,03\,mm). IOPnct folgt aus der A1-Zeit (Kalibrierung am Referenzauge),
 bIOP zusätzlich aus Hornhautdicke und Alter (Regression über simulierte Augen, nach dem Prinzip von Joda et al.\ 2016).
+
+\textbf{Viskoelastizität:} Im Luftstoß reagiert die Hornhaut viskoelastisch. Zur elastischen Spannung (dem
+Gleichgewicht, an dem alle statischen Rechnungen kalibriert sind) kommt eine Nicht\-gleich\-gewichts\-spannung $Q$, die
+je Zeitschritt fortgeschrieben wird – für die Membranspannung jedes Dreiecks und das Biegemoment jeder Kante:
+\[ Q_{n+1} = e^{-\Delta t/\tau}\,Q_n + \beta\,e^{-\Delta t/2\tau}\,\bigl(S^\infty_{n+1}-S^\infty_n\bigr) \]
+(Schema mit inneren Variablen nach Holzapfel und Gasser, wie bei Whitford et al.\ 2018). Standard sind ein viskoser
+Anteil von 30\,\% an der Sofortsteifigkeit ($\beta = 0{,}3/0{,}7$) und $\tau = 10$\,ms – die Werte, die Kling et al.\ 2014
+aus Corvis-Messungen gesunder Augen in vivo zurückgerechnet haben. Unter \ui{Virtuelle Messungen} lassen sich beide
+ändern (0\,\% = elastisch). Gegenüber der elastischen Rechnung kommt A1 später (7,20 → 7,56\,ms), die Deformation ist
+kleiner (1,10 → 1,05\,mm), und am Ende der Aufnahme bleibt eine Restdeformation von 0,03\,mm
+(\texttt{TestCorvisViskositaet}; Kennzahl \ui{Corvis Restdeformation bei 32\,ms}). Spitzendruck des Luftstoßes und
+IOPnct/bIOP wurden danach neu kalibriert. Die Knotendämpfung bleibt (Kammerwasser, Modellannahme); eine langsame
+Relaxation im Sekundenbereich (Nanoindentation, Frigelli 2026: $g_1 = 3{,}89$, $\tau_1 = 29$\,s) ist noch nicht enthalten.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=0.85\linewidth]{kc_corvis.jpg}
@@ -387,9 +400,10 @@ Standard gegen ELZA\newline{\scriptsize\texttt{TestCXLStandardVs\-Individualisie
 Protokolle\newline{\scriptsize\texttt{TestCXLProtokolle}} & Steifigkeit ×9,4 / ×6,5 / ×3,3; ΔZM3 $-1{,}19$ / $-1{,}23$ / $-0{,}99$\,dpt (Dextran/Dresden/30\,mW) & Reihenfolge wie ΔE$_\text{HZ}$ (Lohmüller 2025) \\
 Hydratation\newline{\scriptsize\texttt{TestCXLHydratation}} & 470\,µm CCT: Warnung bei Dextran (×0,77), nicht bei HPMC & Lohmüller 2025 Tab.~4 \\
 Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 12,3; 650: 22,1\,mmHg (0,49\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
-Corvis Normalauge\newline{\scriptsize\texttt{TestCorvisVorNachCXL}} & A1 7,55\,ms, A2 21,4\,ms, DA 1,00\,mm & 7,44 / 21,76\,ms, 1,03\,mm (Li 2022) \\
-Corvis vor/nach CXL & A1 7,22 → 8,11\,ms, DA 1,11 → 0,95\,mm, Radius 3,5 → 4,8\,mm & steifere Antwort \\
-Corvis und Dicke\newline{\scriptsize\texttt{TestCorvisHornhautdicke}} & IOPnct 12,0 → 18,3, bIOP 15,2 → 14,9\,mmHg (480 → 610\,µm) & IOPnct 3,1\,mmHg/100\,µm (Joda 2016) \\
+Corvis Normalauge\newline{\scriptsize\texttt{TestCorvisVorNachCXL}} & A1 7,56\,ms, A2 21,7\,ms, DA 1,05\,mm & 7,44 / 21,76\,ms, 1,03\,mm (Li 2022) \\
+Corvis vor/nach CXL & A1 7,17 → 8,26\,ms, DA 1,16 → 0,97\,mm, Radius 3,4 → 4,7\,mm & steifere Antwort \\
+Corvis viskoelastisch\newline{\scriptsize\texttt{TestCorvisViskositaet}} & A1 7,20 → 7,56\,ms, DA 1,10 → 1,05\,mm, Rest 0,00 → 0,03\,mm & Anteil 0,3, $\tau$ 10\,ms (Kling 2014) \\
+Corvis und Dicke\newline{\scriptsize\texttt{TestCorvisHornhautdicke}} & IOPnct 11,1 → 19,3, bIOP 15,2 → 14,9\,mmHg (480 → 610\,µm) & IOPnct 3,1\,mmHg/100\,µm (Joda 2016) \\
 Nanoindentation\newline{\scriptsize\texttt{TestNanoindentation}} & 143 → 171\,kPa (20\,mmHg, Dresden) & 147,9\,kPa; +23,8\,kPa (Lohmüller 2025) \\
 Schnitte/Nähte\newline{\scriptsize\texttt{TestSchnitteUndNaehte}} & Zylinder 2,49 → 1,64 bzw.\ 1,27\,dpt & Richtung \\
 Druckreihe\newline{\scriptsize\texttt{TestDruckreihe}} & Schnitte: Δ Zylinder $-0{,}85$ / $-0{,}83$ / $-0{,}79$\,dpt bei 10/20/30\,mmHg & Richtung \\
@@ -428,7 +442,10 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
         flachen die ganze Hornhaut zusätzlich ab.
   \item Der Verlauf ist eine qualitative Rückkopplungshypothese ohne Biologie (Wundheilung, Epithelremodelling,
         Abflachung über Jahre nach CXL, alters­bedingte Vernetzung).
-  \item Viskoelastizität ist nur in der Nanoindentation (phänomenologisch) und als Dämpfung im Luftstoß enthalten.
+  \item Viskoelastizität: im Luftstoß ein Relaxationsglied (Kling 2014, gesunde Augen) für das ganze Gewebe, unabhängig
+        von CXL und Keratokonus (vernetzte Hornhaut ex vivo: kürzer und stärker, Kling 2014; Frigelli 2026). In der
+        Nanoindentation bleibt das Kriechen eine Ersatzformel. Seit der Viskosität hängt IOPnct noch stärker von der
+        Dicke ab (6,3\,mmHg/100\,µm statt 3,1 bei Joda 2016).
   \item Kein Epithelremodelling, keine Hydratation, keine Sklera (Limbus gleitend gelagert statt Sklera).
 \end{itemize}
 
@@ -440,6 +457,9 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
 \item Lohmüller R, Schlunck G, Bressler B, Böhringer D, Reinhard T, Lang SJ. Nanoindentation under retrocorneal pressure to determine the biomechanical response of the human cornea to accelerated UVA crosslinking and riboflavin osmolarity ex vivo. Sci Rep 2025;15:36509. doi:10.1038/s41598-025-24522-6
 \item Frigelli M, Ariza Gracia MA, Aydemir ME, Torres-Netto EA, Hafezi F, Rozema J, Büchler P, Kling S. Predicting the effects of customized corneal cross-linking on corneal geometry. Invest Ophthalmol Vis Sci 2025;66(12):51. doi:10.1167/iovs.66.12.51
 \item Frigelli M, Büchler P, Kling S. Dynamic evaluation of corneal cross-linking and osmotic diffusion effects using optical coherence elastography. Sci Rep 2024;14:16614. doi:10.1038/s41598-024-67278-1
+\item Kling S, Bekesi N, Dorronsoro C, Pascual D, Marcos S. Corneal viscoelastic properties from finite-element analysis of in vivo air-puff deformation. PLoS One 2014;9:e104904. doi:10.1371/\allowbreak journal.pone.0104904
+\item Whitford C, Movchan NV, Studer H, Elsheikh A. A viscoelastic anisotropic hyperelastic constitutive model of the human cornea. Biomech Model Mechanobiol 2018;17:19--29. doi:10.1007/s10237-017-0942-2
+\item Holzapfel GA, Gasser TC. A viscoelastic model for fiber-reinforced composites at finite strains: continuum basis, computational aspects and applications. Comput Methods Appl Mech Eng 2001;190:4379--4403. doi:10.1016/S0045-7825(00)00323-6
 \item Nambiar MH, Seiler TG, Senti S, et al. Depth-dependent mechanical properties of the human cornea by uniaxial extension. Exp Eye Res 2023;237:109718. doi:10.1016/j.exer.2023.109718
 \item Gasser TC, Ogden RW, Holzapfel GA. Hyperelastic modelling of arterial layers with distributed collagen fibre orientations. J R Soc Interface 2006;3:15--35. doi:10.1098/rsif.2005.0073
 \item Elsheikh A, Wang D, Brown M, et al. Assessment of corneal biomechanical properties and their variation with age. Curr Eye Res 2007;32:11--19. doi:10.1080/02713680601077145

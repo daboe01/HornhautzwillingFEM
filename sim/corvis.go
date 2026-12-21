@@ -12,7 +12,7 @@ import (
 
 // Luftstoß und Augenlagerung (kalibriert am gesunden 35-jährigen Standardauge, siehe Handbuch).
 var (
-	PuffPeakMmHg = 58.0 // Spitzendruck am Apex
+	PuffPeakMmHg = 63.0 // Spitzendruck am Apex
 	PuffSigmaMm  = 1.3  // räumliche Breite (σ)
 	PuffCenterMs = 12.0 // zeitliche Spitze
 	PuffWidthMs  = 5.0  // zeitliche Breite (σ, Gauß)
@@ -23,9 +23,10 @@ var (
 	EyeZeta      = 0.9  // Dämpfungsgrad der Augenbewegung
 	CorvisDtMs   = 0.2  // Zeitschritt (implizit)
 	CorvisDebug  = false
+	ViscScale    = 1.0 // Faktor auf den Sofortanteil β (CXL-Gewebe: siehe Handbuch)
 	// IOP aus der A1-Zeit (Kalibrierung am Referenzauge) und biomechanisch korrigiert
-	NCTa, NCTb                     = -44.28, 7.839                   // IOPnct = a + b · A1-Zeit (ms)
-	BIOPc0, BIOPc1, BIOPc2, BIOPc3 = -46.97, 8.181, -0.0525, -0.1108 // bIOP = c0 + c1·A1 + c2·(CCT−545) + c3·(Alter−35)
+	NCTa, NCTb                     = -49.41, 8.504                   // IOPnct = a + b · A1-Zeit (ms)
+	BIOPc0, BIOPc1, BIOPc2, BIOPc3 = -52.96, 8.954, -0.0691, -0.1519 // bIOP = c0 + c1·A1 + c2·(CCT−545) + c3·(Alter−35)
 )
 
 // CorvisFrame: horizontales Profil der Vorderfläche (Laborsystem) zu einem Zeitpunkt.
@@ -146,6 +147,11 @@ func Corvis(m *cornea.Model, x0 []fem.Vec) *CorvisResult {
 	md.DynM = mass
 	md.DynC = damp
 	md.ReuseLU = true
+	if f := m.Cfg.Measure.ViscFracPct / 100; f > 0 && f < 0.95 && m.Cfg.Measure.ViscTauMs > 0 {
+		md.ViscBeta = ViscScale * f / (1 - f)
+		md.ViscTau = m.Cfg.Measure.ViscTauMs / 1000
+		md.ViscInit(x0)
+	}
 	// Profil-Knoten: horizontaler Meridian (0° rechts, 180° links)
 	var pn []int
 	for i := mesh.NR; i >= 1; i-- {
@@ -400,6 +406,7 @@ func dynStep(md *fem.Model, x []fem.Vec, fixed []bool, dt float64, depth int) bo
 			a, v := md.DynAccVel(i, x[i])
 			md.DynA[i], md.DynV[i] = a, v
 		}
+		md.ViscCommit(x)
 		copy(md.DynX, x)
 		return true
 	}
