@@ -12,12 +12,13 @@ import (
 
 // Luftstoß und Augenlagerung (kalibriert am gesunden 35-jährigen Standardauge, siehe Handbuch).
 var (
-	PuffPeakMmHg = 63.0 // Spitzendruck am Apex
-	PuffSigmaMm  = 1.3  // räumliche Breite (σ)
-	PuffCenterMs = 12.0 // zeitliche Spitze
-	PuffWidthMs  = 5.0  // zeitliche Breite (σ, Gauß)
-	FluidLenMm   = 1.5  // mitbewegte Kammerwasser-Säule (Zusatzmasse)
-	DampNsMm3    = 2e-5 // viskose Dämpfung je Fläche (N·s/mm³)
+	PuffShape    = "gauss" // zeitlicher Verlauf: gauss (kalibriert) oder joda (Joda et al. 2016, Abb. 2b, Spitze 95 mmHg)
+	PuffPeakMmHg = 63.0    // Spitzendruck am Apex (kalibriert)
+	PuffSigmaMm  = 1.3     // räumliche Breite (σ; Joda 2016, Abb. 2a: etwa 1,25 mm)
+	PuffCenterMs = 12.0    // zeitliche Spitze
+	PuffWidthMs  = 5.0     // zeitliche Breite (σ, Gauß)
+	FluidLenMm   = 1.5     // mitbewegte Kammerwasser-Säule (Zusatzmasse)
+	DampNsMm3    = 2e-5    // viskose Dämpfung je Fläche (N·s/mm³)
 	EyeMassKg    = 0.007
 	EyeKNmm      = 0.21 // Rückstellung der Orbita (N/mm)
 	EyeZeta      = 0.9  // Dämpfungsgrad der Augenbewegung
@@ -44,9 +45,40 @@ type CorvisResult struct {
 	A1L, A2L, A1V, A2V               float64
 	DAmax, DefMax, EyeMax, PD, HCR   float64
 	DARatio2, IIR, SPA1, DefA1       float64
-	IOPnct, BIOP                     float64
+	IOPnct, BIOP, IOPJoda            float64
 	Frames                           []CorvisFrame
 	Ok                               bool
+}
+
+// JodaIOP: Korrekturgleichung (1) von Joda et al. 2016 für die Corvis-IOP nach zentraler Dicke (µm) und Alter.
+func JodaIOP(cvs, cct, age float64) float64 {
+	c1 := 4.67e-7*cct*cct - 7.8e-4*cct + 0.63
+	c2 := -1.73e-5*cct*cct + 2.02e-3*cct - 0.97
+	cc := 10 + (cvs+1.16)/0.389
+	ca := -2.01e-5*age*age + 1.3e-3*age + 1.00
+	return (c1*cc + c2) * ca
+}
+
+// jodaPuff: am Auge wirkender Druck relativ zum Maximum über der Zeit (ms), abgelesen aus Joda et al. 2016, Abb. 2b.
+var jodaPuff = [][2]float64{{0, 0}, {4.5, 0}, {5, 0.03}, {6, 0.13}, {8, 0.32}, {10, 0.51}, {12, 0.67}, {14, 0.82},
+	{16, 0.93}, {18, 1.0}, {19, 1.0}, {20, 0.97}, {22, 0.85}, {23, 0.74}, {24, 0.55}, {25, 0.32}, {26, 0.05}, {26.5, 0}, {40, 0}}
+
+// puffShape: relativer Luftstoßdruck zur Zeit t (ms).
+func puffShape(tms float64) float64 {
+	if PuffShape != "joda" {
+		tm := tms - PuffCenterMs
+		if tms <= 0 {
+			return 0
+		}
+		return math.Exp(-tm * tm / (2 * PuffWidthMs * PuffWidthMs))
+	}
+	for k := 1; k < len(jodaPuff); k++ {
+		if tms <= jodaPuff[k][0] {
+			a, b := jodaPuff[k-1], jodaPuff[k]
+			return a[1] + (b[1]-a[1])*(tms-a[0])/(b[0]-a[0])
+		}
+	}
+	return 0
 }
 
 func quadFit(xs, zs []float64, w float64) (c0, c2 float64) {
@@ -187,11 +219,7 @@ func Corvis(m *cornea.Model, x0 []fem.Vec) *CorvisResult {
 	nSteps := int(math.Round(tEnd / dt))
 	for step := 0; step <= nSteps; step++ {
 		t := float64(step) * dt
-		tm := t*1000 - PuffCenterMs
-		pulse := math.Exp(-tm * tm / (2 * PuffWidthMs * PuffWidthMs))
-		if t < 1e-9 {
-			pulse = 0
-		}
+		pulse := puffShape(t * 1000)
 		Fback := 0.0
 		for q, tr := range mesh.Tris {
 			cx := (x[tr[0]][0] + x[tr[1]][0] + x[tr[2]][0]) / 3
@@ -368,6 +396,7 @@ func analyseCorvis(r *CorvisResult, m *cornea.Model, px0, pz0 []float64) {
 	if r.A1T > 0 {
 		r.IOPnct = NCTa + NCTb*r.A1T
 		r.BIOP = BIOPc0 + BIOPc1*r.A1T + BIOPc2*(e.CCTUm-545) + BIOPc3*(e.AgeY-35)
+		r.IOPJoda = JodaIOP(r.IOPnct, e.CCTUm, e.AgeY)
 		if r.DefA1 > 0 {
 			pA1 := interp(r.T, r.Puff, r.A1T)
 			r.SPA1 = (pA1 - r.BIOP) / r.DefA1

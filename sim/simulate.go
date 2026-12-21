@@ -265,6 +265,7 @@ func Simulate(cfg cornea.Config) (*Result, error) {
 		cvP, cvA := pre.cv, a.cv
 		kv("Corvis IOPnct (mmHg)", pair(cvP.IOPnct, cvA.IOPnct, f1, P, ""))
 		kv("Corvis bIOP (mmHg)", pair(cvP.BIOP, cvA.BIOP, f1, P, ""))
+		kv("Corvis IOP korrigiert nach Joda 2016 (mmHg)", pair(cvP.IOPJoda, cvA.IOPJoda, f1, P, ""))
 		kv("Corvis A1-Zeit (ms)", pair(cvP.A1T, cvA.A1T, f2, P, ""))
 		kv("Corvis A1-Länge (mm)", pair(cvP.A1L, cvA.A1L, f2, P, ""))
 		kv("Corvis A1-Geschwindigkeit (m/s)", pair(cvP.A1V, cvA.A1V, f3, P, ""))

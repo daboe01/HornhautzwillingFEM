@@ -305,6 +305,17 @@ die Zeitpunkte, an denen die zentrale Krümmung (Fit über ±1\,mm) das Vorzeich
 Luftstoßparameter wurden am gesunden 35-jährigen Standardauge auf die Normwerte von Li et al.\ 2022 abgestimmt
 (A1 7,44\,ms, A2 21,76\,ms, DA 1,03\,mm). IOPnct folgt aus der A1-Zeit (Kalibrierung am Referenzauge),
 bIOP zusätzlich aus Hornhautdicke und Alter (Regression über simulierte Augen, nach dem Prinzip von Joda et al.\ 2016).
+Daneben steht die veröffentlichte Korrekturgleichung (1) von Joda et al.\ 2016, angewandt auf IOPnct
+(\ui{Corvis IOP korrigiert nach Joda 2016}); für die Corvis-IOP ihres FE-Modells bei wahren 15\,mmHg liefert sie
+bei 445, 545 und 645\,µm wieder etwa 15\,mmHg (\texttt{TestJodaGleichung}). Im Zwilling steigt IOPnct mit der Dicke
+stärker (6,4\,mmHg/100\,µm; Joda: klinisch 3,06, im FE-Modell etwa 3,4), die Joda-Korrektur bleibt daher hier
+unvollständig (11,3 → 14,7\,mmHg für 480 → 610\,µm, \texttt{TestCorvisHornhautdicke}).
+
+\textbf{Luftstoß nach Joda 2016:} Als Alternative ist der dort gezeigte Druckverlauf am Auge hinterlegt
+(Abb.~2b, Spitze etwa 95\,mmHg bei 18\,ms, Ende bei 26\,ms; \texttt{PuffShape = "joda"}). Mit ihm kommt A1 im Zwilling
+erst bei 8,3–9,6\,ms, die Deformation erreicht 1,6\,mm und die höchste Konkavität 20–22\,ms – deutlich später und
+tiefer als die Normwerte. Der Standard bleibt deshalb der kalibrierte Gaußpuls; die Abweichung zeigt, dass die
+dynamische Steifigkeit des Zwillings (oder seine Augenlagerung) für den gemessenen Puls zu gering ist.
 
 \textbf{Viskoelastizität:} Im Luftstoß reagiert die Hornhaut viskoelastisch. Zur elastischen Spannung (dem
 Gleichgewicht, an dem alle statischen Rechnungen kalibriert sind) kommt eine Nicht\-gleich\-gewichts\-spannung $Q$, die

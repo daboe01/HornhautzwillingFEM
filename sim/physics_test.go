@@ -128,7 +128,8 @@ func TestCorvisHornhautdicke(t *testing.T) {
 		return Corvis(m, m.X)
 	}
 	a, b := run(480), run(610)
-	t.Logf("IOPnct %.1f → %.1f, bIOP %.1f → %.1f mmHg (480 → 610 µm)", a.IOPnct, b.IOPnct, a.BIOP, b.BIOP)
+	t.Logf("IOPnct %.1f → %.1f (%.1f mmHg/100 µm; Joda 2016: klinisch 3,06, FE etwa 3,4), bIOP %.1f → %.1f, Joda-korrigiert %.1f → %.1f mmHg (480 → 610 µm)",
+		a.IOPnct, b.IOPnct, (b.IOPnct-a.IOPnct)/1.3, a.BIOP, b.BIOP, a.IOPJoda, b.IOPJoda)
 	if b.IOPnct-a.IOPnct < 2 || math.Abs(b.BIOP-a.BIOP) > math.Abs(b.IOPnct-a.IOPnct)/2 {
 		t.Fatal("Dickenabhängigkeit der Luftstoßtonometrie bzw. Korrektur unplausibel")
 	}
@@ -390,5 +391,16 @@ func TestGATOedem(t *testing.T) {
 	t.Logf("Stroma +370 µm: %s mmHg; +100 µm bei 15 mmHg: %.1f, mit Epithelödem %.1f", strings.Join(s, ", "), m100, e100)
 	if !(m100 < 15 && e100 < m100) {
 		t.Fatal("mäßiges Ödem bzw. Epithelödem müsste den Druck unterschätzen")
+	}
+}
+
+// Korrekturgleichung von Joda et al. 2016: Für die Corvis-IOP ihres FE-Modells bei wahren 15 mmHg
+// (Abb. 5b: 13,8 / 16,7 / 20,5 mmHg bei 445 / 545 / 645 µm) liefert Gl. (1) wieder etwa 15 mmHg.
+func TestJodaGleichung(t *testing.T) {
+	for _, c := range [][2]float64{{13.8, 445}, {16.7, 545}, {20.5, 645}} {
+		v := JodaIOP(c[0], c[1], 50)
+		if math.Abs(v-15) > 1 {
+			t.Fatalf("Joda-Gleichung: CVS %.1f bei %.0f µm → %.1f mmHg", c[0], c[1], v)
+		}
 	}
 }
