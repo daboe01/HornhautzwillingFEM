@@ -14,6 +14,29 @@ import (
 // 520 µm zentraler Dicke bei 15 mmHg genau 15 mmHg misst (Goldmanns Annahme; Kalibriertest).
 var GATTearN = 0.00884
 
+// Ödem in der Applanation: Das gequollene Stroma (und ein ödematöses Epithel) gibt unter der Platte in der Dicke
+// nach (Winkler-Bettung zwischen Platte und tragender Schale). Die Hornhaut muss sich dann weniger abflachen, bis
+// 3,06 mm Kontakt erreicht sind; die verbleibende Krümmung trägt einen Teil des Drucks über die Membrankraft
+// (∝ IOP), die Platte misst zu wenig – um so mehr, je höher der Druck. Das gesunde Stroma gilt als starr
+// (in der Kalibrierung enthalten). Nachgiebigkeit in mm/MPa (= µm/kPa), Modellannahmen, siehe Handbuch.
+var (
+	GATComplStroma = 13.3 // je Einheit Quellung (s − 1); an Kontadakis 2020 abgestimmt
+	GATComplEpi    = 3.0  // Epithelödem
+)
+
+// GATCompliance: Nachgiebigkeit des Gewebes zwischen Platte und tragender Membran (mm/MPa).
+func GATCompliance(m *cornea.Model) float64 {
+	ed := m.Cfg.Edema
+	if !ed.Enable {
+		return 0
+	}
+	c := GATComplStroma * (ed.Swell() - 1)
+	if ed.Epithelial {
+		c += GATComplEpi
+	}
+	return c
+}
+
 // GATResult: virtuelle Goldmann-Applanation.
 type GATResult struct {
 	IOP      float64 // abgelesener Druck (mmHg)
@@ -67,6 +90,19 @@ func GAT(m *cornea.Model, x0 []fem.Vec) GATResult {
 	}
 	apexZ := ant[0][2]
 	md.Plate = &fem.Plate{Z: apexZ, Kpen: 1000, AntOff: off}
+	if c := GATCompliance(m); c > 0 {
+		// nachgiebiges Gewebe vor der tragenden Membran (Winkler-Bettung): k = Knotenfläche / Nachgiebigkeit
+		area := make([]float64, len(x0))
+		for t, tr := range m.Mesh.Tris {
+			for _, n := range tr {
+				area[n] += md.El[t].A0 / 3
+			}
+		}
+		md.Plate.KN = make([]float64, len(x0))
+		for i := range area {
+			md.Plate.KN[i] = math.Min(1000, area[i]/c)
+		}
+	}
 	x := fem.Copy(x0)
 	const rT = 1.53
 	solveAt := func(xx []fem.Vec, d float64) (float64, float64) {

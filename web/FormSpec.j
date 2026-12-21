@@ -86,7 +86,12 @@ function AZFormTabs()
         ["num", "Dicke des Transplantats (µm)", "graft.donorCctUm", [400, 700]],
         ["num", "Steifigkeit der Narbe (relativ, 0–1)", "graft.scarFactor", [0.1, 1]],
         ["chk", "Restkeratokonus im Wirtsrand (Konuseinstellungen)", "graft.hostKc"],
-        ["note", "Für ein Rezidiv am Transplantatrand den Konus in den Wirtsrand legen (z. B. y = −3,6 mm) und im Reiter Verlauf rechnen."]
+        ["note", "Für ein Rezidiv am Transplantatrand den Konus in den Wirtsrand legen (z. B. y = −3,6 mm) und im Reiter Verlauf rechnen."],
+        ["sec", "Hornhautödem"],
+        ["chk", "aktiv", "edema.enable"],
+        ["num", "Zunahme der Stromadicke (µm)", "edema.stromaUm", [0, 500]],
+        ["chk", "Epithelödem (Mikrozysten)", "edema.epithelial"],
+        ["note", "Das Stroma quillt, Kollagen und Matrix bleiben erhalten (verdünnt), die Lamellen verlieren Kopplung. Unter der Goldmann-Platte gibt das gequollene Gewebe in der Dicke nach: Goldmann misst trotz dickerer Hornhaut zu wenig, um so mehr, je höher der Druck (Modellannahme, abgestimmt an Kontadakis 2020). Die zentrale Dicke im Reiter Auge ist die Dicke vor dem Ödem."]
     ]]);
 
     tabs.push(["Eingriffe", [

@@ -29,6 +29,8 @@ function AZPresets()
         ["Astigmatismus 2,5 dpt + Relaxationsschnitte", function(c) { c.eye.cylD = 2.5; c.eye.cylAxisDeg = 90; c.incisions.enable = true; }],
         ["Relaxationsschnitte: Druckreihe 10–40 mmHg (dann „Druckreihe rechnen“)", function(c) { c.eye.cylD = 2.5; c.eye.cylAxisDeg = 90; c.incisions.enable = true; c.series.fromMmHg = 10; c.series.toMmHg = 40; c.series.mode = "load"; c.measure.gat = false; c.measure.corvis = false; c.measure.ni = false; }],
         ["Astigmatismus 2,5 dpt + Kompressionsnähte (flacher Meridian)", function(c) { c.eye.cylD = 2.5; c.eye.cylAxisDeg = 90; c.sutures.enable = true; c.sutures.axisDeg = 0; }],
+        ["Hornhautödem: Stroma +150 µm, Goldmann", function(c) { c.eye.ageY = 70; c.edema.enable = true; c.edema.stromaUm = 150; c.measure.corvis = false; c.measure.ni = false; }],
+        ["Hornhautödem: Goldmann-Druckreihe 10–40 mmHg (dann „Druckreihe rechnen“)", function(c) { c.eye.ageY = 70; c.edema.enable = true; c.edema.stromaUm = 150; c.measure.corvis = false; c.measure.ni = false; c.series.fromMmHg = 10; c.series.toMmHg = 40; c.series.mode = "rebuild"; }],
         ["PKP mit Restkonus: Rezidiv am Transplantatrand (10 J.)", function(c) { c.graft.enable = true; c.keratoconus.stage = 3; c.keratoconus.xMm = 0; c.keratoconus.yMm = -3.6; c.keratoconus.widthMm = 1.2; c.progression.enable = true; c.progression.years = 10; }],
         ["PKP mit Restkonus + CXL des Wirtsrands (10 J.)", function(c) { c.graft.enable = true; c.keratoconus.stage = 3; c.keratoconus.xMm = 0; c.keratoconus.yMm = -3.6; c.keratoconus.widthMm = 1.2; c.cxl.enable = true; c.cxl.zoneMm = 6; c.progression.enable = true; c.progression.years = 10; }]
     ];

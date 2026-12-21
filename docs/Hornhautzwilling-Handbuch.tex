@@ -190,6 +190,33 @@ im Wirtsrand“ bleibt die Konusschwächung außerhalb des Transplantats erhalte
 (z.\,B. $y=-3{,}6$\,mm), entwickelt sich im Verlauf das typische Rezidiv am Transplantatrand
 (Abbildung~\ref{abb:pkp}).
 
+\section{Hornhautödem}
+Bei Endothelinsuffizienz (Fuchs-Dystrophie, Dekompensation, nach Operation) quillt das Stroma. Unter
+\ui{Erkrankungen} → \ui{Hornhautödem} wird die Zunahme der Stromadicke eingegeben; die zentrale Dicke im Reiter
+\ui{Auge} ist die Dicke vor dem Ödem. Das Modell (Modellannahmen):
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Verdünnung:} Das Stroma wird um den Faktor $s$ dicker, Kollagen und Matrix bleiben erhalten. Die Moduln je
+        Volumen sinken mit $1/s$, die Membransteifigkeit bleibt damit gleich. Gequollene Hornhäute sind im Zugversuch weicher,
+        und das stärker als die Verdünnung allein (Hatami-Marbini \& Rahimi 2015).
+  \item \textbf{Lamellenkopplung:} Die Biegesteifigkeit eines $s$-fach dickeren Stapels wüchse mit $s^2$; gequollene Lamellen
+        sind aber schwächer gekoppelt. Der Zwilling setzt die Kopplung $\propto s^{-2}$, die Biegesteifigkeit bleibt so etwa
+        gleich – die zusätzliche Dicke macht die Hornhaut für die Applanation nicht steifer.
+  \item \textbf{Nachgiebigkeit in der Dicke:} Unter der Goldmann-Platte gibt gequollenes Gewebe nach (Bettung zwischen
+        Platte und tragender Schale, 13,3\,µm/kPa je Einheit $s-1$; Epithelödem zusätzlich 3\,µm/kPa). Bis 3,06\,mm Kontakt
+        erreicht sind, muss sich die Hornhaut weniger abflachen; die verbliebene Krümmung trägt über die Membrankraft
+        einen Teil des Drucks, die Platte misst zu wenig – um so mehr, je höher der Druck.
+\end{itemize}
+Abgestimmt ist die Nachgiebigkeit an Schweineaugen mit sehr starkem Ödem (Stroma $\approx 915$\,µm), bei denen Goldmann
+bei 17, 33 und 50\,mmHg nur 7,7, 14,6 und 17,4\,mmHg maß (Kontadakis et al.\ 2020). Der Zwilling ergibt für Stroma
++370\,µm 8,3, 14,8 und 20,0\,mmHg; bei +100\,µm und 15\,mmHg 11,9\,mmHg, mit Epithelödem 9,8\,mmHg
+(\texttt{TestGATOedem}). In Spenderhornhäuten mit Stromaödem in der künstlichen Vorderkammer unterschätzte Goldmann
+(Perkins) ab 20\,mmHg (Neuburger et al.\ 2013); ein Epithelödem führt klinisch zu deutlicher Unterschätzung
+(Whitacre \& Stein 1993). Die Vorlage „Hornhautödem: Goldmann-Druckreihe“ zeigt den mit dem Druck wachsenden Fehler.
+
+\begin{achtung}
+Die Ödem-Rechnung zeigt den Mechanismus der Fehlmessung; sie ist keine Korrekturformel für den gemessenen Augendruck.
+\end{achtung}
+
 % =====================================================================================
 \chapter{Eingriffe}
 
@@ -415,6 +442,7 @@ Prüfung (Test) & Modell & Referenz \\
 CXL ELZA-PACE am Keratokonus\newline{\scriptsize\texttt{TestCXLFrigelli}} & ΔKmaxZonalMean3 $-1{,}17$\,dpt & klinisch $-1{,}50$ bis $-1{,}76$, FEM $-1{,}57$ bis $-1{,}91$ (Frigelli 2026) \\
 Standard gegen ELZA\newline{\scriptsize\texttt{TestCXLStandardVs\-Individualisiert}} & $-0{,}79$ / $-1{,}55$\,dpt; außerhalb des Konus $-0{,}63$ / $-0{,}04$\,dpt; ELZA 13/20\,mmHg $-1{,}42$/$-1{,}78$ & FEM $-0{,}56$ / $-1{,}51$; $-0{,}71$ / $+1{,}18$; $-1{,}72$/$-2{,}12$ (IOVS 2025) \\
 Protokolle\newline{\scriptsize\texttt{TestCXLProtokolle}} & Steifigkeit ×9,4 / ×6,5 / ×3,3; ΔZM3 $-1{,}19$ / $-1{,}23$ / $-0{,}99$\,dpt (Dextran/Dresden/30\,mW) & Reihenfolge wie ΔE$_\text{HZ}$ (Lohmüller 2025) \\
+Ödem und Goldmann\newline{\scriptsize\texttt{TestGATOedem}} & Stroma +370\,µm: 17/33/50 → 8,3/14,8/20,0\,mmHg; +100\,µm: 15 → 11,9 (Epithelödem 9,8) & 7,7/14,6/17,4\,mmHg (Kontadakis 2020) \\
 Hydratation\newline{\scriptsize\texttt{TestCXLHydratation}} & 470\,µm CCT: Warnung bei Dextran (×0,77), nicht bei HPMC & Lohmüller 2025 Tab.~4 \\
 Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 12,3; 650: 22,1\,mmHg (0,49\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
 Corvis Normalauge\newline{\scriptsize\texttt{TestCorvisVorNachCXL}} & A1 7,56\,ms, A2 21,7\,ms, DA 1,05\,mm & 7,44 / 21,76\,ms, 1,03\,mm (Li 2022) \\
@@ -465,7 +493,10 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
         Glied ist nur an Nanoindentation von Spenderhornhäuten (75–83 Jahre) angepasst; die Ratenabhängigkeit im
         Inflationsversuch bleibt unter Whitford 2018, die Kriechabnahme nach CXL unter Lohmüller 2025. Seit der Viskosität hängt IOPnct noch stärker von der
         Dicke ab (6,3\,mmHg/100\,µm statt 3,1 bei Joda 2016).
-  \item Kein Epithelremodelling, keine Hydratation, keine Sklera (Limbus gleitend gelagert statt Sklera).
+  \item Ödem: Lamellenkopplung und Nachgiebigkeit in der Dicke sind Modellannahmen, abgestimmt an einer
+        Ex-vivo-Studie an Schweineaugen; die Nachgiebigkeit wirkt nur in der Goldmann-Applanation, nicht im Luftstoß
+        und nicht in der Nanoindentation. Ein Ödem nimmt der Zwilling als gleichmäßig über die Hornhaut an.
+  \item Kein Epithelremodelling, keine Hydratation (außer dem Ödem), keine Sklera (Limbus gleitend gelagert statt Sklera).
 \end{itemize}
 
 % =====================================================================================
@@ -479,6 +510,10 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
 \item Kling S, Bekesi N, Dorronsoro C, Pascual D, Marcos S. Corneal viscoelastic properties from finite-element analysis of in vivo air-puff deformation. PLoS One 2014;9:e104904. doi:10.1371/\allowbreak journal.pone.0104904
 \item Whitford C, Movchan NV, Studer H, Elsheikh A. A viscoelastic anisotropic hyperelastic constitutive model of the human cornea. Biomech Model Mechanobiol 2018;17:19--29. doi:10.1007/s10237-017-0942-2
 \item Holzapfel GA, Gasser TC. A viscoelastic model for fiber-reinforced composites at finite strains: continuum basis, computational aspects and applications. Comput Methods Appl Mech Eng 2001;190:4379--4403. doi:10.1016/S0045-7825(00)00323-6
+\item Kontadakis GA, Pennos A, Pentari I, et al. Accuracy of dynamic contour tonometry, Goldmann applanation tonometry, and Tono-Pen XL in edematous corneas. Ther Adv Ophthalmol 2020;12. doi:10.1177/\allowbreak 2515841420923190
+\item Neuburger M, Maier P, Böhringer D, Reinhard T, Jordan JF. The impact of corneal edema on intraocular pressure measurements using Goldmann applanation tonometry, Tono-Pen XL, iCare, and ORA: an in vitro model. J Glaucoma 2013;22:584--590. doi:10.1097/IJG.0b013e31824cef11
+\item Whitacre MM, Stein R. Sources of error with use of Goldmann-type tonometers. Surv Ophthalmol 1993;38:1--30. doi:10.1016/0039-6257(93)90053-a
+\item Hatami-Marbini H, Rahimi A. Evaluation of hydration effects on tensile properties of bovine corneas. J Cataract Refract Surg 2015;41:644--651. doi:10.1016/j.jcrs.2014.07.029
 \item Nambiar MH, Seiler TG, Senti S, et al. Depth-dependent mechanical properties of the human cornea by uniaxial extension. Exp Eye Res 2023;237:109718. doi:10.1016/j.exer.2023.109718
 \item Gasser TC, Ogden RW, Holzapfel GA. Hyperelastic modelling of arterial layers with distributed collagen fibre orientations. J R Soc Interface 2006;3:15--35. doi:10.1098/rsif.2005.0073
 \item Elsheikh A, Wang D, Brown M, et al. Assessment of corneal biomechanical properties and their variation with age. Curr Eye Res 2007;32:11--19. doi:10.1080/02713680601077145

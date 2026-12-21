@@ -326,7 +326,7 @@ func (md *Model) Solve(x []Vec, maxIt int, tol float64) (int, float64) {
 			if md.Plate != nil {
 				for i := 0; i < N; i++ {
 					if !m.Fixed[i] && x[i][2]+md.Plate.AntOff[i] > md.Plate.Z {
-						B.addTo(3*p[i]+2, 3*p[i]+2, md.Plate.Kpen)
+						B.addTo(3*p[i]+2, 3*p[i]+2, md.Plate.K(i))
 					}
 				}
 			}

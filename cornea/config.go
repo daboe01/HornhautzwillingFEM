@@ -9,6 +9,7 @@ type Config struct {
 	Eye         Eye         `json:"eye"`
 	Keratoconus Keratoconus `json:"keratoconus"`
 	Graft       Graft       `json:"graft"`
+	Edema       Edema       `json:"edema"`
 	CXL         CXL         `json:"cxl"`
 	Refractive  Refractive  `json:"refractive"`
 	Incisions   Incisions   `json:"incisions"`
@@ -47,6 +48,24 @@ type Keratoconus struct {
 
 	// abgeleitet (nicht im JSON)
 	kmax, thinnest, alpha float64
+}
+
+// Edema: Hornhautödem (Endothelinsuffizienz, postoperativ, Fuchs). Das Stroma quillt um StromaUm; Kollagen und
+// Matrix bleiben erhalten (Verdünnung), die Lamellen verlieren Kopplung (Biegung), optional Epithelödem.
+type Edema struct {
+	Enable     bool    `json:"enable"`
+	StromaUm   float64 `json:"stromaUm"`   // zentrale Zunahme der Stromadicke (µm)
+	Epithelial bool    `json:"epithelial"` // Epithelödem (Mikrozysten, weiches Epithel)
+
+	swell float64 // Quellfaktor des Stromas (abgeleitet)
+}
+
+// Swell liefert den Quellfaktor des Stromas (1 = kein Ödem).
+func (e Edema) Swell() float64 {
+	if e.swell > 0 {
+		return e.swell
+	}
+	return 1
 }
 
 // Graft: perforierende Keratoplastik.
@@ -141,6 +160,7 @@ func Default() Config {
 		Eye: Eye{KMeanD: 43.5, CylD: 0.5, CylAxisDeg: 90, Q: -0.2, CCTUm: 545, PeriphUm: 110, EpiUm: 50,
 			LimbusMm: 11.7, IOPMmHg: 15, AgeY: 35, Stiffness: 1},
 		Keratoconus: Keratoconus{Stage: 2, XMm: 0.4, YMm: -1.0, WidthMm: 1.3},
+		Edema:       Edema{StromaUm: 100},
 		Graft:       Graft{DiamMm: 7.5, DonorAgeY: 65, DonorCCTUm: 540, ScarFactor: 0.5, HostKC: true},
 		CXL:         CXL{Protocol: "dresden", ZoneMm: 9, CenterOnCone: true},
 		Refractive:  Refractive{Kind: "lasik", CorrD: -6, OZMm: 6.5, FlapUm: 110, FlapMm: 9, CapUm: 120},

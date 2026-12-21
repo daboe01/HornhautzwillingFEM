@@ -358,3 +358,37 @@ func TestInflationRate(t *testing.T) {
 		t.Fatal("Ratenabhängigkeit fehlt")
 	}
 }
+
+// Hornhautödem: Trotz dickerer Hornhaut misst Goldmann zu wenig, und der Fehler wächst mit dem wahren Druck
+// (Kontadakis et al. 2020: Schweineaugen, Stroma ≈ 915 µm, 17/33/50 mmHg → 7,7/14,6/17,4 mmHg;
+// Neuburger et al. 2013; Whitacre & Stein 1993: Epithelödem unterschätzt deutlich).
+func TestGATOedem(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	gat := func(iop, d float64, epi bool) float64 {
+		c := cornea.Default()
+		c.Eye.IOPMmHg = iop
+		c.Measure = cornea.Measure{GAT: true}
+		c.Edema.Enable, c.Edema.StromaUm, c.Edema.Epithelial = true, d, epi
+		m, err := cornea.Build(c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return GAT(m, m.X).IOP
+	}
+	var s []string
+	ref := []float64{7.7, 14.6, 17.4}
+	for k, p := range []float64{17, 33, 50} {
+		g := gat(p, 370, false)
+		s = append(s, fmt.Sprintf("%.0f → %.1f (%.1f)", p, g, ref[k]))
+		if math.Abs(g-ref[k]) > 4 {
+			t.Fatalf("starkes Ödem bei %.0f mmHg: GAT %.1f, Kontadakis %.1f", p, g, ref[k])
+		}
+	}
+	m100, e100 := gat(15, 100, false), gat(15, 100, true)
+	t.Logf("Stroma +370 µm: %s mmHg; +100 µm bei 15 mmHg: %.1f, mit Epithelödem %.1f", strings.Join(s, ", "), m100, e100)
+	if !(m100 < 15 && e100 < m100) {
+		t.Fatal("mäßiges Ödem bzw. Epithelödem müsste den Druck unterschätzen")
+	}
+}

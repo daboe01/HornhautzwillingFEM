@@ -257,6 +257,9 @@ func Simulate(cfg cornea.Config) (*Result, error) {
 	if pre.gat != nil {
 		kv("Goldmann-Applanation (mmHg)", pair(pre.gat.IOP, a.gat.IOP, f1, P, ""))
 		kv("  Plattenkraft (mN) / Druckanstieg beim Messen (mmHg)", f2(a.gat.ForceMN)+" / "+f2(a.gat.IOPRise))
+		if cc := GATCompliance(pre.m); cc > 0 {
+			res.Notes = append(res.Notes, fmt.Sprintf("Goldmann bei Ödem: Gewebe unter der Platte gibt in der Dicke nach (Nachgiebigkeit %.1f µm/kPa, Modellannahme) – Unterschätzung wächst mit dem Druck.", cc))
+		}
 	}
 	if pre.cv != nil {
 		cvP, cvA := pre.cv, a.cv

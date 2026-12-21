@@ -186,6 +186,15 @@ type Spring struct {
 type Plate struct {
 	Z, Kpen float64
 	AntOff  []float64 // Abstand Vorderfläche – Knoten (mm)
+	KN      []float64 // optional: Steifigkeit je Knoten (N/mm), z. B. nachgiebiges Gewebe vor der Membran
+}
+
+// K liefert die Kontaktsteifigkeit am Knoten i.
+func (p *Plate) K(i int) float64 {
+	if p.KN != nil {
+		return p.KN[i]
+	}
+	return p.Kpen
 }
 
 // Model ist die Schale mit Referenz (spannungsfrei), Material und Lasten.
@@ -436,7 +445,7 @@ func (md *Model) Forces(x []Vec, f []Vec) {
 		for i := range x {
 			z := x[i][2] + md.Plate.AntOff[i]
 			if z > md.Plate.Z {
-				fz := md.Plate.Kpen * (z - md.Plate.Z)
+				fz := md.Plate.K(i) * (z - md.Plate.Z)
 				f[i][2] -= fz
 				if !md.M.Fixed[i] {
 					md.PlateForce += fz

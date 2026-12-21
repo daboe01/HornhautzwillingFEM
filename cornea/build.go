@@ -56,6 +56,7 @@ type Model struct {
 	Abl       []float64 // Abtrag je Dreieck (PRK, mm)
 	PTA       float64
 	StromaMin float64
+	BendF     float64 // Faktor auf die Biegekopplung (Ödem)
 }
 
 // Clone kopiert ein Modell tief (für Vergleiche vor/nach).
@@ -96,8 +97,23 @@ func smooth(a, b, x float64) float64 {
 // AgeFactor: Kollagensteifigkeit nimmt mit dem Alter zu (Elsheikh et al. 2007, Größenordnung).
 func AgeFactor(age float64) float64 { return clamp(1+0.012*(age-40), 0.7, 1.6) }
 
+// Ödem: Biegekopplung der gequollenen Lamellen ∝ s^(−EdemaBendExp) (Modellannahme, siehe Handbuch),
+// Moduln je Volumen ∝ s^(−EdemaSoftExp) (1 = reine Verdünnung).
+var (
+	EdemaBendExp = 2.0
+	EdemaSoftExp = 1.0
+)
+
 // deriveDiseases koppelt die Stadienwerte und schreibt Notes.
 func deriveDiseases(c *Config, notes *[]string) {
+	if ed := &c.Edema; ed.Enable && ed.StromaUm > 0 && ed.swell == 0 {
+		st0 := math.Max(c.Eye.CCTUm-c.Eye.EpiUm, 100)
+		ed.swell = (st0 + ed.StromaUm) / st0
+		c.Eye.CCTUm += ed.StromaUm
+		c.Eye.PeriphUm *= ed.swell
+		*notes = append(*notes, fmt.Sprintf("Hornhautödem: Stroma %.0f → %.0f µm (×%.2f), zentrale Dicke %.0f µm; Kollagen und Matrix verdünnt (Moduln ×%.2f), Lamellenkopplung der Biegung ×%.2f (Modellannahme)%s",
+			st0, st0+ed.StromaUm, ed.swell, c.Eye.CCTUm, math.Pow(ed.swell, -EdemaSoftExp), math.Pow(ed.swell, -EdemaBendExp), map[bool]string{true: "; Epithelödem", false: ""}[ed.Epithelial]))
+	}
 	k := &c.Keratoconus
 	if k.Enable || (c.Graft.Enable && c.Graft.HostKC) {
 		s := clamp(k.Stage, 1, 4)
@@ -322,6 +338,12 @@ func Build(cfg Config) (*Model, error) {
 	fAge := AgeFactor(e.AgeY) * math.Max(e.Stiffness, 0.1)
 	fDonor := AgeFactor(c.Graft.DonorAgeY)
 	epi := e.EpiUm / 1000
+	fEd := 1.0
+	m.BendF = 1
+	if c.Edema.swell > 0 {
+		fEd = math.Pow(c.Edema.swell, -EdemaSoftExp)
+		m.BendF = math.Pow(c.Edema.swell, -EdemaBendExp)
+	}
 	for t, tr := range mesh.Tris {
 		cx := (mesh.XY[tr[0]][0] + mesh.XY[tr[1]][0] + mesh.XY[tr[2]][0]) / 3
 		cy := (mesh.XY[tr[0]][1] + mesh.XY[tr[1]][1] + mesh.XY[tr[2]][1]) / 3
@@ -363,8 +385,8 @@ func Build(cfg Config) (*Model, error) {
 				ly.K1 = 0
 			} else {
 				ds := (d0 - epi) / math.Max(stroma, 0.05)
-				ly.Mu = Mu0 * f
-				ly.K1 = K10 * f * kcf * (1 - (1-PostFrac)*ds)
+				ly.Mu = Mu0 * f * fEd
+				ly.K1 = K10 * f * kcf * fEd * (1 - (1-PostFrac)*ds)
 			}
 			L[l] = ly
 		}
@@ -415,6 +437,10 @@ func Build(cfg Config) (*Model, error) {
 // UpdateMaterial verdichtet die Schichten zu Membran- und Biegesteifigkeit.
 func (m *Model) UpdateMaterial() {
 	md := m.Md
+	bf := m.BendF
+	if bf == 0 {
+		bf = 1
+	}
 	for t := range md.El {
 		var Mm, K1m, Es, Ez float64
 		dm := m.Dmg[t]
@@ -427,7 +453,7 @@ func (m *Model) UpdateMaterial() {
 			k1 := l.K1 * l.Mult * l.Cxl * dm
 			Mm += mu * dz
 			K1m += k1 * dz
-			E := EBendMat*3*mu + EBendFib*l.K1*l.Mult*(1+(l.Cxl-1)*EBendCXL)*dm
+			E := (EBendMat*3*mu + EBendFib*l.K1*l.Mult*(1+(l.Cxl-1)*EBendCXL)*dm) * bf
 			Es += E * dz
 			Ez += E * l.Z * dz
 		}
@@ -442,7 +468,7 @@ func (m *Model) UpdateMaterial() {
 			}
 			dz := l.Dz * math.Pow(dm, 0.3)
 			mu := l.Mu * l.MultMu * math.Sqrt(dm)
-			E := EBendMat*3*mu + EBendFib*l.K1*l.Mult*(1+(l.Cxl-1)*EBendCXL)*dm
+			E := (EBendMat*3*mu + EBendFib*l.K1*l.Mult*(1+(l.Cxl-1)*EBendCXL)*dm) * bf
 			D += 4.0 / 3.0 * E * ((l.Z-zn)*(l.Z-zn)*dz + dz*dz*dz/12)
 		}
 		md.El[t].Mm = Mm
