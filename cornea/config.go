@@ -16,6 +16,7 @@ type Config struct {
 	Measure     Measure     `json:"measure"`
 	Progression Progression `json:"progression"`
 	Numerics    Numerics    `json:"numerics"`
+	Series      Series      `json:"series"`
 }
 
 // Eye: gesunde Grundform, Augeninnendruck, Alter, Steifigkeit.
@@ -116,6 +117,14 @@ type Progression struct {
 	Years  float64 `json:"years"`
 }
 
+// Series: Messreihe über den wahren Augeninnendruck.
+type Series struct {
+	FromMmHg float64 `json:"fromMmHg"`
+	ToMmHg   float64 `json:"toMmHg"`
+	StepMmHg float64 `json:"stepMmHg"`
+	Mode     string  `json:"mode"` // rebuild: Auge je Druck neu ansetzen; load: Geometrie beim Ausgangsdruck, nur Druck ändern
+}
+
 // Numerics: Gitter.
 type Numerics struct {
 	Rings     int `json:"rings"`
@@ -136,6 +145,7 @@ func Default() Config {
 		Measure:     Measure{GAT: true, Corvis: true, NI: true},
 		Progression: Progression{Years: 5},
 		Numerics:    Numerics{Rings: 20, Meridians: 40},
+		Series:      Series{FromMmHg: 10, ToMmHg: 30, StepMmHg: 5, Mode: "rebuild"},
 	}
 }
 

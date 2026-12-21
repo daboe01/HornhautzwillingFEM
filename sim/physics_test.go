@@ -221,3 +221,26 @@ func TestSimulateKurz(t *testing.T) {
 		t.Fatal("Ergebnis unvollständig")
 	}
 }
+
+// Druckreihe: Relaxationsschnitte wirken bei jedem Druck, Goldmann folgt dem wahren Druck.
+func TestDruckreihe(t *testing.T) {
+	c := cornea.Default()
+	c.Measure = cornea.Measure{}
+	c.Eye.CylD = 2.5
+	c.Incisions.Enable = true
+	c.Series = cornea.Series{FromMmHg: 10, ToMmHg: 30, StepMmHg: 10, Mode: "load"}
+	r, err := Series(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range r.Points {
+		d := p.Post.Cyl - p.Pre.Cyl
+		t.Logf("IOP %.0f: Δ Zylinder %.2f dpt, Apex %.0f µm", p.IOP, d, p.Pre.ApexUm)
+		if d > -0.4 {
+			t.Fatal("Relaxationsschnitte müssten bei jedem Druck wirken")
+		}
+	}
+	if r.Points[2].Pre.ApexUm <= r.Points[0].Pre.ApexUm || r.CSV == "" || r.SVG == "" {
+		t.Fatal("Druckreihe unvollständig oder Apex wandert bei Drucksteigerung nicht nach vorn")
+	}
+}

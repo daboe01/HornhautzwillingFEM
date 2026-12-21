@@ -92,6 +92,22 @@ func main() {
 		log.Printf("simulate: %v", time.Since(t0).Round(time.Millisecond))
 		writeJSON(w, res)
 	})
+	// Messreihe über den wahren Augeninnendruck
+	mux.HandleFunc("/api/series", func(w http.ResponseWriter, r *http.Request) {
+		c := cornea.Default()
+		if err := decodeConfig(r, &c); err != nil {
+			fail(w, err)
+			return
+		}
+		t0 := time.Now()
+		res, err := sim.Series(c)
+		if err != nil {
+			fail(w, err)
+			return
+		}
+		log.Printf("series: %v", time.Since(t0).Round(time.Millisecond))
+		writeJSON(w, res)
+	})
 	// Schnittbild aus der Konfiguration ohne Rechnung (live beim Editieren)
 	mux.HandleFunc("/api/schematic", func(w http.ResponseWriter, r *http.Request) {
 		c := cornea.Default()

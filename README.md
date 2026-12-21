@@ -35,6 +35,9 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
 - **Relaxationsschnitte und aufsteilende Kompressionsnähte** ändern den Astigmatismus in der erwarteten Richtung.
 - **Keratokonus und Rezidiv am Transplantatrand:** Progression durch dehnungsgesteuerte Schwächung, durch CXL
   gestoppt. Liegt nach PKP ein Restkonus im Wirtsrand, steilt sich der Rand über die Jahre auf.
+- **Druckreihen:** wahrer IOP in Stufen (z. B. 10–40 mmHg), Auge je Druck neu angesetzt oder gleiche Geometrie
+  unter steigendem Druck; Tonometer gegen wahren Druck, Corvis-Kennwerte, Apexhub, Sim-K und die Wirkung eines
+  Eingriffs (nachher − vorher) über dem Druck, z. B. ob Relaxationsschnitte druckabhängig wirken. Export als CSV.
 - **Nanoindentation unter retrokornealem Druck** wie im Freiburger Aufbau (Lohmüller 2025), vor und nach CXL.
 
 ## Start

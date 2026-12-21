@@ -268,6 +268,41 @@ nicht die gemessene Abnahme von $C_\text{IT}$; sie wurden deshalb nicht verwende
 \end{figure}
 
 % =====================================================================================
+\chapter{Druckreihe}
+
+Im Reiter \ui{Auge}, Abschnitt \ui{Druckreihe}, wird der wahre Augeninnendruck in Stufen durchgefahren
+(z.\,B. 10–40\,mmHg in 5er-Schritten); das Ergebnis erscheint im Reiter \ui{Druckreihe}, die Zahlen lassen sich
+als CSV speichern (Semikolon, Dezimalkomma). Zwei Arten:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Auge je Druck neu ansetzen:} Bei jedem Druck gilt die eingegebene Topographie und Dicke
+        (Vorspannung je Stufe) – verschiedene Augen gleicher Form. Zeigt die Messfehler von Goldmann, IOPnct und bIOP
+        über den Druckbereich.
+  \item \textbf{Geometrie festhalten, nur Druck ändern:} Die Geometrie gilt beim eingestellten IOP; danach ändert
+        sich nur der Druck – wie eine Inflation oder ein Druckanstieg am selben Auge (Apexhub, Kmax, Sim-K).
+\end{itemize}
+
+Mit aktiven Eingriffen wird bei jedem Druck vorher und nachher gerechnet. Das oberste Diagramm zeigt die
+\textbf{Wirkung des Eingriffs bei gleichem Druck} (nachher $-$ vorher): Änderung des Zylinders, der Sim-K im
+anfangs steilen und im anfangs flachen Meridian und der mittleren K. So lässt sich prüfen, ob z.\,B. die Wirkung von
+Relaxationsschnitten vom Augendruck abhängt (Vorlage „Relaxationsschnitte: Druckreihe 10–40 mmHg“, ohne
+Tonometrie in wenigen Sekunden).
+
+Im Modell (Astigmatismus 2,5\,dpt, paarige 60°-Schnitte, 85\,\% Tiefe, Geometrie festgehalten) senken die Schnitte
+den Zylinder bei 10\,mmHg um 0,76\,dpt und bei 30\,mmHg um 0,70\,dpt (\texttt{TestDruckreihe}): Die Wirkung nimmt mit
+steigendem Druck leicht ab, weil das Kollagen mit der Dehnung versteift. Am Schnitt selbst steigt der lokale
+Kmax mit dem Druck deutlich an (klaffende Wunde). Die geringe Druckabhängigkeit der zentralen Wirkung ist ein
+Modellergebnis ohne Wundheilung und ohne Klaffen über die Elementbreite hinaus (Kapitel~\ref{kap:grenzen}).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{druckreihe_schnitte.jpg}
+\caption{Druckreihe 10–40\,mmHg mit paarigen Relaxationsschnitten (Geometrie festgehalten). Oben die Wirkung bei gleichem
+Druck: Der Zylinder sinkt bei jedem Druck um etwa 0,7–0,8\,dpt. Darunter Zylinder, mittlere Sim-K, Apexhub und Kmax
+vorher (blau) und nachher (orange).}
+\label{abb:druckreihe}
+\end{figure}
+
+% =====================================================================================
 \chapter{Verlauf}
 
 Modellannahme (Rückkopplungshypothese der Ektasie): Wo die Faserdehnung die des gesunden Gegenstücks
@@ -307,6 +342,7 @@ Corvis vor/nach CXL & A1 7,32 → 8,11\,ms, DA 1,09 → 0,92\,mm, Radius 3,5 →
 Corvis und Dicke\newline{\scriptsize\texttt{TestCorvisHornhautdicke}} & IOPnct 11,9 → 18,4, bIOP 15,2 → 15,0\,mmHg (480 → 610\,µm) & IOPnct 3,1\,mmHg/100\,µm (Joda 2016) \\
 Nanoindentation\newline{\scriptsize\texttt{TestNanoindentation}} & 144 → 174\,kPa (20\,mmHg, Dresden) & 147,9\,kPa; +23,8\,kPa (Lohmüller 2025) \\
 Schnitte/Nähte\newline{\scriptsize\texttt{TestSchnitteUndNaehte}} & Zylinder 2,49 → 1,74 bzw.\ 1,03\,dpt & Richtung \\
+Druckreihe\newline{\scriptsize\texttt{TestDruckreihe}} & Schnitte: Δ Zylinder $-0{,}76$ / $-0{,}73$ / $-0{,}70$\,dpt bei 10/20/30\,mmHg & Richtung \\
 Verlauf\newline{\scriptsize\texttt{TestVerlauf}} & KC +3,3\,dpt/5\,J., mit CXL 0; LASIK PTA 29\,\% stabil, PTA 42\,\% −63\,µm & Richtung \\
 Rezidiv\newline{\scriptsize\texttt{TestRezidivTransplantatrand}} & Kmax am Rand 47,1 → 64,6\,dpt in 8\,J. & Richtung \\
 \bottomrule

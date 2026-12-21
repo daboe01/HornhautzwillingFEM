@@ -313,6 +313,7 @@ var AZLabelFont = nil;
 
     JSObject        views;       // Bildansichten nach Name
     JSObject        lastResult;
+    JSObject        lastSeries;
     float           zoom;
 
     AZTableSource   metricsSource;
@@ -1127,7 +1128,7 @@ var AZLabelFont = nil;
     var b = [rightTabs bounds],
         W = CGRectGetWidth(b), H = CGRectGetHeight(b) - 30;
     var names = [["Topographie", "maps"], ["Schnittbild", "schematic"], ["Corvis ST", "corvis"], ["Tonometrie", "tonometry"],
-                 ["Nanoindentation", "ni"], ["Verlauf", "progress"]];
+                 ["Nanoindentation", "ni"], ["Verlauf", "progress"], ["Druckreihe", "series"]];
     for (var i = 0; i < names.length; i++)
         [self _tab:names[i][0] view:[self _imageScroll:names[i][1] frame:CGRectMake(0, 0, W, H)]];
 
@@ -1216,6 +1217,8 @@ var AZLabelFont = nil;
     [self _showSVG:"tonometry" svg:r.tonometrySvg];
     [self _showSVG:"ni" svg:r.niSvg];
     [self _showSVG:"progress" svg:r.progressSvg];
+    if (!lastSeries)
+        [self _showSVG:"series" svg:'<svg xmlns="http://www.w3.org/2000/svg" width="720" height="60"><text x="12" y="34" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#666666">Noch keine Druckreihe – im Reiter „Auge“ unter „Druckreihe“ den Bereich wählen und „Druckreihe rechnen“ drücken.</text></svg>'];
     var rows = r.metrics.map(function(m) { return [m.name, m.value]; });
     [metricsSource setRows:rows];
     [metricsTable reloadData];
@@ -1225,6 +1228,50 @@ var AZLabelFont = nil;
     txt += "Modell und Eingriffe:\n" + (r.notes || []).map(function(n) { return "  • " + n; }).join("\n");
     txt += "\n\nNur für Forschung sowie Aus- und Weiterbildung – kein Medizinprodukt, nicht zur Planung von Behandlungen.";
     [notesView setString:txt];
+}
+
+// --------------------------------------------------------------------------------
+// Druckreihe
+// --------------------------------------------------------------------------------
+
+- (void)runSeries:(id)sender
+{
+    if (busy || !config) return;
+    [self _pushFormsIntoConfig];
+    var s = config.series, n = Math.floor((s.toMmHg - s.fromMmHg) / Math.max(s.stepMmHg, 0.1) + 1e-9) + 1;
+    [self setBusy:YES];
+    [self setStatus:@"Druckreihe läuft (" + n + " Stufen, je Stufe Vorspannung, Eingriffe und Messungen) …"];
+    var me = self, t0 = Date.now();
+    AZPost("api/series", AZCopy(config), function(r)
+    {
+        [me setBusy:NO];
+        lastSeries = r;
+        [me _showSVG:"series" svg:r.svg];
+        for (var i = 0; i < [rightTabs numberOfTabViewItems]; i++)
+            if ([[rightTabs tabViewItemAtIndex:i] label] === "Druckreihe")
+                [rightTabs selectTabViewItemAtIndex:i];
+        [me setStatus:@"Druckreihe fertig in " + AZFmt((Date.now() - t0) / 1000, 1) + " s (" + r.nPoints + " Stufen)." + (r.warnings && r.warnings.length ? "  ⚠ " + r.warnings.join(" ") : "")];
+    }, function(e)
+    {
+        [me setBusy:NO];
+        [me setStatus:@"Fehler: " + e];
+    });
+}
+
+- (void)saveSeriesCSV:(id)sender
+{
+    if (!lastSeries)
+    {
+        [self setStatus:@"Bitte zuerst „Druckreihe rechnen“."];
+        return;
+    }
+    var blob = new Blob(["\ufeff" + lastSeries.csv], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "hornhautzwilling-druckreihe.csv";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() { document.body.removeChild(a); }, 100);
 }
 
 - (void)tabView:(CPTabView)tv didSelectTabViewItem:(CPTabViewItem)item
