@@ -8,6 +8,24 @@
  * Typen: sec (Abschnitt), sub (Trenner), num (Zahl), chk (Checkbox), pop (Auswahl), btn (Aktion), note (Hinweis), preset (Vorlagen)
  */
 
+// Einstellungen der Druckreihe: stehen im Ergebnis-Reiter „Druckreihe“, weil die Reihe nur auf Knopfdruck rechnet.
+// Links die Werte, rechts die Aktionen und der Hinweis.
+function AZSeriesForm()
+{
+    return [[
+        ["sec", "Druckreihe: Einstellungen"],
+        ["num", "Wahrer IOP von (mmHg)", "series.fromMmHg", [3, 60]],
+        ["num", "Wahrer IOP bis (mmHg)", "series.toMmHg", [3, 60]],
+        ["num", "Schritt (mmHg)", "series.stepMmHg", [1, 20]],
+        ["pop", "Art der Reihe", "series.mode", [["rebuild", "Auge je Druck neu ansetzen"], ["load", "Geometrie festhalten, nur Druck ändern"]]]
+    ], [
+        ["sec", "Rechnen"],
+        ["btn", "Druckreihe rechnen", "runSeries:"],
+        ["btn", "Druckreihe als CSV speichern", "saveSeriesCSV:"],
+        ["note", "„Neu ansetzen“: Bei jedem Druck gilt die eingegebene Topographie und Dicke – verschiedene Augen gleicher Form; zeigt die Fehler der Tonometer. „Festhalten“: Die Geometrie gilt beim eingestellten IOP, danach ändert sich nur der Druck – wie ein Druckanstieg am selben Auge. Eingriffe und Messungen aus den linken Reitern zählen mit; je Stufe etwa 5–15 s."]
+    ]];
+}
+
 function AZFormTabs()
 {
     var protocols = [["dresden", "Dresden 3 mW/cm² · 30 min · Riboflavin + HPMC"], ["iso", "Dresden · Riboflavin 0,1 % ohne Zusatz"],
@@ -40,14 +58,6 @@ function AZFormTabs()
         ["chk", "Nanoindentation unter Vorspannung", "measure.ni"],
         ["num", "Retrokornealer Druck für die Indentation (mmHg, 0 = IOP)", "measure.niRcpMmHg", [0, 45]],
         ["note", "Gemessen wird jeweils vor und nach den Eingriffen. Ohne Messungen rechnet die Simulation in wenigen Sekunden."],
-        ["sec", "Druckreihe"],
-        ["num", "Wahrer IOP von (mmHg)", "series.fromMmHg", [3, 60]],
-        ["num", "Wahrer IOP bis (mmHg)", "series.toMmHg", [3, 60]],
-        ["num", "Schritt (mmHg)", "series.stepMmHg", [1, 20]],
-        ["pop", "Art der Reihe", "series.mode", [["rebuild", "Auge je Druck neu ansetzen"], ["load", "Geometrie festhalten, nur Druck ändern"]]],
-        ["btn", "Druckreihe rechnen", "runSeries:"],
-        ["btn", "Druckreihe als CSV speichern", "saveSeriesCSV:"],
-        ["note", "„Neu ansetzen“: Bei jedem Druck gilt die eingegebene Topographie und Dicke – wie verschiedene Augen gleicher Form; zeigt die Fehler der Tonometer über den Druckbereich. „Festhalten“: Die Geometrie gilt beim eingestellten IOP; danach ändert sich nur der Druck – wie Inflation oder ein Druckanstieg am selben Auge (Apexhub, Kmax). Eingriffe und die Messungen oben werden berücksichtigt; Ergebnis im Reiter Druckreihe. Je Stufe etwa 5–15 s."],
         ["sec", "Numerik"],
         ["num", "Ringe des Gitters (Anzahl)", "numerics.rings", [10, 30]],
         ["num", "Meridiane des Gitters (Anzahl)", "numerics.meridians", [24, 64]],

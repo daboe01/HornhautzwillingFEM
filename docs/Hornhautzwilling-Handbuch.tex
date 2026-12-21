@@ -308,9 +308,12 @@ nicht die gemessene Abnahme von $C_\text{IT}$; sie wurden deshalb nicht verwende
 % =====================================================================================
 \chapter{Druckreihe}
 
-Im Reiter \ui{Auge}, Abschnitt \ui{Druckreihe}, wird der wahre Augeninnendruck in Stufen durchgefahren
-(z.\,B. 10–40\,mmHg in 5er-Schritten); das Ergebnis erscheint im Reiter \ui{Druckreihe}, die Zahlen lassen sich
-als CSV speichern (Semikolon, Dezimalkomma). Zwei Arten:
+Die Druckreihe hat einen eigenen Ergebnis-Reiter \ui{Druckreihe}. Oben stehen ihre Einstellungen (Druck von, bis,
+Schritt, Art) und die Knöpfe \ui{Druckreihe rechnen} und \ui{Druckreihe als CSV speichern} (Semikolon, Dezimalkomma),
+darunter das Ergebnis (Abbildung~\ref{abb:druckreihereiter}). Der wahre Augeninnendruck wird in Stufen durchgefahren
+(z.\,B. 10–40\,mmHg in 5er-Schritten). Die Reihe rechnet nur auf Knopfdruck, auch die Pfeile an ihren Feldern lösen keine
+Rechnung aus. Ändern sich danach Auge, Erkrankung, Eingriffe, Messungen oder der Bereich, erscheint
+\ui{Druckreihe veraltet – Eingaben geändert, bitte neu rechnen}. Zwei Arten:
 
 \begin{itemize}[leftmargin=*]
   \item \textbf{Auge je Druck neu ansetzen:} Bei jedem Druck gilt die eingegebene Topographie und Dicke
@@ -331,6 +334,13 @@ den Zylinder bei 10\,mmHg um 0,85\,dpt und bei 30\,mmHg um 0,79\,dpt (\texttt{Te
 steigendem Druck leicht ab, weil das Kollagen mit der Dehnung versteift. Am Schnitt selbst steigt der lokale
 Kmax mit dem Druck deutlich an (klaffende Wunde). Die geringe Druckabhängigkeit der zentralen Wirkung ist ein
 Modellergebnis ohne Wundheilung und ohne Klaffen über die Elementbreite hinaus (Kapitel~\ref{kap:grenzen}).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{druckreihe_reiter.jpg}
+\caption{Reiter \ui{Druckreihe}: oben die Einstellungen und Knöpfe, darunter die Wirkung paariger Relaxationsschnitte bei
+gleichem Druck (10–40\,mmHg, Geometrie festgehalten) und die Kurven vorher/nachher.}
+\label{abb:druckreihereiter}
+\end{figure}
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{druckreihe_schnitte.jpg}

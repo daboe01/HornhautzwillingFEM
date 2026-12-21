@@ -21,6 +21,8 @@
 
 var AZTrees = [];
 var AZTreeMode = false;
+var AZNoAuto = false;   // Felder ohne automatisches Neurechnen (Druckreihe)
+var AZSeriesHeaderH = 206;
 var AZQuietPush = false;
 var AZSchemSeq = 0, AZSchemKey = null, AZSchemTimer = null;
 
@@ -314,6 +316,9 @@ var AZLabelFont = nil;
     JSObject        views;       // Bildansichten nach Name
     JSObject        lastResult;
     JSObject        lastSeries;
+    CPString        lastSeriesKey;
+    CPView          seriesHeader;
+    CPTextField     seriesState;
     float           zoom;
 
     AZTableSource   metricsSource;
@@ -496,6 +501,48 @@ var AZLabelFont = nil;
         [item setView:scroll];
         [leftTabs addTabViewItem:item];
     }
+    [self _buildSeriesForm];
+}
+
+- (void)_buildSeriesForm
+{
+    var parts = AZSeriesForm(), xs = [0, 420];
+    AZNoAuto = true;
+    for (var k = 0; k < parts.length; k++)
+    {
+        var doc = [[CPView alloc] initWithFrame:CGRectMake(xs[k], 0, 410, AZSeriesHeaderH)];
+        [self _buildRows:parts[k] into:doc];
+        [seriesHeader addSubview:doc];
+    }
+    AZNoAuto = false;
+    seriesState = [CPTextField labelWithTitle:@""];
+    [seriesState setFont:[CPFont boldSystemFontOfSize:12.0]];
+    [seriesState setTextColor:[CPColor colorWithHexString:@"b35900"]];
+    [seriesState setFrame:CGRectMake(10, 172, 400, 18)];
+    [seriesHeader addSubview:seriesState];
+    var sep = [[CPBox alloc] initWithFrame:CGRectMake(0, AZSeriesHeaderH - 3, 2000, 1)];
+    [sep setBoxType:CPBoxSeparator];
+    [seriesHeader addSubview:sep];
+}
+
+// Schlüssel der Konfiguration ohne die Einstellungen der Reihe selbst
+- (CPString)_modelKey
+{
+    var c = AZCopy(config);
+    delete c.series;
+    return JSON.stringify(c);
+}
+
+// Zustand der Druckreihe: veraltet, wenn sich Auge, Eingriffe, Messungen oder Bereich seit der Rechnung geändert haben
+- (void)_updateSeriesState
+{
+    if (!seriesState) return;
+    if (!lastSeries) { [seriesState setStringValue:@""]; return; }
+    AZQuietPush = true;
+    [self _pushFormsIntoConfig];
+    AZQuietPush = false;
+    var key = JSON.stringify(AZCopy(config));
+    [seriesState setStringValue:key === lastSeriesKey ? @"" : @"⚠ Druckreihe veraltet – Eingaben geändert, bitte neu rechnen."];
 }
 
 - (float)_buildRows:(CPArray)rows into:(CPView)doc
@@ -585,7 +632,7 @@ var AZLabelFont = nil;
             [f setDelegate:self];
             [doc addSubview:f];
             var rng = (type === "num" && r[3] && r[3].length === 2) ? r[3] : (/\(S 0–1\)/.test(r[1]) ? [0, 1] : null);
-            var entry = { type: type, path: r[2], control: f, range: rng, label: r[1] };
+            var entry = { type: type, path: r[2], control: f, range: rng, label: r[1], noAuto: AZNoAuto };
             fields.push(entry);
             if (type === "num")
                 [self _addStepperFor:entry at:CGPointMake(cx + cw - 19, y + 1) into:doc];
@@ -759,6 +806,11 @@ var AZLabelFont = nil;
         nv = Math.min(f.range[1], Math.max(f.range[0], nv));
     var dec = Math.max(0, Math.ceil(-Math.log(step) / Math.LN10 - 1e-9));
     [f.control setStringValue:String(parseFloat(nv.toFixed(dec))).replace(".", ",")];
+    if (f.noAuto)
+    {
+        [self _updateSeriesState];
+        return;
+    }
     [self _schematicSoon];
     [self _simulateSoon];
 }
@@ -783,6 +835,7 @@ var AZLabelFont = nil;
         AZSet(config, sender._azPath, [sender state] === CPOnState);
     [self _refreshTrees];
     [self _schematicSoon];
+    [self _updateSeriesState];
 }
 
 - (void)_popChanged:(id)sender
@@ -791,6 +844,7 @@ var AZLabelFont = nil;
         AZSet(config, sender._azPath, [[sender selectedItem] representedObject]);
     [self _refreshTrees];
     [self _schematicSoon];
+    [self _updateSeriesState];
 }
 
 // --------------------------------------------------------------------------------
@@ -800,6 +854,7 @@ var AZLabelFont = nil;
 - (void)controlTextDidEndEditing:(CPNotification)n
 {
     [self _schematicSoon];
+    [self _updateSeriesState];
 }
 
 - (BOOL)_schematicVisible
@@ -1128,9 +1183,18 @@ var AZLabelFont = nil;
     var b = [rightTabs bounds],
         W = CGRectGetWidth(b), H = CGRectGetHeight(b) - 30;
     var names = [["Topographie", "maps"], ["Schnittbild", "schematic"], ["Corvis ST", "corvis"], ["Tonometrie", "tonometry"],
-                 ["Nanoindentation", "ni"], ["Verlauf", "progress"], ["Druckreihe", "series"]];
+                 ["Nanoindentation", "ni"], ["Verlauf", "progress"]];
     for (var i = 0; i < names.length; i++)
         [self _tab:names[i][0] view:[self _imageScroll:names[i][1] frame:CGRectMake(0, 0, W, H)]];
+
+    // Druckreihe: Einstellungen oben (aus AZSeriesForm, nach dem Laden der Standardwerte gebaut), Ergebnis darunter
+    var cs = [[CPView alloc] initWithFrame:CGRectMake(0, 0, W, H)];
+    seriesHeader = [[CPView alloc] initWithFrame:CGRectMake(0, 0, W, AZSeriesHeaderH)];
+    [seriesHeader setAutoresizingMask:CPViewWidthSizable | CPViewMaxYMargin];
+    [cs addSubview:seriesHeader];
+    var sv = [self _imageScroll:"series" frame:CGRectMake(0, AZSeriesHeaderH, W, H - AZSeriesHeaderH)];
+    [cs addSubview:sv];
+    [self _tab:@"Druckreihe" view:cs];
 
     // Kennzahlen
     var c7 = [[CPView alloc] initWithFrame:CGRectMake(0, 0, W, H)];
@@ -1200,6 +1264,7 @@ var AZLabelFont = nil;
         AZSchemSeq++;
         [me setBusy:NO];
         [me _showResult:r];
+        [me _updateSeriesState];
         [me setStatus:@"Fertig in " + AZFmt((Date.now() - t0) / 1000, 1) + " s (Server " + r.elapsedMs + " ms)." + (r.warnings && r.warnings.length ? "  ⚠ " + r.warnings.length + " Hinweis(e) – siehe Kennzahlen." : "") + (window.AZClamped && window.AZClamped.length ? "  Auf zulässigen Bereich begrenzt: " + window.AZClamped.join(", ") + "." : "")];
     }, function(e)
     {
@@ -1218,7 +1283,7 @@ var AZLabelFont = nil;
     [self _showSVG:"ni" svg:r.niSvg];
     [self _showSVG:"progress" svg:r.progressSvg];
     if (!lastSeries)
-        [self _showSVG:"series" svg:'<svg xmlns="http://www.w3.org/2000/svg" width="720" height="60"><text x="12" y="34" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#666666">Noch keine Druckreihe – im Reiter „Auge“ unter „Druckreihe“ den Bereich wählen und „Druckreihe rechnen“ drücken.</text></svg>'];
+        [self _showSVG:"series" svg:'<svg xmlns="http://www.w3.org/2000/svg" width="760" height="70"><text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#666666"><tspan x="12" y="30">Noch keine Druckreihe – oben den Druckbereich wählen und „Druckreihe rechnen“ drücken.</tspan><tspan x="12" y="50">Es gelten Auge, Erkrankungen, Eingriffe und Messungen aus den linken Reitern.</tspan></text></svg>'];
     var rows = r.metrics.map(function(m) { return [m.name, m.value]; });
     [metricsSource setRows:rows];
     [metricsTable reloadData];
@@ -1238,6 +1303,7 @@ var AZLabelFont = nil;
 {
     if (busy || !config) return;
     [self _pushFormsIntoConfig];
+    var key = JSON.stringify(AZCopy(config));
     var s = config.series, n = Math.floor((s.toMmHg - s.fromMmHg) / Math.max(s.stepMmHg, 0.1) + 1e-9) + 1;
     [self setBusy:YES];
     [self setStatus:@"Druckreihe läuft (" + n + " Stufen, je Stufe Vorspannung, Eingriffe und Messungen) …"];
@@ -1246,6 +1312,8 @@ var AZLabelFont = nil;
     {
         [me setBusy:NO];
         lastSeries = r;
+        lastSeriesKey = key;
+        [me _updateSeriesState];
         [me _showSVG:"series" svg:r.svg];
         for (var i = 0; i < [rightTabs numberOfTabViewItems]; i++)
             if ([[rightTabs tabViewItemAtIndex:i] label] === "Druckreihe")
