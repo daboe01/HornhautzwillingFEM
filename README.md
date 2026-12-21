@@ -1,5 +1,7 @@
 # Biomechanischer Hornhautzwilling – Finite-Elemente-Modell der Hornhaut („digitaler Zwilling“)
 
+<img width="1379" height="829" alt="Bildschirmfoto 2026-12-21 um 15 55 47" src="https://github.com/user-attachments/assets/dd0611d3-38a5-4b6a-9557-662c0e4eca0d" />
+
 **Klinik für Augenheilkunde, Universitätsklinikum Freiburg**  
 Autor und Rechteinhaber: **Prof. Dr. Daniel Böhringer** · © 2026 Prof. Dr. Daniel Böhringer. Alle Rechte vorbehalten.
 
