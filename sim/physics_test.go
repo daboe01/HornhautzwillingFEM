@@ -1182,3 +1182,109 @@ func TestFaltenSchnitt(t *testing.T) {
 		t.Fatalf("Falten beim Schnitt: rundum %.2f, Sektor %.2f, oval %.2f → %.2f dpt", r, s, o0, o)
 	}
 }
+
+// dezOval: Ovalität (mm, lang − kurz) einer Öffnung, deren Schnittkreis (Radius a) um dx gegen den Hornhautscheitel
+// versetzt ist. xd = Lage beim Schnitt (angedockt oder frei). Die Schnittpunkte werden ins Ausgangsauge x0 übertragen und
+// als Bogen vom eigenen Mittelpunkt auf der angepassten Kugel gemessen.
+func dezOval(m *cornea.Model, x0, xd []fem.Vec, a, dx float64) float64 {
+	const n = 72
+	me := m.Mesh
+	R := 7.8
+	pts := make([]fem.Vec, n)
+	var c fem.Vec
+	apex := x0[me.Node(0, 0)]
+	ctr := fem.Vec{apex[0], apex[1], apex[2] - R}
+	for k := range pts {
+		f := 2 * math.Pi * float64(k) / n
+		px, py := dx+a*math.Cos(f), a*math.Sin(f)
+		r, u := math.Hypot(px, py), math.Atan2(py, px)/(2*math.Pi)*float64(me.NM)
+		if u < 0 {
+			u += float64(me.NM)
+		}
+		j, w := int(u)%me.NM, u-math.Floor(u)
+		var p fem.Vec
+		for q, col := range []int{j, (j + 1) % me.NM} {
+			wq := w
+			if q == 0 {
+				wq = 1 - w
+			}
+			for i := 1; i < me.NR; i++ {
+				n0, n1 := me.Node(i-1, col), me.Node(i, col)
+				r0, r1 := math.Hypot(xd[n0][0], xd[n0][1]), math.Hypot(xd[n1][0], xd[n1][1])
+				if r1 >= r {
+					l := (r - r0) / math.Max(r1-r0, 1e-12)
+					p = fem.Add(p, fem.Scale(fem.Add(fem.Scale(x0[n0], 1-l), fem.Scale(x0[n1], l)), wq))
+					break
+				}
+			}
+		}
+		pts[k] = fem.Sub(p, ctr)
+		c = fem.Add(c, fem.Scale(pts[k], 1.0/n))
+	}
+	nrm := func(v fem.Vec) fem.Vec { return fem.Scale(v, 1/math.Sqrt(fem.Dot(v, v))) }
+	c = nrm(c)
+	s := make([]float64, n)
+	e1 := nrm(fem.Vec{c[2], 0, -c[0]})
+	e2 := fem.Vec{c[1]*e1[2] - c[2]*e1[1], c[2]*e1[0] - c[0]*e1[2], c[0]*e1[1] - c[1]*e1[0]}
+	var c2, s2 float64
+	for k, p := range pts {
+		q := nrm(p)
+		s[k] = R * math.Acos(math.Min(1, fem.Dot(q, c)))
+		th := math.Atan2(fem.Dot(q, e2), fem.Dot(q, e1))
+		c2 += 2 * s[k] * math.Cos(2*th) / n
+		s2 += 2 * s[k] * math.Sin(2*th) / n
+	}
+	return 4 * math.Hypot(c2, s2)
+}
+
+// Dezentriertes Andocken: Der Schnittkreis liegt um dx neben dem Scheitel (Kontaktfläche zentriert); Vergleich mit einem
+// ebenso versetzten senkrechten Schnitt und einem gekippten Trepan. Zylinder aus der Ovalität im Zwilling.
+func TestDezentriertesAndocken(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	m, _ := build(t, func(c *cornea.Config) { c.Graft.Enable = false; c.Eye.KMeanD, c.Eye.CylD = 43, 0 })
+	x0 := m.X
+	mc := m.Clone()
+	ant := m.Anterior(x0)
+	off := make([]float64, len(ant))
+	for i := range ant {
+		off[i] = ant[i][2] - x0[i][2]
+	}
+	mc.Md.Fried = false
+	mc.Md.Plate = &fem.Plate{Z: ant[0][2], Kpen: 1000, AntOff: off}
+	x := fem.Copy(x0)
+	for d, rc := 0.1, 0.0; d < 3 && rc < 4.3; d += 0.05 {
+		mc.Md.Plate.Z = ant[0][2] - d
+		mc.Md.Solve(x, 60, 1e-5)
+		rc = contactRadius(mc, x, off, mc.Md.Plate.Z)
+	}
+	cyl := func(f func(g *cornea.Graft)) (float64, float64) {
+		_, mp := build(t, func(c *cornea.Config) {
+			c.Graft.Enable, c.Graft.HostKC, c.Graft.DiamMm, c.Eye.CylD = true, false, 8, 0
+			c.Graft.Suture.Kind = "double"
+			f(&c.Graft)
+		})
+		ma := mp.Clone()
+		ma.Md.Tendons = nil
+		y := fem.Copy(mp.X)
+		ma.Md.Solve(y, 80, 1e-6)
+		return Topography(mp, mp.X).Cyl, Topography(ma, y).Cyl
+	}
+	if o := dezOval(m, x0, x, 4, 0); o > 0.005 {
+		t.Fatalf("zentriert: Oval %.4f mm – erwartet 0", o)
+	}
+	for _, dx := range []float64{0.25, 0.5, 1} {
+		oF, oV := dezOval(m, x0, x, 4, dx), dezOval(m, x0, x0, 4, dx)
+		sF, cF := cyl(func(g *cornea.Graft) { g.HostOvalMm = oF })
+		_, cV := cyl(func(g *cornea.Graft) { g.HostOvalMm = oV })
+		t.Logf("Versatz %.2f mm: Oval Femto %.3f mm, senkrecht %.3f mm → Zylinder Femto %.2f mit Fäden / %.2f nach Fadenzug, senkrecht %.2f", dx, oF, oV, sF, cF, cV)
+		if cF > 1.5 || oF > oV+0.01 {
+			t.Fatalf("Versatz %.2f mm: Femto-Oval %.3f gegen %.3f mm, Zylinder %.2f – erwartet nicht größer als senkrecht", dx, oF, oV, cF)
+		}
+	}
+	for _, a := range []float64{5, 10} {
+		s, c := cyl(func(g *cornea.Graft) { g.HostTiltDeg = a })
+		t.Logf("Schnitt um %.0f° gekippt: Zylinder mit Fäden %.2f, nach Fadenzug %.2f", a, s, c)
+	}
+}
