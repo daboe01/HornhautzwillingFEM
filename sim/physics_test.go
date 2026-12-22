@@ -940,3 +940,39 @@ func TestNarbeSektor(t *testing.T) {
 		t.Fatalf("weicher Sektor gibt elastisch %.2f / %.2f dpt – erwartet unter 1 dpt", c3-c0, p3-c0)
 	}
 }
+
+// Stufentiefe (Femto): Transplantatrand höher oder tiefer als der Wirt, rundum oder in einem Sektor.
+// Die Stufe wirkt in der Schale als S-förmiger Knick im Nahtstreifen und gibt kaum Zylinder.
+func TestStufentiefe(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	run := func(mm, deg float64) (dk, cs, cf float64) {
+		m, mp := build(t, func(c *cornea.Config) {
+			c.Graft.Enable, c.Graft.HostKC, c.Graft.DiamMm, c.Eye.CylD = true, false, 8, 0
+			c.Graft.Suture.Kind = "double"
+			c.Graft.Femto.Profile, c.Graft.Femto.PostMm = "tophat", 9
+			c.Graft.Femto.SeatMm, c.Graft.Femto.SeatDeg, c.Graft.Femto.SeatPosDeg = mm, deg, 90
+		})
+		A, B := Topography(m, m.X), Topography(mp, mp.X)
+		ma := mp.Clone()
+		ma.Md.Tendons = nil
+		x := fem.Copy(mp.X)
+		ma.Md.Solve(x, 80, 1e-6)
+		C := Topography(ma, x)
+		t.Logf("Rand %+.2f mm, Sektor %3.0f°: mit Fäden Zyl %.2f | nach Fadenzug ΔSimK %+.2f Zyl %.2f Achse %.0f Irr %.2f",
+			mm, deg, B.Cyl, (C.Ks+C.Kf-A.Ks-A.Kf)/2, C.Cyl, C.Axis, IrregRMS(C, 1.5))
+		return (C.Ks + C.Kf - A.Ks - A.Kf) / 2, B.Cyl, C.Cyl
+	}
+	kUp, _, cUp := run(0.1, 0)
+	kDn, _, _ := run(-0.1, 0)
+	_, s60, c60 := run(0.1, 60)
+	_, _, m60 := run(-0.1, 60)
+	_, _, c90 := run(0.1, 90)
+	if cUp > 0.05 || kUp <= 0 || kDn >= 0 {
+		t.Fatalf("Stufe rundum: Zylinder %.2f, ΔSimK %+.2f/%+.2f – erwartet kein Zylinder, vorstehend steiler, versenkt flacher", cUp, kUp, kDn)
+	}
+	if c60 > 0.3 || m60 > 0.3 || c90 > 0.3 || s60 > 0.3 {
+		t.Fatalf("Stufe 0,1 mm im Sektor: Zylinder %.2f/%.2f/%.2f (mit Fäden %.2f) – erwartet unter 0,3 dpt", c60, m60, c90, s60)
+	}
+}

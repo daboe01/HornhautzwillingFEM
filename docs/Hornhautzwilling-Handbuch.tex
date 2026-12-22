@@ -270,6 +270,11 @@ entsteht aus drei Fehlern, die der Zwilling getrennt abbildet (Modellannahmen):
         Spenders angesetzt: Er verhält sich wie ein im Sektor kleinerer Einschluss (cos$^2$-Flanken über 10°). Ein
         Spalt rundum entspricht damit der Untergröße um den doppelten Spalt (Prüfung im Test). Zusätzlich lässt sich
         ein anderer Schnittwinkel im Sektor einstellen.
+  \item \textbf{Stufentiefe:} Liegt die Stufe des Spenders in anderer Tiefe als die des Empfängers (etwa weil der
+        organkultivierte Spender beim Schnitt gequollen war), sitzt der Transplantatrand vorn höher oder tiefer als der
+        Wirt, rundum oder in einem Sektor (\ui{Transplantatrand höher als der Wirt}). Für die Schale ist das eine
+        Stufe in Ruhe, linear über den Nahtstreifen verteilt: Knick als Mulde am inneren, als First am äußeren Rand.
+        Ein Versatz des ganzen Spenders ohne Knick wäre für die Schale nur eine starre Verschiebung.
 \end{itemize}
 Ergebnisse (\texttt{TestFemtoStufen}, 8,0\,mm, Tophat 8,0/9,0\,mm):
 \begin{itemize}
@@ -281,6 +286,10 @@ Ergebnisse (\texttt{TestFemtoStufen}, 8,0\,mm, Tophat 8,0/9,0\,mm):
         irreguläre Brechkraft 0,9\,dpt; bei 6,5\,mm 7,6\,dpt und 1,6\,dpt. Ein anderer Schnittwinkel allein
         (20°) im selben Sektor ergibt nur 0,4\,dpt.
   \item Spalt rundum 0,125\,mm: $\Delta$SimK $-2{,}44$\,dpt, Untergröße 0,25\,mm: $-2{,}65$\,dpt.
+  \item Stufentiefe 0,1\,mm (\texttt{TestStufentiefe}, doppelt fortlaufende Naht, nach Fadenzug): rundum kein Zylinder,
+        $\Delta$SimK $+0{,}19$\,dpt (vorstehend) bzw. $-0{,}20$\,dpt (versenkt); in zwei Uhrzeiten 0,06\,dpt
+        (vorstehend) bzw. 0,11\,dpt (versenkt), in drei Uhrzeiten 0,08\,dpt; mit Fäden ebenso klein. Eine Stufe in der
+        Tiefe erklärt also keinen Astigmatismus, anders als ein Spalt in der Ebene.
 \end{itemize}
 \paragraph{Applanation gerechnet.} Wie stark die plane Platte die Hornhaut verzerrt, rechnet der Test
 \texttt{TestFemto\-Applanation} direkt: Die Platte wird reibungsfrei auf die Hornhaut gedrückt (Limbus fest, Druck

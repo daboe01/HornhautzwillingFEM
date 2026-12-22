@@ -334,6 +334,7 @@ func (m *Model) applyGraftFit(g Graft) {
 		gap = 0
 	}
 	loc := func(x, y float64) float64 { return 1 - g.FemtoManual(math.Atan2(y, x))*gap/R }
+
 	aff := func(v fem.Vec) fem.Vec {
 		u := fem.Sub(v, apex)
 		w := fem.Scale(u, k0)
@@ -423,9 +424,49 @@ func (m *Model) applyGraftFit(g Graft) {
 		}
 		m.Md.UpdateBending()
 	}
+	// Stufentiefe: Transplantatrand um h höher (+) oder tiefer als der Wirt. Für die Schale eine Stufe in Ruhe,
+	// verteilt über den Nahtstreifen ±b: Knick −h/2b am inneren Rand (Mulde) und +h/2b am äußeren Rand (First),
+	// je Sektor gewichtet. Ein Versatz des ganzen Spenders ohne Knick wäre für die Schale eine starre Verschiebung.
+	// Modellannahme: Stufe linear über den Streifen.
+	if h := g.Femto.SeatMm; g.Femto.Active() && h != 0 {
+		ringAt := func(r0 float64) int {
+			best, bd := 0, math.Inf(1)
+			for i := 1; i < m.Mesh.NR; i++ {
+				if d := math.Abs(m.Mesh.R[i] - r0); d < bd {
+					best, bd = i, d
+				}
+			}
+			return best
+		}
+		rin, rout := ringAt(R-b), ringAt(R+b)
+		kap := h / (m.Mesh.R[rout] - m.Mesh.R[rin])
+		for h2, hg := range m.Mesh.Hinges {
+			ri := m.Mesh.Ring[hg.E0]
+			if ri != m.Mesh.Ring[hg.E1] || (ri != rin && ri != rout) {
+				continue
+			}
+			x := m.Ref
+			xm := fem.Scale(fem.Add(x[hg.E0], x[hg.E1]), 0.5)
+			w := g.FemtoSeat(math.Atan2(xm[1], xm[0]))
+			if w == 0 {
+				continue
+			}
+			o0, o1 := x[hg.O0], x[hg.O1]
+			d0 := fem.Dihedral(o0, o1, x[hg.E0], x[hg.E1])
+			o0[2] -= 1e-3
+			o1[2] -= 1e-3
+			sg := math.Copysign(1, fem.Dihedral(o0, o1, x[hg.E0], x[hg.E1])-d0)
+			k := kap * w
+			if ri == rin {
+				k = -k
+			}
+			m.Md.Theta0[h2] += sg * k
+		}
+		m.Md.UpdateBending()
+	}
 	if f := g.Femto; f.Active() {
-		m.Events = append(m.Events, fmt.Sprintf("Femto-Trepanation (%s, hinten %.2f mm, %s): Ovalität aus dem Andocken %.3f mm (Achse %.0f°), hintere Stufe beim Empfänger %+.2f mm weiter, Handschnitt %.0f° bei %.0f° (Spalt %.2f mm, Winkel %+.0f°)",
-			f.Profile, f.PostMm, f.Applanation, g.FemtoOval(), f.DockAxDeg, f.StepErrMm, f.ManualDeg, f.ManualPosDeg, f.ManualGapMm, f.ManualCutDeg))
+		m.Events = append(m.Events, fmt.Sprintf("Femto-Trepanation (%s, hinten %.2f mm, %s): Ovalität aus dem Andocken %.3f mm (Achse %.0f°), hintere Stufe beim Empfänger %+.2f mm weiter, Handschnitt %.0f° bei %.0f° (Spalt %.2f mm, Winkel %+.0f°), Transplantatrand %+.3f mm höher (Sektor %.0f° bei %.0f°, 0 = rundum)",
+			f.Profile, f.PostMm, f.Applanation, g.FemtoOval(), f.DockAxDeg, f.StepErrMm, f.ManualDeg, f.ManualPosDeg, f.ManualGapMm, f.ManualCutDeg, f.SeatMm, f.SeatDeg, f.SeatPosDeg))
 	}
 	if g.Torsion() || g.OversizeMm != 0 || g.HostOvalMm != 0 || g.DonorCutDeg != g.HostCutDeg || g.HostTiltDeg != 0 || g.Femto.Errors() {
 		m.Events = append(m.Events, fmt.Sprintf("Transplantatlage: Kardinalnähte 2/3/4 um %+.1f°/%+.1f°/%+.1f° versetzt, Verdrehung %+.1f° (max. %.2f mm am Rand); Überstand im Mittel %+.3f mm, max. %.3f mm; Schnittwinkel Spender/Empfänger %+.0f°/%+.0f°, Trepan gekippt %.0f°, max. Knick %.1f° (%d Elemente im Nahtstreifen ±%.2f mm)",
@@ -458,6 +499,7 @@ func (m *Model) applyGraftStepped() error {
 		gs.Femto.StepErrMm *= f
 		gs.Femto.ManualGapMm *= f
 		gs.Femto.ManualCutDeg *= f
+		gs.Femto.SeatMm *= f
 		gs.Suture.TensionG *= f
 		ev := len(m.Events)
 		m.applyGraftFit(gs)

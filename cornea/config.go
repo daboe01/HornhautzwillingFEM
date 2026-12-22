@@ -123,6 +123,11 @@ type PKFemto struct {
 	ManualPosDeg float64 `json:"manualPosDeg"` // Mitte des Sektors (°)
 	ManualGapMm  float64 `json:"manualGapMm"`  // Öffnung im Sektor weiter als vorgesehen (mm radial)
 	ManualCutDeg float64 `json:"manualCutDeg"` // Schnittwinkel im Sektor gegen das Profil (°)
+	// Stufentiefe: die Stufe des Spenders liegt in anderer Tiefe als die des Empfängers (z. B. gequollener Spender
+	// beim Schnitt), das Transplantat sitzt am Rand vorn höher (+) oder tiefer (−) als der Wirt
+	SeatMm     float64 `json:"seatMm"`     // Höhenversatz des Transplantatrands (mm, + = vorstehend)
+	SeatDeg    float64 `json:"seatDeg"`    // Sektor des Versatzes (°, 0 oder 360 = rundum)
+	SeatPosDeg float64 `json:"seatPosDeg"` // Mitte des Sektors (°)
 }
 
 // Active: ist eine Femto-Trepanation eingestellt?
@@ -130,7 +135,7 @@ func (f PKFemto) Active() bool { return f.Profile != "" }
 
 // Errors: hat die Femto-Trepanation Fehler, die Fehlpassung erzeugen?
 func (f PKFemto) Errors() bool {
-	return f.Active() && ((f.DockCylD != 0 && f.DistortPct != 0) || f.StepErrMm != 0 || (f.ManualDeg > 0 && (f.ManualGapMm != 0 || f.ManualCutDeg != 0)))
+	return f.Active() && ((f.DockCylD != 0 && f.DistortPct != 0) || f.StepErrMm != 0 || f.SeatMm != 0 || (f.ManualDeg > 0 && (f.ManualGapMm != 0 || f.ManualCutDeg != 0)))
 }
 
 // ArcRadius: Bogenlänge vom Apex bis zum Punkt, der beim Andocken im Abstand r von der Achse liegt
@@ -175,9 +180,26 @@ func (g Graft) FemtoManual(th float64) float64 {
 	if !f.Active() || f.ManualDeg <= 0 {
 		return 0
 	}
+	return sectorWeight(th, f.ManualPosDeg, f.ManualDeg)
+}
+
+// FemtoSeat: Gewicht des Höhenversatzes bei θ (1 rundum, sonst Sektor mit cos²-Flanken).
+func (g Graft) FemtoSeat(th float64) float64 {
+	f := g.Femto
+	if !f.Active() || f.SeatMm == 0 {
+		return 0
+	}
+	if f.SeatDeg <= 0 || f.SeatDeg >= 360 {
+		return 1
+	}
+	return sectorWeight(th, f.SeatPosDeg, f.SeatDeg)
+}
+
+// sectorWeight: 1 im Sektor (Mitte pos, Breite width in °), cos²-Flanken über 10°, sonst 0.
+func sectorWeight(th, pos, width float64) float64 {
 	d2r := math.Pi / 180
-	u := math.Remainder(th-f.ManualPosDeg*d2r, 2*math.Pi)
-	h, e := f.ManualDeg/2*d2r, 10*d2r
+	u := math.Remainder(th-pos*d2r, 2*math.Pi)
+	h, e := width/2*d2r, 10*d2r
 	switch a := math.Abs(u); {
 	case a <= h-e/2:
 		return 1
