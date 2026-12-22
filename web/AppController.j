@@ -23,6 +23,7 @@ var AZTrees = [];
 var AZTreeMode = false;
 var AZNoAuto = false;   // Felder ohne automatisches Neurechnen (Druckreihe)
 var AZSeriesHeaderH = 206;
+var AZProgressHeaderH = 190;
 var AZQuietPush = false;
 var AZSchemSeq = 0, AZSchemKey = null, AZSchemTimer = null;
 
@@ -319,6 +320,10 @@ var AZLabelFont = nil;
     CPString        lastSeriesKey;
     CPView          seriesHeader;
     CPTextField     seriesState;
+    CPView          progressHeader;
+    CPTextField     progressState;
+    CPString        lastProgressSvg;
+    CPString        lastProgressKey;
     float           zoom;
 
     AZTableSource   metricsSource;
@@ -502,6 +507,37 @@ var AZLabelFont = nil;
         [leftTabs addTabViewItem:item];
     }
     [self _buildSeriesForm];
+    [self _buildProgressForm];
+}
+
+- (void)_buildProgressForm
+{
+    var parts = AZProgressForm(), xs = [0, 420];
+    AZNoAuto = true;
+    for (var k = 0; k < parts.length; k++)
+    {
+        var doc = [[CPView alloc] initWithFrame:CGRectMake(xs[k], 0, 410, AZProgressHeaderH)];
+        [self _buildRows:parts[k] into:doc];
+        [progressHeader addSubview:doc];
+    }
+    AZNoAuto = false;
+    progressState = [CPTextField labelWithTitle:@""];
+    [progressState setFont:[CPFont boldSystemFontOfSize:12.0]];
+    [progressState setTextColor:[CPColor colorWithHexString:@"b35900"]];
+    [progressState setFrame:CGRectMake(10, 130, 400, 18)];
+    [progressHeader addSubview:progressState];
+    var sep = [[CPBox alloc] initWithFrame:CGRectMake(0, AZProgressHeaderH - 3, 2000, 1)];
+    [sep setBoxType:CPBoxSeparator];
+    [progressHeader addSubview:sep];
+}
+
+// Schlüssel für den Verlauf: ganze Konfiguration ohne Druckreihe, Verlauf als eingeschaltet gezählt
+- (CPString)_progressKey
+{
+    var c = AZCopy(config);
+    delete c.series;
+    c.progression.enable = true;
+    return JSON.stringify(c);
 }
 
 - (void)_buildSeriesForm
@@ -536,6 +572,17 @@ var AZLabelFont = nil;
 // Zustand der Druckreihe: veraltet, wenn sich Auge, Eingriffe, Messungen oder Bereich seit der Rechnung geändert haben
 - (void)_updateSeriesState
 {
+    if (progressState)
+    {
+        if (!lastProgressSvg) [progressState setStringValue:@""];
+        else
+        {
+            AZQuietPush = true;
+            [self _pushFormsIntoConfig];
+            AZQuietPush = false;
+            [progressState setStringValue:[self _progressKey] === lastProgressKey ? @"" : @"⚠ Verlauf veraltet – Eingaben geändert, bitte neu rechnen."];
+        }
+    }
     if (!seriesState) return;
     if (!lastSeries) { [seriesState setStringValue:@""]; return; }
     AZQuietPush = true;
@@ -1183,9 +1230,17 @@ var AZLabelFont = nil;
     var b = [rightTabs bounds],
         W = CGRectGetWidth(b), H = CGRectGetHeight(b) - 30;
     var names = [["Topographie", "maps"], ["Schnittbild", "schematic"], ["Corvis ST", "corvis"], ["Tonometrie", "tonometry"],
-                 ["Nanoindentation", "ni"], ["Verlauf", "progress"]];
+                 ["Nanoindentation", "ni"]];
     for (var i = 0; i < names.length; i++)
         [self _tab:names[i][0] view:[self _imageScroll:names[i][1] frame:CGRectMake(0, 0, W, H)]];
+
+    // Verlauf: Einstellungen oben (aus AZProgressForm), Ergebnis darunter
+    var cp = [[CPView alloc] initWithFrame:CGRectMake(0, 0, W, H)];
+    progressHeader = [[CPView alloc] initWithFrame:CGRectMake(0, 0, W, AZProgressHeaderH)];
+    [progressHeader setAutoresizingMask:CPViewWidthSizable | CPViewMaxYMargin];
+    [cp addSubview:progressHeader];
+    [cp addSubview:[self _imageScroll:"progress" frame:CGRectMake(0, AZProgressHeaderH, W, H - AZProgressHeaderH)]];
+    [self _tab:@"Verlauf" view:cp];
 
     // Druckreihe: Einstellungen oben (aus AZSeriesForm, nach dem Laden der Standardwerte gebaut), Ergebnis darunter
     var cs = [[CPView alloc] initWithFrame:CGRectMake(0, 0, W, H)];
@@ -1240,7 +1295,7 @@ var AZLabelFont = nil;
 {
     if (!svg)
     {
-        var empty = '<svg xmlns="http://www.w3.org/2000/svg" width="620" height="60"><text x="12" y="34" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#666666">Nicht berechnet – im Reiter „Auge“ (Messungen) bzw. „Verlauf“ einschalten und simulieren.</text></svg>';
+        var empty = '<svg xmlns="http://www.w3.org/2000/svg" width="620" height="60"><text x="12" y="34" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#666666">Nicht berechnet – im Reiter „Auge“ unter Messungen einschalten und simulieren.</text></svg>';
         svg = empty;
     }
     [self _showImage:name url:AZSvgURL(svg) size:AZSvgSize(svg) zoom:1];
@@ -1281,7 +1336,15 @@ var AZLabelFont = nil;
     [self _showSVG:"corvis" svg:r.corvisSvg];
     [self _showSVG:"tonometry" svg:r.tonometrySvg];
     [self _showSVG:"ni" svg:r.niSvg];
-    [self _showSVG:"progress" svg:r.progressSvg];
+    if (r.progressSvg)
+    {
+        lastProgressSvg = r.progressSvg;
+        lastProgressKey = [self _progressKey];
+    }
+    if (lastProgressSvg)
+        [self _showSVG:"progress" svg:lastProgressSvg];
+    else
+        [self _showSVG:"progress" svg:'<svg xmlns="http://www.w3.org/2000/svg" width="760" height="70"><text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#666666"><tspan x="12" y="30">Noch kein Verlauf – oben den Zeitraum wählen und „Jetzt rechnen“ drücken.</tspan><tspan x="12" y="50">Es gelten Auge, Erkrankungen und Eingriffe aus den linken Reitern.</tspan></text></svg>'];
     if (!lastSeries)
         [self _showSVG:"series" svg:'<svg xmlns="http://www.w3.org/2000/svg" width="760" height="70"><text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#666666"><tspan x="12" y="30">Noch keine Druckreihe – oben den Druckbereich wählen und „Druckreihe rechnen“ drücken.</tspan><tspan x="12" y="50">Es gelten Auge, Erkrankungen, Eingriffe und Messungen aus den linken Reitern.</tspan></text></svg>'];
     var rows = r.metrics.map(function(m) { return [m.name, m.value]; });
@@ -1293,6 +1356,35 @@ var AZLabelFont = nil;
     txt += "Modell und Eingriffe:\n" + (r.notes || []).map(function(n) { return "  • " + n; }).join("\n");
     txt += "\n\nNur für Forschung sowie Aus- und Weiterbildung – kein Medizinprodukt, nicht zur Planung von Behandlungen.";
     [notesView setString:txt];
+}
+
+// --------------------------------------------------------------------------------
+// Verlauf auf Knopfdruck
+// --------------------------------------------------------------------------------
+
+- (void)runProgress:(id)sender
+{
+    if (busy || !config) return;
+    [self _pushFormsIntoConfig];
+    var payload = AZCopy(config);
+    payload.progression.enable = true;
+    [self setBusy:YES];
+    [self setStatus:@"Verlauf über " + payload.progression.years + " Jahre läuft (mit allen Messungen) …"];
+    var me = self, t0 = Date.now();
+    AZPost("api/simulate", payload, function(r)
+    {
+        [me setBusy:NO];
+        [me _showResult:r];
+        [me _updateSeriesState];
+        for (var i = 0; i < [rightTabs numberOfTabViewItems]; i++)
+            if ([[rightTabs tabViewItemAtIndex:i] label] === "Verlauf")
+                [rightTabs selectTabViewItemAtIndex:i];
+        [me setStatus:@"Verlauf fertig in " + AZFmt((Date.now() - t0) / 1000, 1) + " s."];
+    }, function(e)
+    {
+        [me setBusy:NO];
+        [me setStatus:@"Fehler: " + e];
+    });
 }
 
 // --------------------------------------------------------------------------------

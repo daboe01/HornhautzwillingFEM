@@ -26,6 +26,21 @@ function AZSeriesForm()
     ]];
 }
 
+// Einstellungen des Verlaufs: stehen im Ergebnis-Reiter „Verlauf“, der Verlauf rechnet auf Knopfdruck
+// (oder bei jeder Simulation, wenn eingeschaltet).
+function AZProgressForm()
+{
+    return [[
+        ["sec", "Verlauf über Jahre: Einstellungen"],
+        ["num", "Zeitraum (Jahre)", "progression.years", [1, 20]],
+        ["chk", "Bei jeder Simulation mitrechnen", "progression.enable"]
+    ], [
+        ["sec", "Rechnen"],
+        ["btn", "Jetzt rechnen", "runProgress:"],
+        ["note", "Dehnungsgesteuerte Schwächung: Wo die Kollagenfasern stärker gedehnt sind als im gesunden Gegenstück (gleiche Geometrie, gesundes Material), verliert das Gewebe mit der Zeit Steifigkeit und Dicke; vernetztes Gewebe ist geschützt. Gezeigt werden der natürliche Verlauf und der Verlauf nach den Eingriffen. Modellannahme – qualitativ, nicht kalibriert auf einzelne Patienten."]
+    ]];
+}
+
 function AZFormTabs()
 {
     var protocols = [["dresden", "Dresden 3 mW/cm² · 30 min · Riboflavin + HPMC"], ["iso", "Dresden · Riboflavin 0,1 % ohne Zusatz"],
@@ -86,7 +101,7 @@ function AZFormTabs()
         ["num", "Dicke des Transplantats (µm)", "graft.donorCctUm", [400, 700]],
         ["num", "Steifigkeit der Narbe (relativ, 0–1)", "graft.scarFactor", [0.1, 1]],
         ["chk", "Restkeratokonus im Wirtsrand (Konuseinstellungen)", "graft.hostKc"],
-        ["note", "Für ein Rezidiv am Transplantatrand den Konus in den Wirtsrand legen (z. B. y = −3,6 mm) und im Reiter Verlauf rechnen."],
+        ["note", "Für ein Rezidiv am Transplantatrand den Konus in den Wirtsrand legen (z. B. y = −3,6 mm) und im Ergebnis-Reiter Verlauf „Jetzt rechnen“."],
         ["sub", "Transplantatlage (Kardinalnähte)"],
         ["num", "Lage der 1. Kardinalnaht (°, 90 = 12 Uhr)", "graft.card1AxisDeg", [0, 180]],
         ["num", "Versatz Naht 2, gegenüber (°)", "graft.card2Deg", [-10, 10]],
@@ -147,7 +162,7 @@ function AZFormTabs()
         ["num", "Flapdicke LASIK (µm)", "refractive.flapUm", [80, 180]],
         ["num", "Flapdurchmesser (mm)", "refractive.flapMm", [7.5, 10]],
         ["num", "Kappendicke SMILE (µm)", "refractive.capUm", [100, 160]],
-        ["note", "Nur zur Lehre: Abtrag mit Übergangszone, keine Planung. PTA ≥ 40 % gilt als Ektasierisiko – im Reiter Verlauf prüfen."],
+        ["note", "Nur zur Lehre: Abtrag mit Übergangszone, keine Planung. PTA ≥ 40 % gilt als Ektasierisiko – im Ergebnis-Reiter Verlauf prüfen."],
         ["sec", "Relaxationsschnitte (AK / LRI)"],
         ["chk", "aktiv", "incisions.enable"],
         ["num", "Radius der Schnitte (mm)", "incisions.radiusMm", [2.5, 5.5]],
@@ -166,11 +181,5 @@ function AZFormTabs()
         ["chk", "paarig (gegenüberliegend)", "sutures.paired"]
     ]]);
 
-    tabs.push(["Verlauf", [
-        ["sec", "Verlauf über Jahre"],
-        ["chk", "Verlauf rechnen", "progression.enable"],
-        ["num", "Zeitraum (Jahre)", "progression.years", [1, 20]],
-        ["note", "Dehnungsgesteuerte Schwächung: Wo die Kollagenfasern stärker gedehnt sind als im gesunden Gegenstück (gleiche Geometrie, gesundes Material), verliert das Gewebe mit der Zeit Steifigkeit und Dicke. Vernetztes Gewebe ist geschützt. Gezeigt werden der natürliche Verlauf und der Verlauf nach den Eingriffen. Modellannahme – qualitativ, nicht kalibriert auf einzelne Patienten."]
-    ]]);
     return tabs;
 }

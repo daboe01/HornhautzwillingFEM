@@ -106,9 +106,11 @@ Danach öffnet sich der Browser mit \texttt{http://127.0.0.1:8081/}.
 % =====================================================================================
 \chapter{Bedienung}
 
-Links stehen die Eingaben in vier Reitern: \ui{Auge} (Vorlagen, Grundform, Augendruck, Alter, virtuelle Messungen,
-Gitter), \ui{Erkrankungen} (Keratokonus, PKP), \ui{Eingriffe} (CXL, refraktive Chirurgie, Relaxationsschnitte,
-Kompressionsnähte) und \ui{Verlauf}. Abschnitte mit Schalter lassen sich aufklappen; „$\bullet$ aktiv“ zeigt
+Links stehen die Eingaben in drei Reitern: \ui{Auge} (Vorlagen, Grundform, Augendruck, Alter, virtuelle Messungen,
+Gitter), \ui{Erkrankungen} (Keratokonus, PKP, Ödem) und \ui{Eingriffe} (CXL, refraktive Chirurgie, Relaxationsschnitte,
+Kompressionsnähte). Verlauf und Druckreihe rechnen auf Knopfdruck; ihre Einstellungen stehen deshalb oben in den
+Ergebnis-Reitern \ui{Verlauf} (\ui{Jetzt rechnen}, wahlweise bei jeder Simulation) und \ui{Druckreihe}.
+Ändern sich danach die Eingaben, warnt der Reiter, dass das Ergebnis veraltet ist. Abschnitte mit Schalter lassen sich aufklappen; „$\bullet$ aktiv“ zeigt
 eingeschaltete Abschnitte. Zahlenfelder haben Stepper; nach einer Änderung rechnet das Programm nach etwa
 0,6\,s neu. Rechts erscheinen die Ergebnisse: \ui{Topographie}, \ui{Schnittbild} (live beim Editieren),
 \ui{Corvis ST}, \ui{Tonometrie}, \ui{Nanoindentation}, \ui{Verlauf} und \ui{Kennzahlen}. Alle Kennzahlen
@@ -552,6 +554,10 @@ vorher (blau) und nachher (orange).}
 
 % =====================================================================================
 \chapter{Verlauf}
+
+Zeitraum und Rechnen stehen oben im Ergebnis-Reiter \ui{Verlauf}: \ui{Jetzt rechnen} rechnet die Simulation einmal
+mit Verlauf; mit \ui{Bei jeder Simulation mitrechnen} läuft er bei jedem Neurechnen mit (langsamer). Die Vorlagen mit
+„Verlauf“ im Namen schalten das ein.
 
 Modellannahme (Rückkopplungshypothese der Ektasie): Wo die Faserdehnung die des gesunden Gegenstücks
 (gleiche Geometrie, gesundes Material, ohne Eingriff) um mehr als 25\,\% übersteigt, verliert das Gewebe
