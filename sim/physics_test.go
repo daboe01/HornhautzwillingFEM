@@ -434,3 +434,33 @@ func TestGATNeuburger(t *testing.T) {
 	}
 	t.Logf("Perkins/GAT: %s mmHg", strings.Join(s, ", "))
 }
+
+// Descemet-Falten: In der Organkultur quillt die Hornhaut auf etwa 1100–1200 µm (Wolf 2009, Schnitzler 2016);
+// die Hinterfläche schrumpft, die Descemet-Membran knickt. Mildes Ödem in vivo (+71 µm) und eine
+// entquollene Hornhaut (510 µm) bleiben glatt.
+func TestDescemetFalten(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	run := func(cct, d float64, oc bool) *DMResult {
+		c := cornea.Default()
+		c.Eye.AgeY, c.Eye.CylD, c.Eye.CCTUm = 75, 0, cct
+		c.Measure = cornea.Measure{}
+		c.Edema.Enable, c.Edema.StromaUm, c.Edema.OrganCult = true, d, oc
+		m, err := cornea.Build(c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, err := DescemetFolds(m, m.X)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+	oc, mild, dry := run(545, 649, true), run(545, 71, false), run(510, 0, true)
+	t.Logf("Organkultur 1194 µm: Stauchung %.1f %% (kritisch %.1f %%), Falten %.0f %%, Abstand %.0f µm; mild +71 µm: %.1f %% / %.1f %%; entquollen 510 µm: %.1f %%",
+		oc.MaxCompr, oc.CritPct, 100*oc.FoldFrac, oc.WaveUm, mild.MaxCompr, mild.CritPct, dry.MaxCompr)
+	if oc.FoldFrac < 0.5 || mild.FoldFrac > 0 || dry.FoldFrac > 0 {
+		t.Fatal("Descemet-Falten nicht wie erwartet")
+	}
+}

@@ -204,7 +204,13 @@ func Simulate(cfg cornea.Config) (*Result, error) {
 			mapSpec{Title: "Tangentiale Krümmung – nach Eingriff", Vals: sm(post.T.Tan), Lo: tlo, Hi: thi, Scale: scaleTopo, Unit: "dpt", Step: 0.5, Marks: km(post.T)},
 			mapSpec{Title: "Differenz (nachher − vorher)", Vals: sm(d), Lo: -4, Hi: 4, Scale: scaleDiv, Unit: "dpt", Step: 0.5})
 	}
-	specs = append(specs, mapSpec{Title: "Pachymetrie" + map[bool]string{true: " – nach Eingriff", false: ""}[post != nil], Vals: cur.T.Pachy, Lo: 300, Hi: 700, Scale: scalePachy, Unit: "µm", Step: 20, Marks: [][3]float64{{cur.T.ThinX, cur.T.ThinY, 1}}})
+	phi := 700.0
+	for _, v := range cur.T.Pachy {
+		if v+50 > phi && !math.IsNaN(v) {
+			phi = math.Ceil((v+50)/100) * 100
+		}
+	}
+	specs = append(specs, mapSpec{Title: "Pachymetrie" + map[bool]string{true: " – nach Eingriff", false: ""}[post != nil], Vals: cur.T.Pachy, Lo: 300, Hi: phi, Scale: scalePachy, Unit: "µm", Step: 20, Marks: [][3]float64{{cur.T.ThinX, cur.T.ThinY, 1}}})
 	if ref != nil {
 		specs = append(specs, mapSpec{Title: "Faserdehnung ÷ gesundes Auge", Vals: elemToNode(cur.m, cur.fib), Lo: 0.6, Hi: 1.6, Scale: scaleDiv, Unit: "×"})
 	}
@@ -220,8 +226,15 @@ func Simulate(cfg cornea.Config) (*Result, error) {
 		}
 		specs = append(specs, mapSpec{Title: "CXL: mittlerer k1-Faktor (ganze Dicke)", Vals: elemToNode(post.m, g), Lo: 1, Hi: 8, Scale: scaleSeq, Unit: "×"})
 	}
+	var dm *DMResult
+	if c.Edema.Enable {
+		if r, err := DescemetFolds(cur.m, cur.m.X); err == nil {
+			dm = r
+			specs = append(specs, mapSpec{Title: "Descemet-Stauchung, Falten ab " + strings.Replace(fmt.Sprintf("%.1f %%", r.CritPct), ".", ",", 1), Vals: elemToNode(cur.m, r.Compr), Lo: 0, Hi: 15, Scale: scaleSeq, Unit: "%"})
+		}
+	}
 	cols := 3
-	if len(specs) == 4 {
+	if len(specs) == 4 || (len(specs) == 3 && dm != nil) {
 		cols = 2
 	}
 	res.MapsSVG = mapsSVG(m.Mesh, specs, cols, 4.5)
@@ -249,6 +262,17 @@ func Simulate(cfg cornea.Config) (*Result, error) {
 	kv("Hornhautastigmatismus (dpt × Achse °)", f2(b.T.Cyl)+" × "+f0(b.T.Axis)+map[bool]string{true: "  →  " + f2(a.T.Cyl) + " × " + f0(a.T.Axis), false: ""}[P])
 	kv("Zentrale Dicke (µm)", pair(b.T.CCT, a.T.CCT, f0, P, ""))
 	kv("Dünnste Stelle (µm)", pair(b.T.Thinnest, a.T.Thinnest, f0, P, ""))
+	if dm != nil {
+		kv("Descemet: größte Stauchung / kritische Stauchung (%)", f1(dm.MaxCompr)+" / "+f1(dm.CritPct))
+		if dm.FoldFrac > 0 {
+			kv("Descemet-Falten (Anteil der 8-mm-Zone, Abstand)", fmt.Sprintf("%.0f %%, ≈ %.0f µm, %.0f %% radial", 100*dm.FoldFrac, dm.WaveUm, 100*dm.RadialFrac))
+		} else {
+			kv("Descemet-Falten", "keine")
+		}
+		if c.Edema.OrganCult {
+			res.Notes = append(res.Notes, "Descemet: ohne Augendruck gerechnet (Organkultur); Topographie und Messungen gelten weiter beim eingestellten IOP.")
+		}
+	}
 	kv("Apexlage (µm, gegenüber Ausgangszustand)", map[bool]string{true: f1((a.T.ApexZ - b.T.ApexZ) * 1000), false: "0"}[P])
 	if m.PTA > 0 || (P && post.m.PTA > 0) {
 		kv("PTA (%)", f0(post.m.PTA*100))

@@ -89,9 +89,10 @@ function AZFormTabs()
         ["note", "Für ein Rezidiv am Transplantatrand den Konus in den Wirtsrand legen (z. B. y = −3,6 mm) und im Reiter Verlauf rechnen."],
         ["sec", "Hornhautödem"],
         ["chk", "aktiv", "edema.enable"],
-        ["num", "Zunahme der Stromadicke (µm)", "edema.stromaUm", [0, 500]],
+        ["num", "Zunahme der Stromadicke (µm)", "edema.stromaUm", [0, 900]],
         ["chk", "Epithelödem (Mikrozysten)", "edema.epithelial"],
-        ["note", "Das Stroma quillt, Kollagen und Matrix bleiben erhalten (verdünnt), die Lamellen verlieren Kopplung. Unter der Goldmann-Platte gibt das gequollene Gewebe in der Dicke nach: Goldmann misst trotz dickerer Hornhaut zu wenig, um so mehr, je höher der Druck (Modellannahme, abgestimmt an Neuburger 2013 und Kontadakis 2020). Die zentrale Dicke im Reiter Auge ist die Dicke vor dem Ödem."]
+        ["chk", "ohne Augendruck (Organkultur) – für Descemet-Falten", "edema.organCulture"],
+        ["note", "Das Stroma quillt, Kollagen und Matrix bleiben erhalten (verdünnt), die Lamellen verlieren Kopplung. Die Hinterfläche wird dabei kleiner, die Descemet-Membran gestaucht; über der kritischen Stauchung bilden sich Falten (Karte und Kennzahlen). Unter der Goldmann-Platte gibt das gequollene Gewebe in der Dicke nach: Goldmann misst trotz dickerer Hornhaut zu wenig, um so mehr, je höher der Druck (Modellannahme, abgestimmt an Neuburger 2013 und Kontadakis 2020). Die zentrale Dicke im Reiter Auge ist die Dicke vor dem Ödem."]
     ]]);
 
     tabs.push(["Eingriffe", [

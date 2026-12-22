@@ -43,6 +43,9 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
 - **Hornhautödem und Goldmann:** gequollenes Stroma (verdünnt, Lamellen entkoppelt) und optional Epithelödem;
   unter der Platte gibt das Gewebe in der Dicke nach. Goldmann misst trotz dickerer Hornhaut zu wenig, der Fehler
   wächst mit dem Druck (abgestimmt an Neuburger et al. 2013 und Kontadakis et al. 2020); Vorlage mit Goldmann-Druckreihe.
+- **Descemet-Falten:** Quillt das Stroma, wird die Hinterfläche kleiner und die Descemet-Membran gestaucht; über der
+  kritischen Stauchung (dünner Film auf nachgiebiger Unterlage, Membrandaten nach Danielsen 2004) bilden sich Falten.
+  Karte, Faltenabstand und Vorlage für die Organkultur (≈ 1190 µm ohne Augendruck).
 - **Keratektasie:** LASIK/PRK/SMILE mit PTA und Reststroma; im Verlauf bleibt PTA 29 % stabil, PTA 42 % dünnt aus.
 - **Relaxationsschnitte und aufsteilende Kompressionsnähte** ändern den Astigmatismus in der erwarteten Richtung.
 - **Keratokonus und Rezidiv am Transplantatrand:** Progression durch dehnungsgesteuerte Schwächung, durch CXL

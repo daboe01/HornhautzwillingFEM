@@ -54,10 +54,22 @@ type Keratoconus struct {
 // Matrix bleiben erhalten (Verdünnung), die Lamellen verlieren Kopplung (Biegung), optional Epithelödem.
 type Edema struct {
 	Enable     bool    `json:"enable"`
-	StromaUm   float64 `json:"stromaUm"`   // zentrale Zunahme der Stromadicke (µm)
-	Epithelial bool    `json:"epithelial"` // Epithelödem (Mikrozysten, weiches Epithel)
+	StromaUm   float64 `json:"stromaUm"`     // zentrale Zunahme der Stromadicke (µm)
+	Epithelial bool    `json:"epithelial"`   // Epithelödem (Mikrozysten, weiches Epithel)
+	OrganCult  bool    `json:"organCulture"` // ohne Augendruck wie in der Organkultur (nur Descemet-Falten)
 
 	swell float64 // Quellfaktor des Stromas (abgeleitet)
+}
+
+// Base liefert die Konfiguration ohne Ödem (Ausgangsdicke), für den Bezugszustand der Descemet-Membran.
+func (c Config) Base() Config {
+	b := c
+	if s := c.Edema.swell; s > 0 {
+		b.Eye.CCTUm -= c.Edema.StromaUm
+		b.Eye.PeriphUm /= s
+	}
+	b.Edema = Edema{}
+	return b
 }
 
 // Swell liefert den Quellfaktor des Stromas (1 = kein Ödem).

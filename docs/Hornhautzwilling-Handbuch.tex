@@ -222,6 +222,29 @@ Bei +100\,µm und 15\,mmHg misst der Zwilling 10,4\,mmHg, mit Epithelödem 8,8\,
 Epithelödem führt klinisch zu deutlicher Unterschätzung (Whitacre \& Stein 1993); sein Wert ist eine Modellannahme.
 Die Vorlage „Hornhautödem: Goldmann-Druckreihe“ zeigt den mit dem Druck wachsenden Fehler.
 
+\subsection*{Descemet-Falten}
+Quillt das Stroma, behalten die Lamellen ihre Länge in der Fläche: Die Vorderfläche bleibt, die Hinterfläche rückt
+nach innen und wird kleiner. Die Descemet-Membran darauf wird gestaucht und knickt wie ein dünner Film auf
+nachgiebiger Unterlage, sobald die Stauchung die kritische Dehnung
+\[ \varepsilon_c = \tfrac14\,\bigl(3E_s/E_\text{DM}\bigr)^{2/3},\qquad \lambda = 2\pi\,h\,\bigl(E_\text{DM}/3E_s\bigr)^{1/3} \]
+überschreitet (Cerda \& Mahadevan 2003; $\lambda$ = Faltenabstand). Für die Descemet-Membran gelten die Zugversuche
+an Spenderaugen (58–96 Jahre) von Danielsen 2004: Steifigkeit 2,57\,MPa bei 10\,\% Dehnung, Dicke 10,2\,µm. Die
+Unterlage ist das gequollene Stroma mit der Steifigkeit in der Dicke aus dem Ödem-Modell ($E_s$ = Stromadicke /
+Nachgiebigkeit, höchstens 1\,MPa). Bezug ist die gesunde Hornhaut bei 15\,mmHg, in der die Membran als spannungsfrei
+gilt (Modellannahme). Die Stauchung wird je Dreieck als kleinste Hauptstreckung der Hinterfläche gerechnet und als
+Karte gezeigt; die Kennzahlen nennen größte und kritische Stauchung, den Flächenanteil mit Falten in der
+8-mm-Zone, den Faltenabstand und den Anteil radial verlaufender Falten. Mit \ui{ohne Augendruck (Organkultur)} wird
+die Hinterfläche ohne Druck ausgewertet.
+
+In der Organkultur quillt die Hornhaut auf etwa 1100–1200\,µm (Wolf et al.\ 2009: 1194\,µm; Schnitzler et al.\ 2016:
+1071\,µm) und wird vor der Transplantation in Dextran entquollen (Wolf 2009: 510\,µm nach 30\,h); mit dem
+Entquellen nehmen die Falten ab. Der Zwilling ergibt für 1194\,µm ohne Druck eine Stauchung der Hinterfläche bis
+15,5\,\% bei einer kritischen Stauchung von 6,0\,\%: Falten in der ganzen Zone, überwiegend radial, Abstand
+$\approx 130$\,µm. Ein mildes Ödem in vivo (+71\,µm) staucht um 1,6\,\% (kritisch 8,1\,\%), eine entquollene Hornhaut
+um 0,7\,\%: keine Falten (\texttt{TestDescemetFalten}). Die Falten setzen im Zwilling ohne Druck bei etwa +300\,µm
+Stroma ein. Ihre Richtung und ihr Abstand hängen an der unsicheren Steifigkeit der Membran bei Stauchung (gemessen
+ist nur Zug) und am Bezugszustand.
+
 \begin{achtung}
 Die Ödem-Rechnung zeigt den Mechanismus der Fehlmessung; sie ist keine Korrekturformel für den gemessenen Augendruck.
 \end{achtung}
@@ -463,6 +486,7 @@ CXL ELZA-PACE am Keratokonus\newline{\scriptsize\texttt{TestCXLFrigelli}} & ΔKm
 Standard gegen ELZA\newline{\scriptsize\texttt{TestCXLStandardVs\-Individualisiert}} & $-0{,}79$ / $-1{,}55$\,dpt; außerhalb des Konus $-0{,}63$ / $-0{,}04$\,dpt; ELZA 13/20\,mmHg $-1{,}42$/$-1{,}78$ & FEM $-0{,}56$ / $-1{,}51$; $-0{,}71$ / $+1{,}18$; $-1{,}72$/$-2{,}12$ (IOVS 2025) \\
 Protokolle\newline{\scriptsize\texttt{TestCXLProtokolle}} & Steifigkeit ×9,4 / ×6,5 / ×3,3; ΔZM3 $-1{,}19$ / $-1{,}23$ / $-0{,}99$\,dpt (Dextran/Dresden/30\,mW) & Reihenfolge wie ΔE$_\text{HZ}$ (Lohmüller 2025) \\
 Ödem und Goldmann\newline{\scriptsize\texttt{TestGATOedem}} & Stroma +370\,µm: 17/33/50 → 8,3/14,8/19,9\,mmHg; +100\,µm: 15 → 10,4 (Epithelödem 8,8) & 7,7/14,6/17,4\,mmHg (Kontadakis 2020) \\
+Descemet-Falten\newline{\scriptsize\texttt{TestDescemetFalten}} & 1194\,µm ohne Druck: Stauchung 15,5\,\% > 6,0\,\%, Falten 100\,\%; +71\,µm: 1,6\,\% < 8,1\,\%; 510\,µm: 0,7\,\% & Falten in Organkultur, keine nach Entquellung (Wolf 2009, Zhao 2008) \\
 Ödem, Spenderhornhäute\newline{\scriptsize\texttt{TestGATNeuburger}} & 10–50\,mmHg → 11,3 / 18,1 / 24,2 / 29,9 / 35,1\,mmHg & 10,4 / 16,5 / 21,9 / 29,8 / 35,1 (Neuburger 2013) \\
 Hydratation\newline{\scriptsize\texttt{TestCXLHydratation}} & 470\,µm CCT: Warnung bei Dextran (×0,77), nicht bei HPMC & Lohmüller 2025 Tab.~4 \\
 Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 12,3; 650: 22,1\,mmHg (0,49\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
@@ -535,6 +559,11 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
 \item Neuburger M, Maier P, Böhringer D, Reinhard T, Jordan JF. The impact of corneal edema on intraocular pressure measurements using Goldmann applanation tonometry, Tono-Pen XL, iCare, and ORA: an in vitro model. J Glaucoma 2013;22:584--590. doi:10.1097/IJG.0b013e31824cef11
 \item Whitacre MM, Stein R. Sources of error with use of Goldmann-type tonometers. Surv Ophthalmol 1993;38:1--30. doi:10.1016/0039-6257(93)90053-a
 \item Hatami-Marbini H, Rahimi A. Evaluation of hydration effects on tensile properties of bovine corneas. J Cataract Refract Surg 2015;41:644--651. doi:10.1016/j.jcrs.2014.07.029
+\item Danielsen CC. Tensile mechanical and creep properties of Descemet's membrane and lens capsule. Exp Eye Res 2004;79:343--350. doi:10.1016/j.exer.2004.05.014
+\item Cerda E, Mahadevan L. Geometry and physics of wrinkling. Phys Rev Lett 2003;90:074302. doi:10.1103/PhysRevLett.90.074302
+\item Wolf AH, Welge-Lüßen UC, Priglinger S, et al. Optimizing the deswelling process of organ-cultured corneas. Cornea 2009;28:524--529. doi:10.1097/ICO.0b013e3181901dde
+\item Schnitzler AC, Salla S, Hamsley N, et al. Role of the endothelial layer in the deswelling process of organ-cultured human corneas before transplantation. Cornea 2016;35:1216--1221. doi:10.1097/ICO.0000000000000937
+\item Zhao M, Thuret G, Piselli S, et al. Use of poloxamers for deswelling of organ-cultured corneas. Invest Ophthalmol Vis Sci 2008;49:550--559. doi:10.1167/iovs.07-1037
 \item Nambiar MH, Seiler TG, Senti S, et al. Depth-dependent mechanical properties of the human cornea by uniaxial extension. Exp Eye Res 2023;237:109718. doi:10.1016/j.exer.2023.109718
 \item Gasser TC, Ogden RW, Holzapfel GA. Hyperelastic modelling of arterial layers with distributed collagen fibre orientations. J R Soc Interface 2006;3:15--35. doi:10.1098/rsif.2005.0073
 \item Elsheikh A, Wang D, Brown M, et al. Assessment of corneal biomechanical properties and their variation with age. Curr Eye Res 2007;32:11--19. doi:10.1080/02713680601077145
