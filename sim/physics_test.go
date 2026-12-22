@@ -1048,3 +1048,103 @@ func TestInterfaceSektor(t *testing.T) {
 		t.Fatalf("schwaches Interface gibt %.2f dpt – erwartet unter 0,5 dpt", c)
 	}
 }
+
+// quellfeld: Quellung (Schnittrand = 1) einer Spenderhornhaut in Organkultur, die Wasser über den skleralen Schnittrand
+// aufnimmt und über die Flächen abgibt: Δe = e/λ², Rand 8 mm um (off, 0), je Scherenschnitt {Mitte °, Breite °, mm schmaler}.
+func quellfeld(off float64, cuts [][3]float64, lam float64) func(x, y float64) float64 {
+	const n, d = 191, 0.1
+	e := make([]float64, n*n)
+	in := make([]bool, n*n)
+	for i := 0; i < n; i++ {
+		for j := 0; j < n; j++ {
+			x, y := -9.5+float64(i)*d-off, -9.5+float64(j)*d
+			rb := 8.0
+			for _, c := range cuts {
+				if math.Abs(math.Remainder(math.Atan2(y, x)*180/math.Pi-c[0], 360)) <= c[1]/2 {
+					rb = 8 - c[2]
+				}
+			}
+			e[i*n+j] = 1
+			in[i*n+j] = math.Hypot(x, y) < rb
+		}
+	}
+	for it, w := 0, 1.93; it < 600; it++ {
+		for i := 1; i < n-1; i++ {
+			for j := 1; j < n-1; j++ {
+				if k := i*n + j; in[k] {
+					e[k] += w * ((e[k-1]+e[k+1]+e[k-n]+e[k+n])/(4+d*d/lam/lam) - e[k])
+				}
+			}
+		}
+	}
+	return func(x, y float64) float64 {
+		a, b := (x+9.5)/d, (y+9.5)/d
+		i, j := int(a), int(b)
+		p, q := a-float64(i), b-float64(j)
+		return (1-p)*(1-q)*e[i*n+j] + p*(1-q)*e[(i+1)*n+j] + (1-p)*q*e[i*n+j+1] + p*q*e[(i+1)*n+j+1]
+	}
+}
+
+// Ungleich gequollener Spender als ortsabhängige Eigendehnung: nach dem Entquellen schrumpft jedes Element um ε(x, y).
+// Dezentrierte Exzision gibt fast nur einen cos-θ-Anteil (kaum Zylinder), Scherenschnitte einen cos-2θ-Anteil.
+func TestQuellfeld(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	m0, mp := build(t, func(c *cornea.Config) {
+		c.Graft.Enable, c.Graft.HostKC, c.Graft.DiamMm, c.Eye.CylD = true, false, 8, 0
+		c.Graft.Suture.Kind = "double"
+	})
+	A := Topography(m0, m0.X)
+	run := func(name string, eps func(x, y float64) float64) (dk, cs, cf float64) {
+		m := mp.Clone()
+		md := m.Md
+		x := fem.Copy(mp.X)
+		for st := 1; st <= 3; st++ {
+			for e, tr := range md.M.Tris {
+				cx, cy := m.Centroid(e)
+				if math.Hypot(cx, cy) >= 4 {
+					continue
+				}
+				f := 1 - eps(cx, cy)*float64(st)/3
+				a, b, c := m.Ref[tr[0]], m.Ref[tr[1]], m.Ref[tr[2]]
+				md.ElemRef(e, a, fem.Add(a, fem.Scale(fem.Sub(b, a), f)), fem.Add(a, fem.Scale(fem.Sub(c, a), f)), md.El[e].FibG)
+			}
+			md.Solve(x, 80, 1e-6)
+		}
+		B := Topography(m, x)
+		md.Tendons = nil
+		md.Solve(x, 80, 1e-6)
+		C := Topography(m, x)
+		dk = (C.Ks + C.Kf - A.Ks - A.Kf) / 2
+		t.Logf("%-32s mit Fäden Zyl %.2f | nach Fadenzug ΔSimK %+.2f Zyl %.2f", name, B.Cyl, dk, C.Cyl)
+		return dk, B.Cyl, C.Cyl
+	}
+	k1, _, c1 := run("gleichmäßig 1 %", func(x, y float64) float64 { return 0.01 })
+	if math.Abs(k1+0.56) > 0.15 || c1 > 0.05 {
+		t.Fatalf("gleichmäßig 1 %%: ΔSimK %+.2f, Zylinder %.2f – erwartet wie TestSpenderQuellung", k1, c1)
+	}
+	// Schnittrand nur in 2 Uhrzeiten gequollen (3 % lateral), Eindringweg senkrecht / Tophat aus der Diffusionsrechnung
+	rim := func(w float64) func(x, y float64) float64 {
+		return func(x, y float64) float64 {
+			if math.Abs(math.Remainder(math.Atan2(y, x)-math.Pi/2, 2*math.Pi)) > math.Pi/6 {
+				return 0
+			}
+			return 0.03 * math.Exp(-(4-math.Hypot(x, y))/w)
+		}
+	}
+	_, _, v := run("Randsektor senkrecht 0,23 mm", rim(0.231))
+	_, _, h := run("Randsektor Tophat 0,38 mm", rim(0.381))
+	if h < v || h-v > 1 {
+		t.Fatalf("Randsektor: senkrecht %.2f, Tophat %.2f dpt", v, h)
+	}
+	scale := func(g func(x, y float64) float64) func(x, y float64) float64 {
+		return func(x, y float64) float64 { return 0.05 * g(x, y) }
+	}
+	_, _, dez := run("1 mm dezentriert", scale(quellfeld(1, nil, 2)))
+	_, _, s1 := run("Schere 90°, 1,5 mm schmaler", scale(quellfeld(0, [][3]float64{{90, 90, 1.5}}, 2)))
+	_, _, s2 := run("Schere 2 × 60° gegenüber", scale(quellfeld(0, [][3]float64{{90, 60, 1.5}, {270, 60, 1.5}}, 2)))
+	if dez > 0.2 || s1 < 2*dez || s2 < s1 || s2 > 2 {
+		t.Fatalf("Exzision: dezentriert %.2f, Schere %.2f, zwei Scherenschnitte %.2f dpt", dez, s1, s2)
+	}
+}
