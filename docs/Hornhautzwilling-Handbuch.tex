@@ -159,7 +159,15 @@ wie bei Frigelli et al.\ 2026). Das Epithel trägt keinen Zug. Das Kollagen vers
 Membran: Dreiecke mit konstanter Dehnung (total Lagrange) mit den über die Dicke integrierten Steifigkeiten.
 Biegung: diskrete Schale (Diederwinkel je Innenkante), Biegesteifigkeit aus den Schichten; Fasern und Matrix tragen
 je nur 30\,\% zur Biegesteifigkeit bei, weil Lamellen unter Druck kaum Last aufnehmen und gegeneinander gleiten
-(Modellannahme). Last: Augeninnendruck als Folgelast. \textbf{Limbus:} Standard ist eine gleitende Lagerung wie bei
+(Modellannahme). \textbf{Lamellenkopplung:} Weil die Lamellen nur teilweise schubfest verbunden sind, wächst die
+Biegesteifigkeit nicht mit der dritten Potenz der Dicke, sondern wird mit $(t/0{,}545\,\text{mm})^{-2}$ gewichtet –
+sie wächst also etwa linear mit der Zahl der Lamellen (Modellannahme). Mit voller Kopplung hing die Goldmann-Messung
+um 0,49\,mmHg je 10\,µm von der Dicke ab, die Corvis-IOP um 6,4\,mmHg je 100\,µm; gegen den intrakameral gemessenen
+Druck fanden Feltgen et al.\ 2001 aber nur 0,04\,mmHg je 10\,µm (95-\%-KI $-0{,}16$ bis $+0{,}24$; 73 Augen, 448–713\,µm),
+und klinisch liegt die Corvis-IOP bei 3,06\,mmHg je 100\,µm (Joda 2016). Mit der Gewichtung sind es 0,17\,mmHg je 10\,µm
+und 2,4\,mmHg je 100\,µm (\texttt{TestGATHornhautdicke}, \texttt{TestGATFeltgen}, \texttt{TestCorvisHornhautdicke}) – ein
+einziger Parameter bringt beide Messverfahren in den Bereich der Literatur. Gilt auch für das Ödem: Die zusätzliche
+Dicke macht die Hornhaut für die Applanation kaum steifer. Last: Augeninnendruck als Folgelast. \textbf{Limbus:} Standard ist eine gleitende Lagerung wie bei
 Frigelli et al.\ (IOVS 2025): Die Randknoten dürfen sich nur in Richtung zum Mittelpunkt der Bezugssphäre
 (Radius $337{,}5/K$) bewegen, quer dazu hält sie eine steife Feder ($\SI{100}{N/mm}$). Unter \ui{Numerik} lässt sich die
 feste Einspannung wählen. Gleichgewicht mit einem Newton-Verfahren (Tangente elementweise numerisch,
@@ -198,9 +206,9 @@ Bei Endothelinsuffizienz (Fuchs-Dystrophie, Dekompensation, nach Operation) quil
   \item \textbf{Verdünnung:} Das Stroma wird um den Faktor $s$ dicker, Kollagen und Matrix bleiben erhalten. Die Moduln je
         Volumen sinken mit $1/s$, die Membransteifigkeit bleibt damit gleich. Gequollene Hornhäute sind im Zugversuch weicher,
         und das stärker als die Verdünnung allein (Hatami-Marbini \& Rahimi 2015).
-  \item \textbf{Lamellenkopplung:} Die Biegesteifigkeit eines $s$-fach dickeren Stapels wüchse mit $s^2$; gequollene Lamellen
-        sind aber schwächer gekoppelt. Der Zwilling setzt die Kopplung $\propto s^{-2}$, die Biegesteifigkeit bleibt so etwa
-        gleich – die zusätzliche Dicke macht die Hornhaut für die Applanation nicht steifer.
+  \item \textbf{Lamellenkopplung:} Wie bei jeder Hornhaut wächst die Biegesteifigkeit nur etwa linear mit der Dicke
+        (Kapitel Schale und Löser); mit der Verdünnung bleibt sie beim Ödem damit etwa gleich – die zusätzliche Dicke
+        macht die Hornhaut für die Applanation nicht steifer.
   \item \textbf{Nachgiebigkeit in der Dicke:} Unter der Goldmann-Platte gibt gequollenes Gewebe nach (Bettung zwischen
         Platte und tragender Schale). Weil der Quelldruck des Stromas mit der Hydratation steil fällt, sättigt die
         Nachgiebigkeit: $c = 11{,}8\,\text{µm/kPa}\cdot\bigl(1-e^{-(s-1)/0{,}4}\bigr)$; Epithelödem zusätzlich 3\,µm/kPa. Bis 3,06\,mm Kontakt
@@ -212,13 +220,13 @@ Abgestimmt ist die Nachgiebigkeit an zwei Ex-vivo-Studien mit manometrisch einge
   \item \textbf{Neuburger et al.\ 2013:} acht ödematöse Spender\-hornhäute (616\,µm, 86 Jahre, organ\-kultiviert, mit Epithel)
         in einer künstlichen Vorderkammer am Infusionssystem; Perkins bei 10–50\,mmHg: 10,4 / 16,5 / 21,9 / 29,8 /
         35,1\,mmHg. Der Zwilling (Stroma +71\,µm gegenüber 545\,µm, Rand fest, Druck festgehalten) ergibt
-        11,3 / 18,1 / 24,2 / 29,9 / 35,1\,mmHg (\texttt{TestGATNeuburger}). Die Dicke vor der Organkultur ist nicht bekannt
+        10,8 / 17,5 / 23,7 / 29,4 / 34,7\,mmHg (\texttt{TestGATNeuburger}). Die Dicke vor der Organkultur ist nicht bekannt
         (Modellannahme 545\,µm); bei 570 bzw.\ 595\,µm (Ödem +46 bzw.\ +21\,µm) ergäbe der Zwilling bei 10/30/50\,mmHg
         13,7/27,8/40,3 bzw.\ 16,7/33,0/47,7\,mmHg – das Ergebnis hängt stark an dieser Annahme.
   \item \textbf{Kontadakis et al.\ 2020:} Schweineaugen mit sehr starkem Ödem (Stroma $\approx 915$\,µm, ohne Epithel);
-        Goldmann bei 17 / 33 / 50\,mmHg: 7,7 / 14,6 / 17,4\,mmHg. Der Zwilling (Stroma +370\,µm): 8,3 / 14,8 / 19,9\,mmHg.
+        Goldmann bei 17 / 33 / 50\,mmHg: 7,7 / 14,6 / 17,4\,mmHg. Der Zwilling (Stroma +370\,µm): 8,1 / 14,6 / 19,7\,mmHg.
 \end{itemize}
-Bei +100\,µm und 15\,mmHg misst der Zwilling 10,4\,mmHg, mit Epithelödem 8,8\,mmHg (\texttt{TestGATOedem}). Ein
+Bei +100\,µm und 15\,mmHg misst der Zwilling 10,0\,mmHg, mit Epithelödem 8,4\,mmHg (\texttt{TestGATOedem}). Ein
 Epithelödem führt klinisch zu deutlicher Unterschätzung (Whitacre \& Stein 1993); sein Wert ist eine Modellannahme.
 Die Vorlage „Hornhautödem: Goldmann-Druckreihe“ zeigt den mit dem Druck wachsenden Fehler.
 
@@ -265,8 +273,8 @@ Unter 400\,µm Stroma warnt das Programm (Endothelschutz); unter 330\,µm wird d
 
 \textbf{Sättigung:} Bei starker Versteifung nähert sich die vernetzte Kappe ihrer spannungsfreien Form; die Abflachung
 wächst dann kaum noch. Im Zwilling flacht Dextran-Riboflavin ($\eta=1{,}47$) etwa gleich stark ab wie Dresden
-($-1{,}19$ gegenüber $-1{,}23$\,dpt), obwohl die vordere Steifigkeit größer ist (×9,4 gegenüber ×6,5);
-30\,mW/cm² flacht weniger ab ($-0{,}99$\,dpt, \texttt{TestCXLProtokolle}).
+($-1{,}06$ gegenüber $-1{,}09$\,dpt), obwohl die vordere Steifigkeit größer ist (×9,4 gegenüber ×6,5);
+30\,mW/cm² flacht weniger ab ($-0{,}85$\,dpt, \texttt{TestCXLProtokolle}).
 
 \subsection*{Standard- und individualisiertes CXL (IOVS 2025)}
 Frigelli et al.\ haben 40 Patienten nachgerechnet: Standard-CXL (9\,mW/cm², 9-mm-Zone zentriert) flachte
@@ -276,8 +284,8 @@ Konus steilte die Hornhaut nach ELZA klinisch um $+2{,}2$\,dpt auf (FEM $+1{,}18
 Das Programm zeigt dazu die Kennzahl \ui{Δ Krümmung außerhalb des Konus}: mittlere Änderung der tangentialen
 Krümmung in der 6-mm-Zone mehr als 2\,mm vom Kmax entfernt (eigene Abgrenzung, im Paper nicht genau festgelegt).
 Am Standardfall der Prüfung (Stadium 2,6, Konus 2\,mm unten, $\alpha = 2{,}33$, 28 Jahre) ergibt der Zwilling Standard
-$-0{,}79$, ELZA $-1{,}55$\,dpt (Verhältnis 0,51 gegenüber 0,37 im FEM-Paper), außerhalb des Konus $-0{,}63$ bzw.\
-$-0{,}04$\,dpt, ELZA bei 13/20\,mmHg $-1{,}42$/$-1{,}78$\,dpt (\texttt{TestCXLStandardVsIndividualisiert}). Die Richtung
+$-0{,}79$, ELZA $-1{,}50$\,dpt (Verhältnis 0,53 gegenüber 0,37 im FEM-Paper), außerhalb des Konus $-0{,}65$ bzw.\
+$-0{,}05$\,dpt, ELZA bei 13/20\,mmHg $-1{,}38$/$-1{,}72$\,dpt (\texttt{TestCXLStandardVsIndividualisiert}). Die Richtung
 stimmt überall; das Aufsteilen außerhalb des Konus nach ELZA ist schwächer als im Paper. Zur Abstimmung wurde die
 Matrix von 0,03 auf 0,10\,MPa versteift (kleinere Standardwirkung, sonst $-1{,}5$\,dpt) und die gleitende Lagerung
 eingeführt. Ein gleichmäßig statt gaußförmig versteifter 4-mm-Fleck ergäbe $-4$\,dpt und wurde verworfen.
@@ -339,9 +347,9 @@ Luftstoßparameter wurden am gesunden 35-jährigen Standardauge auf die Normwert
 bIOP zusätzlich aus Hornhautdicke und Alter (Regression über simulierte Augen, nach dem Prinzip von Joda et al.\ 2016).
 Daneben steht die veröffentlichte Korrekturgleichung (1) von Joda et al.\ 2016, angewandt auf IOPnct
 (\ui{Corvis IOP korrigiert nach Joda 2016}); für die Corvis-IOP ihres FE-Modells bei wahren 15\,mmHg liefert sie
-bei 445, 545 und 645\,µm wieder etwa 15\,mmHg (\texttt{TestJodaGleichung}). Im Zwilling steigt IOPnct mit der Dicke
-stärker (6,4\,mmHg/100\,µm; Joda: klinisch 3,06, im FE-Modell etwa 3,4), die Joda-Korrektur bleibt daher hier
-unvollständig (11,3 → 14,7\,mmHg für 480 → 610\,µm, \texttt{TestCorvisHornhautdicke}).
+bei 445, 545 und 645\,µm wieder etwa 15\,mmHg (\texttt{TestJodaGleichung}). Im Zwilling steigt IOPnct mit der Dicke um
+2,4\,mmHg/100\,µm (Joda: klinisch 3,06, im FE-Modell etwa 3,4); die Joda-Korrektur überkorrigiert daher hier leicht
+(13,4 → 12,2\,mmHg für 480 → 610\,µm, \texttt{TestCorvisHornhautdicke}).
 
 \textbf{Luftstoß nach Joda 2016:} Als Alternative ist der dort gezeigte Druckverlauf am Auge hinterlegt
 (Abb.~2b, Spitze etwa 95\,mmHg bei 18\,ms, Ende bei 26\,ms; \texttt{PuffShape = "joda"}). Mit ihm kommt A1 im Zwilling
@@ -430,7 +438,7 @@ Relaxationsschnitten vom Augendruck abhängt (Vorlage „Relaxationsschnitte: Dr
 Tonometrie in wenigen Sekunden).
 
 Im Modell (Astigmatismus 2,5\,dpt, paarige 60°-Schnitte, 85\,\% Tiefe, Geometrie festgehalten) senken die Schnitte
-den Zylinder bei 10\,mmHg um 0,85\,dpt und bei 30\,mmHg um 0,79\,dpt (\texttt{TestDruckreihe}): Die Wirkung nimmt mit
+den Zylinder bei 10\,mmHg um 0,87\,dpt und bei 30\,mmHg um 0,80\,dpt (\texttt{TestDruckreihe}): Die Wirkung nimmt mit
 steigendem Druck leicht ab, weil das Kollagen mit der Dehnung versteift. Am Schnitt selbst steigt der lokale
 Kmax mit dem Druck deutlich an (klaffende Wunde). Die geringe Druckabhängigkeit der zentralen Wirkung ist ein
 Modellergebnis ohne Wundheilung und ohne Klaffen über die Elementbreite hinaus (Kapitel~\ref{kap:grenzen}).
@@ -482,24 +490,25 @@ Die Tests stehen in \texttt{sim/physics\_test.go}; \texttt{go test ./...} rechne
 \toprule
 Prüfung (Test) & Modell & Referenz \\
 \midrule
-CXL ELZA-PACE am Keratokonus\newline{\scriptsize\texttt{TestCXLFrigelli}} & ΔKmaxZonalMean3 $-1{,}17$\,dpt & klinisch $-1{,}50$ bis $-1{,}76$, FEM $-1{,}57$ bis $-1{,}91$ (Frigelli 2026) \\
-Standard gegen ELZA\newline{\scriptsize\texttt{TestCXLStandardVs\-Individualisiert}} & $-0{,}79$ / $-1{,}55$\,dpt; außerhalb des Konus $-0{,}63$ / $-0{,}04$\,dpt; ELZA 13/20\,mmHg $-1{,}42$/$-1{,}78$ & FEM $-0{,}56$ / $-1{,}51$; $-0{,}71$ / $+1{,}18$; $-1{,}72$/$-2{,}12$ (IOVS 2025) \\
-Protokolle\newline{\scriptsize\texttt{TestCXLProtokolle}} & Steifigkeit ×9,4 / ×6,5 / ×3,3; ΔZM3 $-1{,}19$ / $-1{,}23$ / $-0{,}99$\,dpt (Dextran/Dresden/30\,mW) & Reihenfolge wie ΔE$_\text{HZ}$ (Lohmüller 2025) \\
-Ödem und Goldmann\newline{\scriptsize\texttt{TestGATOedem}} & Stroma +370\,µm: 17/33/50 → 8,3/14,8/19,9\,mmHg; +100\,µm: 15 → 10,4 (Epithelödem 8,8) & 7,7/14,6/17,4\,mmHg (Kontadakis 2020) \\
+CXL ELZA-PACE am Keratokonus\newline{\scriptsize\texttt{TestCXLFrigelli}} & ΔKmaxZonalMean3 $-1{,}14$\,dpt & klinisch $-1{,}50$ bis $-1{,}76$, FEM $-1{,}57$ bis $-1{,}91$ (Frigelli 2026) \\
+Standard gegen ELZA\newline{\scriptsize\texttt{TestCXLStandardVs\-Individualisiert}} & $-0{,}79$ / $-1{,}50$\,dpt; außerhalb des Konus $-0{,}65$ / $-0{,}05$\,dpt; ELZA 13/20\,mmHg $-1{,}38$/$-1{,}72$ & FEM $-0{,}56$ / $-1{,}51$; $-0{,}71$ / $+1{,}18$; $-1{,}72$/$-2{,}12$ (IOVS 2025) \\
+Protokolle\newline{\scriptsize\texttt{TestCXLProtokolle}} & Steifigkeit ×9,4 / ×6,5 / ×3,3; ΔZM3 $-1{,}06$ / $-1{,}09$ / $-0{,}85$\,dpt (Dextran/Dresden/30\,mW) & Reihenfolge wie ΔE$_\text{HZ}$ (Lohmüller 2025) \\
+Ödem und Goldmann\newline{\scriptsize\texttt{TestGATOedem}} & Stroma +370\,µm: 17/33/50 → 8,1/14,6/19,7\,mmHg; +100\,µm: 15 → 10,0 (Epithelödem 8,4) & 7,7/14,6/17,4\,mmHg (Kontadakis 2020) \\
 Descemet-Falten\newline{\scriptsize\texttt{TestDescemetFalten}} & 1194\,µm ohne Druck: Stauchung 15,5\,\% > 6,0\,\%, Falten 100\,\%; +71\,µm: 1,6\,\% < 8,1\,\%; 510\,µm: 0,7\,\% & Falten in Organkultur, keine nach Entquellung (Wolf 2009, Zhao 2008) \\
-Ödem, Spenderhornhäute\newline{\scriptsize\texttt{TestGATNeuburger}} & 10–50\,mmHg → 11,3 / 18,1 / 24,2 / 29,9 / 35,1\,mmHg & 10,4 / 16,5 / 21,9 / 29,8 / 35,1 (Neuburger 2013) \\
+Ödem, Spenderhornhäute\newline{\scriptsize\texttt{TestGATNeuburger}} & 10–50\,mmHg → 10,8 / 17,5 / 23,7 / 29,4 / 34,7\,mmHg & 10,4 / 16,5 / 21,9 / 29,8 / 35,1 (Neuburger 2013) \\
 Hydratation\newline{\scriptsize\texttt{TestCXLHydratation}} & 470\,µm CCT: Warnung bei Dextran (×0,77), nicht bei HPMC & Lohmüller 2025 Tab.~4 \\
-Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 12,3; 650: 22,1\,mmHg (0,49\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
+Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 13,8; 650: 17,2\,mmHg (0,17\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
+Goldmann gegen intrakameral\newline{\scriptsize\texttt{TestGATFeltgen}} & 450–710\,µm, 19,5\,mmHg: Fehler $-0{,}9$ … $+3{,}3$\,mmHg, Steigung 16\,mmHg/mm & 3,8\,mmHg/mm, KI $-16$ … $+24$ (Feltgen 2001) \\
 Corvis Normalauge\newline{\scriptsize\texttt{TestCorvisVorNachCXL}} & A1 7,56\,ms, A2 21,7\,ms, DA 1,05\,mm & 7,44 / 21,76\,ms, 1,03\,mm (Li 2022) \\
-Corvis vor/nach CXL & A1 7,17 → 8,26\,ms, DA 1,16 → 0,97\,mm, Radius 3,4 → 4,7\,mm & steifere Antwort \\
+Corvis vor/nach CXL & A1 7,44 → 8,69\,ms, DA 1,14 → 0,91\,mm, Radius 3,6 → 5,9\,mm & steifere Antwort \\
 Corvis viskoelastisch\newline{\scriptsize\texttt{TestCorvisViskositaet}} & A1 7,20 → 7,56\,ms, DA 1,10 → 1,05\,mm, Rest 0,00 → 0,03\,mm & Anteil 0,3, $\tau$ 10\,ms (Kling 2014) \\
-Corvis und Dicke\newline{\scriptsize\texttt{TestCorvisHornhautdicke}} & IOPnct 11,1 → 19,3, bIOP 15,2 → 14,9\,mmHg (480 → 610\,µm) & IOPnct 3,1\,mmHg/100\,µm (Joda 2016) \\
+Corvis und Dicke\newline{\scriptsize\texttt{TestCorvisHornhautdicke}} & IOPnct 13,3 → 16,5, bIOP 15,0 → 14,9\,mmHg (480 → 610\,µm) & IOPnct 3,1\,mmHg/100\,µm (Joda 2016) \\
 Nanoindentation\newline{\scriptsize\texttt{TestNanoindentation}} & 144 → 169\,kPa, $C_\text{IT}$ 14,96 → 13,98\,\% (20\,mmHg, Dresden); 10/40\,mmHg 111/190\,kPa, 16,7/13,3\,\%; Flatmount 31,6\,kPa / 38,2\,\% & 147,9\,kPa, 14,84\,\%; +23,8\,kPa, $-1{,}75$; 107/186\,kPa, 17,2/13,5\,\%; 32,7\,kPa / 38,2\,\% (Lohmüller 2025) \\
 Ratenabhängigkeit\newline{\scriptsize\texttt{TestInflationRate}} & Apexhub 15 → 45\,mmHg: 54 / 41\,µm bei 3,75 / 37,5\,mmHg/min (×1,33) & etwa ×2 (Whitford 2018) \\
-Schnitte/Nähte\newline{\scriptsize\texttt{TestSchnitteUndNaehte}} & Zylinder 2,49 → 1,64 bzw.\ 1,27\,dpt & Richtung \\
-Druckreihe\newline{\scriptsize\texttt{TestDruckreihe}} & Schnitte: Δ Zylinder $-0{,}85$ / $-0{,}83$ / $-0{,}79$\,dpt bei 10/20/30\,mmHg & Richtung \\
-Verlauf\newline{\scriptsize\texttt{TestVerlauf}} & KC Kmax 50,2 → 55,1\,dpt/5\,J., mit CXL 0; LASIK PTA 29\,\% stabil, PTA 42\,\% 416 → 298\,µm & Richtung \\
-Rezidiv\newline{\scriptsize\texttt{TestRezidivTransplantatrand}} & Kmax am Rand 47,3 → 66,8\,dpt in 8\,J. & Richtung \\
+Schnitte/Nähte\newline{\scriptsize\texttt{TestSchnitteUndNaehte}} & Zylinder 2,49 → 1,63 bzw.\ 1,25\,dpt & Richtung \\
+Druckreihe\newline{\scriptsize\texttt{TestDruckreihe}} & Schnitte: Δ Zylinder $-0{,}87$ / $-0{,}84$ / $-0{,}80$\,dpt bei 10/20/30\,mmHg & Richtung \\
+Verlauf\newline{\scriptsize\texttt{TestVerlauf}} & KC Kmax 50,2 → 54,7\,dpt/5\,J., mit CXL 0; LASIK PTA 29\,\% stabil, PTA 42\,\% 416 → 298\,µm & Richtung \\
+Rezidiv\newline{\scriptsize\texttt{TestRezidivTransplantatrand}} & Kmax am Rand 47,2 → 55,1\,dpt in 8\,J. & Richtung \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -518,7 +527,7 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
         (Frigelli IOVS 2025), Spenderhornhäute von 75–83-Jährigen (Lohmüller 2025), Normwerte aus einer Kohorte (Li 2022).
   \item Das Verhältnis Standard-CXL/ELZA-PACE ist mit 0,51 größer als im FEM-Paper (0,37), das Aufsteilen außerhalb des
         Konus nach ELZA schwächer. Der Preis der Abstimmung auf die 40 IOVS-Patienten: Den Fall aus Frigelli 2026
-        trifft der Zwilling jetzt mit $-1{,}17$ statt klinisch $-1{,}50$ bis $-1{,}76$\,dpt. Die epi-on-Außenzone von ELZA wird wie Standard-CXL gerechnet (wie im Paper).
+        trifft der Zwilling jetzt mit $-1{,}14$ statt klinisch $-1{,}50$ bis $-1{,}76$\,dpt. Die epi-on-Außenzone von ELZA wird wie Standard-CXL gerechnet (wie im Paper).
   \item Die CXL-bedingte Verdichtung des vorderen Stromas (Sci Rep 2024) und die Quellung durch die Lösungen gehen
         nicht in die Mechanik ein; die Dickenfaktoren stammen von Schweinehornhäuten bzw.\ Spenderhornhäuten ohne
         Endothelfunktion und überschätzen die Änderung in vivo. Der klinische Dickenverlust nach CXL (Epithel, PTK)
@@ -536,9 +545,10 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
   \item Viskoelastizität: im Luftstoß ein Relaxationsglied (Kling 2014, gesunde Augen) für das ganze Gewebe, unabhängig
         von CXL und Keratokonus (vernetzte Hornhaut ex vivo: kürzer und stärker, Kling 2014; Frigelli 2026). Das langsame
         Glied ist nur an Nanoindentation von Spenderhornhäuten (75–83 Jahre) angepasst; die Ratenabhängigkeit im
-        Inflationsversuch bleibt unter Whitford 2018, die Kriechabnahme nach CXL unter Lohmüller 2025. Seit der Viskosität hängt IOPnct noch stärker von der
-        Dicke ab (6,3\,mmHg/100\,µm statt 3,1 bei Joda 2016).
-  \item Ödem: Lamellenkopplung und Nachgiebigkeit in der Dicke sind Modellannahmen, abgestimmt an zwei
+        Inflationsversuch bleibt unter Whitford 2018, die Kriechabnahme nach CXL unter Lohmüller 2025.
+  \item Die Lamellenkopplung ($D \propto t$) ist eine Modell\-annahme, abgestimmt an der Dicken\-abhängigkeit der
+        Tonometrie (Feltgen 2001, Joda 2016), nicht an einer direkten Messung der Biegesteifigkeit.
+  \item Ödem: Nachgiebigkeit in der Dicke sind Modellannahmen, abgestimmt an zwei
         Ex-vivo-Studien (Spenderhornhäute, Schweineaugen); die Ausgangsdicke vor dem Ödem ist dort nicht gemessen; die Nachgiebigkeit wirkt nur in der Goldmann-Applanation, nicht im Luftstoß
         und nicht in der Nanoindentation. Ein Ödem nimmt der Zwilling als gleichmäßig über die Hornhaut an.
   \item Kein Epithelremodelling, keine Hydratation (außer dem Ödem), keine Sklera (Limbus gleitend gelagert statt Sklera).
@@ -564,6 +574,7 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
 \item Wolf AH, Welge-Lüßen UC, Priglinger S, et al. Optimizing the deswelling process of organ-cultured corneas. Cornea 2009;28:524--529. doi:10.1097/ICO.0b013e3181901dde
 \item Schnitzler AC, Salla S, Hamsley N, et al. Role of the endothelial layer in the deswelling process of organ-cultured human corneas before transplantation. Cornea 2016;35:1216--1221. doi:10.1097/ICO.0000000000000937
 \item Zhao M, Thuret G, Piselli S, et al. Use of poloxamers for deswelling of organ-cultured corneas. Invest Ophthalmol Vis Sci 2008;49:550--559. doi:10.1167/iovs.07-1037
+\item Feltgen N, Leifert D, Funk J. Correlation between central corneal thickness, applanation tonometry, and direct intracameral IOP readings. Br J Ophthalmol 2001;85:85--87. doi:10.1136/bjo.85.1.85
 \item Nambiar MH, Seiler TG, Senti S, et al. Depth-dependent mechanical properties of the human cornea by uniaxial extension. Exp Eye Res 2023;237:109718. doi:10.1016/j.exer.2023.109718
 \item Gasser TC, Ogden RW, Holzapfel GA. Hyperelastic modelling of arterial layers with distributed collagen fibre orientations. J R Soc Interface 2006;3:15--35. doi:10.1098/rsif.2005.0073
 \item Elsheikh A, Wang D, Brown M, et al. Assessment of corneal biomechanical properties and their variation with age. Curr Eye Res 2007;32:11--19. doi:10.1080/02713680601077145

@@ -32,7 +32,8 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
   Riboflavinlösung mit Warnung, wenn Dextran sie unter 400 µm drückt; Hinweis auf die erst nach ≈ 10 min einsetzende
   Verdichtung bei sehr kurzen Protokollen.
 - **Augendruck und Hornhautdicke:** Goldmann-Applanation als Kontaktrechnung (Tränenfilm, Druck-Volumen-Kopplung):
-  450 µm → 12,3, 520 µm → 15,0, 650 µm → 22,1 mmHg bei wahren 15 mmHg. Corvis-IOPnct steigt mit der Dicke,
+  450 µm → 13,8, 520 µm → 15,0, 650 µm → 17,2 mmHg bei wahren 15 mmHg (0,17 mmHg/10 µm; gegen intrakameral gemessenen
+  Druck fanden Feltgen et al. 2001 0,04, KI −0,16 … +0,24). Corvis-IOPnct steigt um 2,4 mmHg/100 µm (klinisch 3,06),
   das modellinterne bIOP korrigiert Dicke und Alter.
 - **Viskoelastischer Luftstoß:** Membran und Biegung relaxieren mit einem Prony-Glied (innere Variable nach
   Holzapfel–Gasser; Anteil 30 %, τ = 10 ms nach Kling et al., PLoS One 2014). A1 kommt später, die Hornhaut federt

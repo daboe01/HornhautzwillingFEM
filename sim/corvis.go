@@ -26,8 +26,8 @@ var (
 	CorvisDebug  = false
 	ViscScale    = 1.0 // Faktor auf den Sofortanteil β (CXL-Gewebe: siehe Handbuch)
 	// IOP aus der A1-Zeit (Kalibrierung am Referenzauge) und biomechanisch korrigiert
-	NCTa, NCTb                     = -49.41, 8.504                   // IOPnct = a + b · A1-Zeit (ms)
-	BIOPc0, BIOPc1, BIOPc2, BIOPc3 = -52.96, 8.954, -0.0691, -0.1519 // bIOP = c0 + c1·A1 + c2·(CCT−545) + c3·(Alter−35)
+	NCTa, NCTb                     = -49.29, 8.493                   // IOPnct = a + b · A1-Zeit (ms)
+	BIOPc0, BIOPc1, BIOPc2, BIOPc3 = -50.77, 8.693, -0.0257, -0.1471 // bIOP = c0 + c1·A1 + c2·(CCT−545) + c3·(Alter−35)
 )
 
 // CorvisFrame: horizontales Profil der Vorderfläche (Laborsystem) zu einem Zeitpunkt.

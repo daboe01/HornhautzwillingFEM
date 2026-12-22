@@ -99,8 +99,16 @@ func AgeFactor(age float64) float64 { return clamp(1+0.012*(age-40), 0.7, 1.6) }
 
 // Ödem: Biegekopplung der gequollenen Lamellen ∝ s^(−EdemaBendExp) (Modellannahme, siehe Handbuch),
 // Moduln je Volumen ∝ s^(−EdemaSoftExp) (1 = reine Verdünnung).
+// Biegekopplung über die Dicke: Die Lamellen sind nur teilweise schubfest verbunden; die Biegesteifigkeit wächst
+// daher schwächer als mit der dritten Potenz der Dicke: D ∝ t³ · (t/BendTRef)^(−BendThickExp) (Modellannahme,
+// abgestimmt an der Dickenabhängigkeit der Goldmann-Messung gegen intrakameralen Druck, Feltgen et al. 2001).
 var (
-	EdemaBendExp = 2.0
+	BendThickExp = 2.0
+	BendTRef     = 0.545 // mm
+)
+
+var (
+	EdemaBendExp = 0.0
 	EdemaSoftExp = 1.0
 )
 
@@ -461,7 +469,7 @@ func (m *Model) UpdateMaterial() {
 		if Es > 0 {
 			zn = Ez / Es
 		}
-		D := 0.0
+		D, tt := 0.0, 0.0
 		for _, l := range m.Lay[t] {
 			if !l.Alive {
 				continue
@@ -470,6 +478,10 @@ func (m *Model) UpdateMaterial() {
 			mu := l.Mu * l.MultMu * math.Sqrt(dm)
 			E := (EBendMat*3*mu + EBendFib*l.K1*l.Mult*(1+(l.Cxl-1)*EBendCXL)*dm) * bf
 			D += 4.0 / 3.0 * E * ((l.Z-zn)*(l.Z-zn)*dz + dz*dz*dz/12)
+			tt += dz
+		}
+		if BendThickExp != 0 && tt > 0 {
+			D *= math.Pow(tt/BendTRef, -BendThickExp)
 		}
 		md.El[t].Mm = Mm
 		md.El[t].K1m = K1m

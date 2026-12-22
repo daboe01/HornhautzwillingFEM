@@ -40,7 +40,9 @@ func TestGesundesAuge(t *testing.T) {
 	}
 }
 
-// Goldmann: 520 µm → 15 mmHg (Kalibrierung), dickere Hornhaut misst höher (0,2–0,8 mmHg je 10 µm).
+// Goldmann: 520 µm → 15 mmHg (Kalibrierung). Gegen den intrakameralen Druck hängt der Messfehler kaum von der
+// Dicke ab: Feltgen et al. 2001 (n = 73, 448–713 µm) 0,04 mmHg/10 µm, 95-%-KI −0,16 … +0,24; gesunde Augen in der
+// Metaanalyse von Doughty & Zaman 2000 etwa 0,2 mmHg/10 µm.
 func TestGATHornhautdicke(t *testing.T) {
 	if testing.Short() {
 		t.Skip("lang")
@@ -55,8 +57,8 @@ func TestGATHornhautdicke(t *testing.T) {
 	if math.Abs(g520-15) > 0.6 {
 		t.Fatalf("Kalibrierung verloren: %.2f mmHg bei 520 µm", g520)
 	}
-	if slope < 0.2 || slope > 0.8 {
-		t.Fatalf("Dickenabhängigkeit %.2f mmHg/10 µm außerhalb 0,2–0,8", slope)
+	if slope < 0 || slope > 0.24 {
+		t.Fatalf("Dickenabhängigkeit %.2f mmHg/10 µm außerhalb 0 … 0,24 (Feltgen 2001)", slope)
 	}
 }
 
@@ -130,7 +132,7 @@ func TestCorvisHornhautdicke(t *testing.T) {
 	a, b := run(480), run(610)
 	t.Logf("IOPnct %.1f → %.1f (%.1f mmHg/100 µm; Joda 2016: klinisch 3,06, FE etwa 3,4), bIOP %.1f → %.1f, Joda-korrigiert %.1f → %.1f mmHg (480 → 610 µm)",
 		a.IOPnct, b.IOPnct, (b.IOPnct-a.IOPnct)/1.3, a.BIOP, b.BIOP, a.IOPJoda, b.IOPJoda)
-	if b.IOPnct-a.IOPnct < 2 || math.Abs(b.BIOP-a.BIOP) > math.Abs(b.IOPnct-a.IOPnct)/2 {
+	if sl := (b.IOPnct - a.IOPnct) / 1.3; sl < 1.5 || sl > 4.5 || math.Abs(b.BIOP-a.BIOP) > math.Abs(b.IOPnct-a.IOPnct)/2 {
 		t.Fatal("Dickenabhängigkeit der Luftstoßtonometrie bzw. Korrektur unplausibel")
 	}
 }
@@ -462,5 +464,38 @@ func TestDescemetFalten(t *testing.T) {
 		oc.MaxCompr, oc.CritPct, 100*oc.FoldFrac, oc.WaveUm, mild.MaxCompr, mild.CritPct, dry.MaxCompr)
 	if oc.FoldFrac < 0.5 || mild.FoldFrac > 0 || dry.FoldFrac > 0 {
 		t.Fatal("Descemet-Falten nicht wie erwartet")
+	}
+}
+
+// Feltgen et al. 2001 nachgerechnet: 73 Augen vor Operation, 448–713 µm, mittleres Alter 41 Jahre, intrakameral
+// im Mittel 19,5 mmHg. Steigung von (Applanation − intrakameral) über der Dicke: 3,8 mmHg/mm,
+// 95-%-KI etwa −16 … +24 mmHg/mm.
+func TestGATFeltgen(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	var x, y []float64
+	for _, cct := range []float64{450, 520, 580, 650, 710} {
+		m, _ := build(t, func(c *cornea.Config) {
+			c.Eye.AgeY, c.Eye.CCTUm, c.Eye.CylD, c.Eye.IOPMmHg = 41, cct, 0, 19.5
+			c.Measure = cornea.Measure{GAT: true}
+		})
+		x = append(x, cct/1000)
+		y = append(y, GAT(m, m.X).IOP-19.5)
+	}
+	var mx, my float64
+	for i := range x {
+		mx += x[i] / float64(len(x))
+		my += y[i] / float64(len(y))
+	}
+	var sxy, sxx float64
+	for i := range x {
+		sxy += (x[i] - mx) * (y[i] - my)
+		sxx += (x[i] - mx) * (x[i] - mx)
+	}
+	b := sxy / sxx
+	t.Logf("Applanation − wahr bei 450/520/580/650/710 µm: %.1f / %.1f / %.1f / %.1f / %.1f mmHg; Steigung %.1f mmHg/mm (Feltgen 3,8; KI −16 … +24)", y[0], y[1], y[2], y[3], y[4], b)
+	if b < -16 || b > 24 {
+		t.Fatal("Dickenabhängigkeit außerhalb des Konfidenzintervalls von Feltgen 2001")
 	}
 }
