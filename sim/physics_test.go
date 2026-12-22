@@ -540,4 +540,22 @@ func TestTransplantatTorsion(t *testing.T) {
 	if math.Abs(small/large-1) > 0.2 {
 		t.Fatalf("Durchmesser 6,5/8,5 mm bei gleichem Versatz in mm: %.2f/%.2f dpt – erwartet ähnlich", small, large)
 	}
+	// Unregelmäßigkeit: gemischte Nahtfehler, zentrale 3 mm – kleine Transplantate deutlich unregelmäßiger
+	// (Seitz 2003, zitiert in Seitz 2005: Nettoastigmatismus gleich, Irregularität höher bei kleinen Transplantaten)
+	irr := func(d float64) (float64, float64) {
+		e := 0.1 / (d / 2) * 180 / math.Pi
+		m, mp := build(t, func(c *cornea.Config) {
+			c.Graft.Enable, c.Graft.HostKC, c.Graft.DiamMm = true, false, d
+			c.Graft.Card2Deg, c.Graft.Card3Deg, c.Graft.Card4Deg = e, -e, 0.5*e
+		})
+		B := Topography(mp, mp.X)
+		_ = m
+		return IrregRMS(B, 1.5), B.Cyl
+	}
+	i65, c65 := irr(6.5)
+	i85, c85 := irr(8.5)
+	t.Logf("gemischte Fehler: Ø 6,5 irregulär %.2f, Zyl %.2f; Ø 8,5 irregulär %.2f, Zyl %.2f dpt", i65, c65, i85, c85)
+	if i65 < 2*i85 || math.Abs(c65/c85-1) > 0.25 {
+		t.Fatalf("Ø 6,5/8,5: irregulär %.2f/%.2f (erwartet ≥ 2×), Zylinder %.2f/%.2f (erwartet ähnlich)", i65, i85, c65, c85)
+	}
 }

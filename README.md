@@ -33,7 +33,8 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
   Verdichtung bei sehr kurzen Protokollen.
 - **Transplantatlage nach PKP:** Versatz einzelner Kardinalnähte („horizontale Torsion“): 0,1 mm erzeugen etwa
   1,7 dpt schrägen Zylinder, unabhängig vom Durchmesser; eine gleichmäßige Verdrehung des ganzen Transplantats
-  erzeugt keinen Zylinder.
+  erzeugt keinen Zylinder. Kleine Transplantate werden dabei nicht astigmatischer, aber deutlich unregelmäßiger
+  (neue Kennzahl „Irreguläre Brechkraft“), wie bei Seitz 2003.
 - **Augendruck und Hornhautdicke:** Goldmann-Applanation als Kontaktrechnung (Tränenfilm, Druck-Volumen-Kopplung):
   450 µm → 13,8, 520 µm → 15,0, 650 µm → 17,2 mmHg bei wahren 15 mmHg (0,17 mmHg/10 µm; gegen intrakameral gemessenen
   Druck fanden Feltgen et al. 2001 0,04, KI −0,16 … +0,24). Corvis-IOPnct steigt um 2,4 mmHg/100 µm (klinisch 3,06),

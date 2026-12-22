@@ -205,3 +205,49 @@ func OffConeDZ(pre, post *Topo) (float64, float64) {
 	}
 	return s / a, a
 }
+
+// IrregRMS: irregulärer Anteil der Topographie – RMS der tangentialen Brechkraft (dpt) nach Abzug von
+// Sphäre und Zylinder (Kleinste-Quadrate-Fit über die Knoten mit r < R mm).
+func IrregRMS(T *Topo, R float64) float64 {
+	var A [3][3]float64
+	var b [3]float64
+	type p struct {
+		f [3]float64
+		y float64
+	}
+	var ps []p
+	for i, xy := range T.XY {
+		r := math.Hypot(xy[0], xy[1])
+		if r > R || r < 0.3 {
+			continue
+		}
+		th := math.Atan2(xy[1], xy[0])
+		f := [3]float64{1, math.Cos(2 * th), math.Sin(2 * th)}
+		ps = append(ps, p{f, T.Tan[i]})
+		for a := 0; a < 3; a++ {
+			b[a] += f[a] * T.Tan[i]
+			for c := 0; c < 3; c++ {
+				A[a][c] += f[a] * f[c]
+			}
+		}
+	}
+	// 3x3 lösen (Cramer)
+	det := func(M [3][3]float64) float64 {
+		return M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1]) - M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0]) + M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0])
+	}
+	D := det(A)
+	var x [3]float64
+	for k := 0; k < 3; k++ {
+		M := A
+		for r := 0; r < 3; r++ {
+			M[r][k] = b[r]
+		}
+		x[k] = det(M) / D
+	}
+	s := 0.0
+	for _, q := range ps {
+		e := q.y - (x[0]*q.f[0] + x[1]*q.f[1] + x[2]*q.f[2])
+		s += e * e
+	}
+	return math.Sqrt(s / float64(len(ps)))
+}

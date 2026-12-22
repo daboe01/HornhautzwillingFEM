@@ -199,9 +199,10 @@ im Wirtsrand“ bleibt die Konusschwächung außerhalb des Transplantats erhalte
 (Abbildung~\ref{abb:pkp}).
 
 \subsection{Transplantatlage: horizontale Torsion}
-Seitz, Langenbucher und Naumann nennen neben Dezentrierung und „vertical tilt“ die „horizontale Torsion“ durch
+Seitz, Langenbucher und Naumann (2005) nennen neben Dezentrierung und „vertical tilt“ die „horizontale Torsion“ durch
 asymmetrisch gesetzte Kardinalnähte als Ursache für hohen und unregelmäßigen Astigmatismus nach PKP; Orientierungszähne
-bei der Excimer-Trepanation sollen sie verhindern. Der Zwilling bildet sie so ab: Die erste Kardinalnaht liegt richtig,
+bei der Excimer-Trepanation sollen sie verhindern. Entscheidend sei die zweite Situationsnaht: Liegt sie nicht genau
+180° gegenüber der ersten, verteilt sich das Spendergewebe ungleich im Bett. Der Zwilling bildet sie so ab: Die erste Kardinalnaht liegt richtig,
 die Nähte 2 (gegenüber), 3 (+90°) und 4 (+270°) können am Wirt um einige Grad versetzt sein; zwischen den
 Kardinalnähten verteilt die fortlaufende Naht das Gewebe gleichmäßig, der Versatz $\varphi(\theta)$ ist dort linear
 (Modellannahme). Spender und Wirt bleiben für sich spannungsfrei; nur im Nahtstreifen ($\pm 0{,}75$\,mm um den Wundrand,
@@ -218,7 +219,13 @@ Ergebnisse (\texttt{TestTransplantatTorsion}, Wirt ohne Konus, 15\,mmHg):
         (0,5–1\,mm) ändern das um weniger als 15\,\%, der Augendruck (10–25\,mmHg) um etwa 20\,\%.
   \item \textbf{Durchmesser:} Bei gleichem Versatz in mm ist die Wirkung bei 6,5 und 8,5\,mm gleich (1,6 / 1,6\,dpt je 0,1\,mm).
         Ist der Fehler ein Winkel (gleiche Gradzahl), wirkt er bei großen Transplantaten sogar stärker. Die Torsion erklärt
-        damit Streuung, aber nicht den stärkeren Astigmatismus kleiner Transplantate.
+        damit Streuung, aber keinen stärkeren Nettoastigmatismus kleiner Transplantate.
+  \item \textbf{Unregelmäßigkeit:} Bei gemischten Nahtfehlern (Naht 2: $+0{,}1$, Naht 3: $-0{,}1$, Naht 4: $+0{,}05$\,mm) ist
+        der Zylinder bei 6,5 und 8,5\,mm ähnlich (2,1 / 2,4\,dpt), die irreguläre Brechkraft in der 3-mm-Zone (RMS der
+        tangentialen Brechkraft nach Abzug von Sphäre und Zylinder, neue Kennzahl) aber dreimal so hoch (2,7 / 0,9\,dpt;
+        7,0 / 7,5 / 8,0\,mm: 2,1 / 1,6 / 1,2\,dpt): Die Wunde liegt näher an der optischen Zone. Das entspricht dem Befund von
+        Seitz et al.\ 2003 (8,0 / 7,5 / 7,0\,mm, wiedergegeben in Seitz 2005): kein Unterschied im Nettoastigmatismus, aber höhere
+        Irregularität und mehr nicht messbare Keratometrie bei kleinen Transplantaten.
   \item \textbf{Streuung:} Der induzierte Zylinder ist etwa $16{,}6\,\text{dpt/mm}\cdot(e_2 - e_3 - e_4)$. Mit zufälligen
         Fehlern der Nähte 2–4 (Standardabweichung 0,05 / 0,1\,mm, Monte-Carlo) liegt er im Mittel bei 1,1 / 2,3\,dpt,
         bei 10\,\% der Augen über 2,4 / 4,7\,dpt – in der Größenordnung der klinischen Streuung nach PKP.
@@ -525,7 +532,7 @@ Descemet-Falten\newline{\scriptsize\texttt{TestDescemetFalten}} & 1194\,µm ohne
 Ödem, Spenderhornhäute\newline{\scriptsize\texttt{TestGATNeuburger}} & 10–50\,mmHg → 10,8 / 17,5 / 23,7 / 29,4 / 34,7\,mmHg & 10,4 / 16,5 / 21,9 / 29,8 / 35,1 (Neuburger 2013) \\
 Hydratation\newline{\scriptsize\texttt{TestCXLHydratation}} & 470\,µm CCT: Warnung bei Dextran (×0,77), nicht bei HPMC & Lohmüller 2025 Tab.~4 \\
 Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 13,8; 650: 17,2\,mmHg (0,17\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
-Transplantatlage\newline{\scriptsize\texttt{TestTransplantatTorsion}} & Verdrehung 0,02\,dpt; eine Kardinalnaht 0,1\,mm: 1,7\,dpt; Paar 3,3; Ø 6,5/8,5: 1,6/1,6\,dpt & horizontale Torsion als Astigmatismusursache (Seitz 2005) \\
+Transplantatlage\newline{\scriptsize\texttt{TestTransplantatTorsion}} & Verdrehung 0,02\,dpt; eine Kardinalnaht 0,1\,mm: 1,7\,dpt; Paar 3,3; Ø 6,5/8,5: 1,6/1,6\,dpt; irregulär 2,7/0,9\,dpt & horizontale Torsion als Astigmatismusursache (Seitz 2005) \\
 Goldmann gegen intrakameral\newline{\scriptsize\texttt{TestGATFeltgen}} & 450–710\,µm, 19,5\,mmHg: Fehler $-0{,}9$ … $+3{,}3$\,mmHg, Steigung 16\,mmHg/mm & 3,8\,mmHg/mm, KI $-16$ … $+24$ (Feltgen 2001) \\
 Corvis Normalauge\newline{\scriptsize\texttt{TestCorvisVorNachCXL}} & A1 7,56\,ms, A2 21,7\,ms, DA 1,05\,mm & 7,44 / 21,76\,ms, 1,03\,mm (Li 2022) \\
 Corvis vor/nach CXL & A1 7,44 → 8,69\,ms, DA 1,14 → 0,91\,mm, Radius 3,6 → 5,9\,mm & steifere Antwort \\
