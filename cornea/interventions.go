@@ -250,7 +250,9 @@ func (g Graft) GraftMismatch(th, t float64) (delta, kink float64) {
 	aH := (g.HostCutDeg + g.HostTiltDeg*math.Cos(th-g.HostTiltAxDeg*d2r) + w*g.Femto.ManualCutDeg) * d2r
 	ov, ax := g.OvalEff()
 	_, sm := g.FemtoStep(t)
-	delta = g.OversizeMm/2 + sm - ov/4*math.Cos(2*(th-ax*d2r)) + t/2*(tD-math.Tan(aH)) - w*g.Femto.ManualGapMm
+	R := g.DiamMm / 2
+	delta = g.OversizeMm/2 - g.DonorSwellPct/100*R + sm - ov/4*math.Cos(2*(th-ax*d2r)) + t/2*(tD-math.Tan(aH)) - w*g.Femto.ManualGapMm -
+		g.DonorSwellSec(th)*g.DonorSwellSecPct/100*R
 	kink = aH - math.Atan(tD)
 	return
 }
@@ -318,7 +320,8 @@ func (m *Model) applyGraftFit(g Graft) {
 	// hintere Öffnung nur (starr) und wirkt allein über den Knick.
 	d2r := math.Pi / 180
 	_, sm := g.FemtoStep(tw)
-	dm := g.OversizeMm/2 + sm + tw/2*(g.DonorTan(tw)-math.Tan(g.HostCutDeg*d2r))
+	// gequollen geschnittener Spender: nach dem Entquellen um die Flächenquellung kleiner (Untergröße)
+	dm := g.OversizeMm/2 - g.DonorSwellPct/100*R + sm + tw/2*(g.DonorTan(tw)-math.Tan(g.HostCutDeg*d2r))
 	ov, oax := g.OvalEff()
 	d2 := -ov / 4
 	ca, sa := math.Cos(2*oax*d2r), math.Sin(2*oax*d2r)
@@ -333,14 +336,22 @@ func (m *Model) applyGraftFit(g Graft) {
 	if !g.Femto.Active() || g.Femto.ManualDeg <= 0 {
 		gap = 0
 	}
-	loc := func(x, y float64) float64 { return 1 - g.FemtoManual(math.Atan2(y, x))*gap/R }
+	// stärker gequollener Sektor des Spenders: nach dem Entquellen dort kleiner, wie ein weiter geschnittener Sektor
+	sws := g.DonorSwellSecPct / 100
+	if g.DonorSwellSecDeg <= 0 {
+		sws = 0
+	}
+	loc := func(x, y float64) float64 {
+		th := math.Atan2(y, x)
+		return 1 - g.FemtoManual(th)*gap/R - g.DonorSwellSec(th)*sws
+	}
 
 	aff := func(v fem.Vec) fem.Vec {
 		u := fem.Sub(v, apex)
 		w := fem.Scale(u, k0)
 		w[0] += d2 / R * (ca*u[0] + sa*u[1])
 		w[1] += d2 / R * (sa*u[0] - ca*u[1])
-		if gap != 0 {
+		if gap != 0 || sws != 0 {
 			w = fem.Scale(w, loc(u[0], u[1]))
 		}
 		return fem.Add(apex, w)
@@ -352,7 +363,7 @@ func (m *Model) applyGraftFit(g Graft) {
 		cx, cy := m.Centroid(t)
 		rc := math.Hypot(cx, cy)
 		th := math.Atan2(cy, cx)
-		in := rc < R && (dm != 0 || d2 != 0 || gap != 0)
+		in := rc < R && (dm != 0 || d2 != 0 || gap != 0 || sws != 0)
 		donor[t] = in
 		band := math.Abs(rc-R) <= b+0.2
 		ph := 0.0
@@ -386,7 +397,7 @@ func (m *Model) applyGraftFit(g Graft) {
 	for h, hg := range m.Mesh.Hinges {
 		if donor[hg.T0] && donor[hg.T1] {
 			f := k0
-			if gap != 0 {
+			if gap != 0 || sws != 0 {
 				xm := fem.Scale(fem.Add(m.Ref[hg.E0], m.Ref[hg.E1]), 0.5)
 				f *= loc(xm[0], xm[1])
 			}
@@ -468,6 +479,10 @@ func (m *Model) applyGraftFit(g Graft) {
 		m.Events = append(m.Events, fmt.Sprintf("Femto-Trepanation (%s, hinten %.2f mm, %s): Ovalität aus dem Andocken %.3f mm (Achse %.0f°), hintere Stufe beim Empfänger %+.2f mm weiter, Handschnitt %.0f° bei %.0f° (Spalt %.2f mm, Winkel %+.0f°), Transplantatrand %+.3f mm höher (Sektor %.0f° bei %.0f°, 0 = rundum)",
 			f.Profile, f.PostMm, f.Applanation, g.FemtoOval(), f.DockAxDeg, f.StepErrMm, f.ManualDeg, f.ManualPosDeg, f.ManualGapMm, f.ManualCutDeg, f.SeatMm, f.SeatDeg, f.SeatPosDeg))
 	}
+	if g.DonorSwellPct != 0 || g.DonorSwellSecPct != 0 {
+		m.Events = append(m.Events, fmt.Sprintf("Spender beim Schnitt gequollen: Fläche %+.1f %% (Untergröße %.3f mm im Durchmesser), Sektor %.0f° bei %.0f° zusätzlich %+.1f %%",
+			g.DonorSwellPct, g.DonorSwellPct/100*g.DiamMm, g.DonorSwellSecDeg, g.DonorSwellSecPosDeg, g.DonorSwellSecPct))
+	}
 	if g.Torsion() || g.OversizeMm != 0 || g.HostOvalMm != 0 || g.DonorCutDeg != g.HostCutDeg || g.HostTiltDeg != 0 || g.Femto.Errors() {
 		m.Events = append(m.Events, fmt.Sprintf("Transplantatlage: Kardinalnähte 2/3/4 um %+.1f°/%+.1f°/%+.1f° versetzt, Verdrehung %+.1f° (max. %.2f mm am Rand); Überstand im Mittel %+.3f mm, max. %.3f mm; Schnittwinkel Spender/Empfänger %+.0f°/%+.0f°, Trepan gekippt %.0f°, max. Knick %.1f° (%d Elemente im Nahtstreifen ±%.2f mm)",
 			g.Card2Deg, g.Card3Deg, g.Card4Deg, g.TwistDeg, mxT, dm, mxD, g.DonorCutDeg, g.HostCutDeg, g.HostTiltDeg, mxK*180/math.Pi, nb, b))
@@ -491,6 +506,8 @@ func (m *Model) applyGraftStepped() error {
 		gs.Card4Deg *= f
 		gs.TwistDeg *= f
 		gs.OversizeMm *= f
+		gs.DonorSwellPct *= f
+		gs.DonorSwellSecPct *= f
 		gs.HostOvalMm *= f
 		gs.DonorCutDeg *= f
 		gs.HostCutDeg *= f

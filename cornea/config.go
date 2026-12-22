@@ -97,15 +97,21 @@ type Graft struct {
 	Card4Deg     float64 `json:"card4Deg"`     // Naht 4 (Soll +270°)
 	TwistDeg     float64 `json:"twistDeg"`     // gleichmäßige Verdrehung (Drehmoment der fortlaufenden Naht)
 	// Passung Spender/Empfänger
-	OversizeMm    float64  `json:"oversizeMm"`    // Spender- minus Empfängerdurchmesser (mm)
-	HostOvalMm    float64  `json:"hostOvalMm"`    // Empfängeröffnung oval: langer minus kurzer Durchmesser (mm)
-	HostOvalAxDeg float64  `json:"hostOvalAxDeg"` // Achse des langen Durchmessers (°)
-	DonorCutDeg   float64  `json:"donorCutDeg"`   // Schnittwinkel Spender (° gegen die Senkrechte, + = hinten weiter)
-	HostCutDeg    float64  `json:"hostCutDeg"`    // Schnittwinkel Empfänger (dto.)
-	HostTiltDeg   float64  `json:"hostTiltDeg"`   // Verkippung des Trepans beim Empfänger (°)
-	HostTiltAxDeg float64  `json:"hostTiltAxDeg"` // Richtung, in die der Trepan kippt (°)
-	Suture        PKSuture `json:"suture"`
-	Femto         PKFemto  `json:"femto"`
+	OversizeMm    float64 `json:"oversizeMm"`    // Spender- minus Empfängerdurchmesser (mm)
+	HostOvalMm    float64 `json:"hostOvalMm"`    // Empfängeröffnung oval: langer minus kurzer Durchmesser (mm)
+	HostOvalAxDeg float64 `json:"hostOvalAxDeg"` // Achse des langen Durchmessers (°)
+	DonorCutDeg   float64 `json:"donorCutDeg"`   // Schnittwinkel Spender (° gegen die Senkrechte, + = hinten weiter)
+	HostCutDeg    float64 `json:"hostCutDeg"`    // Schnittwinkel Empfänger (dto.)
+	HostTiltDeg   float64 `json:"hostTiltDeg"`   // Verkippung des Trepans beim Empfänger (°)
+	HostTiltAxDeg float64 `json:"hostTiltAxDeg"` // Richtung, in die der Trepan kippt (°)
+	// Spender beim Schneiden noch gequollen (unvollständig entquollen): Quellung in der Fläche (%), die nach dem
+	// Entquellen als Untergröße bleibt; zusätzlich ein Sektor stärker gequollen (z. B. Falten, Endothelschaden)
+	DonorSwellPct       float64  `json:"donorSwellPct"`       // gleichmäßige Flächenquellung beim Schnitt (%, linear)
+	DonorSwellSecPct    float64  `json:"donorSwellSecPct"`    // zusätzliche Quellung im Sektor (%)
+	DonorSwellSecDeg    float64  `json:"donorSwellSecDeg"`    // Breite des Sektors (°)
+	DonorSwellSecPosDeg float64  `json:"donorSwellSecPosDeg"` // Mitte des Sektors (°)
+	Suture              PKSuture `json:"suture"`
+	Femto               PKFemto  `json:"femto"`
 }
 
 // PKFemto: Trepanation mit dem Femtosekundenlaser (Stufenprofil) und ihre typischen Fehler.
@@ -195,6 +201,17 @@ func (g Graft) FemtoSeat(th float64) float64 {
 	return sectorWeight(th, f.SeatPosDeg, f.SeatDeg)
 }
 
+// DonorSwellSec: Gewicht der zusätzlichen Spenderquellung bei θ (0…1).
+func (g Graft) DonorSwellSec(th float64) float64 {
+	if g.DonorSwellSecPct == 0 || g.DonorSwellSecDeg <= 0 {
+		return 0
+	}
+	if g.DonorSwellSecDeg >= 360 {
+		return 1
+	}
+	return sectorWeight(th, g.DonorSwellSecPosDeg, g.DonorSwellSecDeg)
+}
+
 // sectorWeight: 1 im Sektor (Mitte pos, Breite width in °), cos²-Flanken über 10°, sonst 0.
 func sectorWeight(th, pos, width float64) float64 {
 	d2r := math.Pi / 180
@@ -235,7 +252,7 @@ func (g Graft) Torsion() bool {
 
 // Misfit: ist eine Fehllage oder Fehlpassung des Transplantats eingestellt?
 func (g Graft) Misfit() bool {
-	return g.Torsion() || (g.Enable && (g.Suture.Kind != "" || g.OversizeMm != 0 || g.HostOvalMm != 0 || g.DonorCutDeg != g.HostCutDeg || g.HostTiltDeg != 0 || g.Femto.Errors()))
+	return g.Torsion() || (g.Enable && (g.Suture.Kind != "" || g.OversizeMm != 0 || g.DonorSwellPct != 0 || g.DonorSwellSecPct != 0 || g.HostOvalMm != 0 || g.DonorCutDeg != g.HostCutDeg || g.HostTiltDeg != 0 || g.Femto.Errors()))
 }
 
 // CXL: Crosslinking-Protokoll.

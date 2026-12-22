@@ -976,3 +976,36 @@ func TestStufentiefe(t *testing.T) {
 		t.Fatalf("Stufe 0,1 mm im Sektor: Zylinder %.2f/%.2f/%.2f (mit Fäden %.2f) – erwartet unter 0,3 dpt", c60, m60, c90, s60)
 	}
 }
+
+// Spender beim Schnitt noch gequollen: gleichmäßig wie Untergröße (flacher, kein Zylinder), ein stärker gequollener
+// Sektor wie ein weiter geschnittener Sektor (Zylinder schon mit Fäden).
+func TestSpenderQuellung(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	run := func(u, s, deg float64) (dk, cs, cf float64) {
+		m, mp := build(t, func(c *cornea.Config) {
+			c.Graft.Enable, c.Graft.HostKC, c.Graft.DiamMm, c.Eye.CylD = true, false, 8, 0
+			c.Graft.Suture.Kind = "double"
+			c.Graft.DonorSwellPct, c.Graft.DonorSwellSecPct, c.Graft.DonorSwellSecDeg, c.Graft.DonorSwellSecPosDeg = u, s, deg, 90
+		})
+		A, B := Topography(m, m.X), Topography(mp, mp.X)
+		ma := mp.Clone()
+		ma.Md.Tendons = nil
+		x := fem.Copy(mp.X)
+		ma.Md.Solve(x, 80, 1e-6)
+		C := Topography(ma, x)
+		t.Logf("Fläche %.0f %%, Sektor %.0f %% über %.0f°: mit Fäden Zyl %.2f | nach Fadenzug ΔSimK %+.2f Zyl %.2f Irr %.2f",
+			u, s, deg, B.Cyl, (C.Ks+C.Kf-A.Ks-A.Kf)/2, C.Cyl, IrregRMS(C, 1.5))
+		return (C.Ks + C.Kf - A.Ks - A.Kf) / 2, B.Cyl, C.Cyl
+	}
+	k1, _, c1 := run(1, 0, 0)
+	_, s1, f1 := run(0, 1, 60)
+	_, s2, f2 := run(0, 2, 60)
+	if c1 > 0.05 || k1 > -0.3 {
+		t.Fatalf("gleichmäßig 1 %%: Zylinder %.2f, ΔSimK %+.2f – erwartet kein Zylinder, flacher", c1, k1)
+	}
+	if f1 < 1 || f2 < 1.7*f1 || s1 < 0.7*f1 || s2 < 0.7*f2 {
+		t.Fatalf("Sektor 1/2 %%: Zylinder nach Fadenzug %.2f/%.2f, mit Fäden %.2f/%.2f – erwartet mehrere dpt, etwa linear, schon mit Fäden", f1, f2, s1, s2)
+	}
+}
