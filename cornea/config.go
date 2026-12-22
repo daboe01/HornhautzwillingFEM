@@ -88,6 +88,17 @@ type Graft struct {
 	DonorCCTUm float64 `json:"donorCctUm"`
 	ScarFactor float64 `json:"scarFactor"` // Steifigkeit der Wundnarbe relativ (0–1)
 	HostKC     bool    `json:"hostKc"`     // Restkeratokonus im Wirtsrand (Konuseinstellungen)
+	// Transplantatlage: Versatz der Kardinalnähte am Wirt (° gegen die Soll-Lage; Naht 1 liegt definitionsgemäß richtig)
+	Card1AxisDeg float64 `json:"card1AxisDeg"` // Lage der 1. Kardinalnaht (°, 90 = 12 Uhr); Naht 2 gegenüber, 3 und 4 dazwischen
+	Card2Deg     float64 `json:"card2Deg"`     // Naht 2 (Soll +180°)
+	Card3Deg     float64 `json:"card3Deg"`     // Naht 3 (Soll +90°)
+	Card4Deg     float64 `json:"card4Deg"`     // Naht 4 (Soll +270°)
+	TwistDeg     float64 `json:"twistDeg"`     // gleichmäßige Verdrehung (Drehmoment der fortlaufenden Naht)
+}
+
+// Torsion: ist eine Fehllage des Transplantats eingestellt?
+func (g Graft) Torsion() bool {
+	return g.Enable && (g.Card2Deg != 0 || g.Card3Deg != 0 || g.Card4Deg != 0 || g.TwistDeg != 0)
 }
 
 // CXL: Crosslinking-Protokoll.
@@ -173,7 +184,7 @@ func Default() Config {
 			LimbusMm: 11.7, IOPMmHg: 15, AgeY: 35, Stiffness: 1},
 		Keratoconus: Keratoconus{Stage: 2, XMm: 0.4, YMm: -1.0, WidthMm: 1.3},
 		Edema:       Edema{StromaUm: 100},
-		Graft:       Graft{DiamMm: 7.5, DonorAgeY: 65, DonorCCTUm: 540, ScarFactor: 0.5, HostKC: true},
+		Graft:       Graft{DiamMm: 7.5, DonorAgeY: 65, DonorCCTUm: 540, ScarFactor: 0.5, HostKC: true, Card1AxisDeg: 90},
 		CXL:         CXL{Protocol: "dresden", ZoneMm: 9, CenterOnCone: true},
 		Refractive:  Refractive{Kind: "lasik", CorrD: -6, OZMm: 6.5, FlapUm: 110, FlapMm: 9, CapUm: 120},
 		Incisions:   Incisions{RadiusMm: 3.75, DepthPct: 85, ArcDeg: 60, AxisDeg: 90, Paired: true},

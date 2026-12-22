@@ -266,34 +266,39 @@ func (md *Model) SetRef(X []Vec) {
 		md.SlideX0 = Copy(X)
 	}
 	for t, tr := range md.M.Tris {
-		e := &md.El[t]
-		x0, x1, x2 := X[tr[0]], X[tr[1]], X[tr[2]]
-		d1, d2 := sub(x1, x0), sub(x2, x0)
-		L := norm(d1)
-		e1 := scale(d1, 1/L)
-		n := cross(d1, d2)
-		e.A0 = 0.5 * norm(n)
-		n = scale(n, 1/norm(n))
-		e2 := cross(n, e1)
-		// Dm = [[L, a],[0, b]]
-		a, b := dot(d2, e1), dot(d2, e2)
-		det := L * b
-		e.DmInv = [4]float64{1 / L, -a / det, 0, 1 / b}
-		for f := 0; f < 3; f++ {
-			g := e.FibG[f]
-			u, v := dot(g, e1), dot(g, e2)
-			l := math.Hypot(u, v)
-			if l < 1e-12 {
-				e.Fib[f] = [2]float64{1, 0}
-			} else {
-				e.Fib[f] = [2]float64{u / l, v / l}
-			}
-		}
+		md.ElemRef(t, X[tr[0]], X[tr[1]], X[tr[2]], md.El[t].FibG)
 	}
 	for h, hg := range md.M.Hinges {
 		md.Theta0[h] = dihedral(X[hg.O0], X[hg.O1], X[hg.E0], X[hg.E1])
 	}
 	md.UpdateBending()
+}
+
+// ElemRef setzt die spannungsfreie Form eines Elements aus drei Referenzpunkten (Faserrichtungen fibG global).
+// Damit lassen sich Eigendehnungen einzelner Elemente vorgeben (z. B. verdrehte Naht).
+func (md *Model) ElemRef(t int, x0, x1, x2 Vec, fibG [3]Vec) {
+	e := &md.El[t]
+	d1, d2 := sub(x1, x0), sub(x2, x0)
+	L := norm(d1)
+	e1 := scale(d1, 1/L)
+	n := cross(d1, d2)
+	e.A0 = 0.5 * norm(n)
+	n = scale(n, 1/norm(n))
+	e2 := cross(n, e1)
+	// Dm = [[L, a],[0, b]]
+	a, b := dot(d2, e1), dot(d2, e2)
+	det := L * b
+	e.DmInv = [4]float64{1 / L, -a / det, 0, 1 / b}
+	for f := 0; f < 3; f++ {
+		g := fibG[f]
+		u, v := dot(g, e1), dot(g, e2)
+		l := math.Hypot(u, v)
+		if l < 1e-12 {
+			e.Fib[f] = [2]float64{1, 0}
+		} else {
+			e.Fib[f] = [2]float64{u / l, v / l}
+		}
+	}
 }
 
 // UpdateBending setzt die Biegefedern aus den Elementsteifigkeiten (nach Materialänderungen aufrufen).

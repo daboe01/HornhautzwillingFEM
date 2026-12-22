@@ -43,6 +43,7 @@ type Model struct {
 	Mesh      *fem.Mesh
 	Md        *fem.Model
 	X         []fem.Vec // Gleichgewichtslage beim IOP
+	Ref       []fem.Vec // spannungsfreie Referenzlage (nach dem Prestress)
 	Target    []fem.Vec
 	AOff      []float64 // Vorderfläche über Mittelfläche (Referenz, mm), nach Abtrag
 	POff      []float64
@@ -408,6 +409,7 @@ func Build(cfg Config) (*Model, error) {
 	var x []fem.Vec
 	for it := 0; it < 8; it++ {
 		md.SetRef(X)
+		m.Ref = fem.Copy(X)
 		m.UpdateMaterial()
 		x = fem.Copy(m.Target)
 		if it == 0 {

@@ -198,6 +198,32 @@ im Wirtsrand“ bleibt die Konusschwächung außerhalb des Transplantats erhalte
 (z.\,B. $y=-3{,}6$\,mm), entwickelt sich im Verlauf das typische Rezidiv am Transplantatrand
 (Abbildung~\ref{abb:pkp}).
 
+\subsection{Transplantatlage: horizontale Torsion}
+Seitz, Langenbucher und Naumann nennen neben Dezentrierung und „vertical tilt“ die „horizontale Torsion“ durch
+asymmetrisch gesetzte Kardinalnähte als Ursache für hohen und unregelmäßigen Astigmatismus nach PKP; Orientierungszähne
+bei der Excimer-Trepanation sollen sie verhindern. Der Zwilling bildet sie so ab: Die erste Kardinalnaht liegt richtig,
+die Nähte 2 (gegenüber), 3 (+90°) und 4 (+270°) können am Wirt um einige Grad versetzt sein; zwischen den
+Kardinalnähten verteilt die fortlaufende Naht das Gewebe gleichmäßig, der Versatz $\varphi(\theta)$ ist dort linear
+(Modellannahme). Spender und Wirt bleiben für sich spannungsfrei; nur im Nahtstreifen ($\pm 0{,}75$\,mm um den Wundrand,
+halbe Stichlänge, Modellannahme) ist der Spenderteil gegen den Wirt um $\varphi$ gedreht vernäht. Die Wirkung erscheint
+wie ein Eingriff als Vergleich vor/nach.
+
+Ergebnisse (\texttt{TestTransplantatTorsion}, Wirt ohne Konus, 15\,mmHg):
+\begin{itemize}
+  \item Eine \textbf{gleichmäßige Verdrehung} des ganzen Transplantats (0,2\,mm am Rand) erzeugt 0,02\,dpt –
+        ein gedrehter Kreis bleibt ein Kreis. Das Drehmoment einer einfachen fortlaufenden Naht macht also keinen Zylinder.
+  \item \textbf{Eine versetzte Kardinalnaht} (0,1\,mm) erzeugt 1,7\,dpt schrägen Zylinder (45° zu den Kardinalnähten).
+        Die Wirkung ist linear: Nähte 3 und 4 gleichsinnig versetzt (das zweite Nahtpaar gegen das erste verdreht) 3,3\,dpt,
+        gegensinnig 0,1\,dpt Zylinder, dafür ein unregelmäßiger Kmax am Rand. Narbensteifigkeit (0,1–1) und Stichlänge
+        (0,5–1\,mm) ändern das um weniger als 15\,\%, der Augendruck (10–25\,mmHg) um etwa 20\,\%.
+  \item \textbf{Durchmesser:} Bei gleichem Versatz in mm ist die Wirkung bei 6,5 und 8,5\,mm gleich (1,6 / 1,6\,dpt je 0,1\,mm).
+        Ist der Fehler ein Winkel (gleiche Gradzahl), wirkt er bei großen Transplantaten sogar stärker. Die Torsion erklärt
+        damit Streuung, aber nicht den stärkeren Astigmatismus kleiner Transplantate.
+  \item \textbf{Streuung:} Der induzierte Zylinder ist etwa $16{,}6\,\text{dpt/mm}\cdot(e_2 - e_3 - e_4)$. Mit zufälligen
+        Fehlern der Nähte 2–4 (Standardabweichung 0,05 / 0,1\,mm, Monte-Carlo) liegt er im Mittel bei 1,1 / 2,3\,dpt,
+        bei 10\,\% der Augen über 2,4 / 4,7\,dpt – in der Größenordnung der klinischen Streuung nach PKP.
+\end{itemize}
+
 \section{Hornhautödem}
 Bei Endothelinsuffizienz (Fuchs-Dystrophie, Dekompensation, nach Operation) quillt das Stroma. Unter
 \ui{Erkrankungen} → \ui{Hornhautödem} wird die Zunahme der Stromadicke eingegeben; die zentrale Dicke im Reiter
@@ -485,11 +511,12 @@ Keratokonus, LASIK mit PTA 42\,\% und ein Restkonus im Wirtsrand fortschreiten.
 Die Tests stehen in \texttt{sim/physics\_test.go}; \texttt{go test ./...} rechnet alle, mit \texttt{-short} werden die langen übersprungen. Die empirischen Konstanten lassen sich mit
 \texttt{HHZ\_KALIBRIERUNG=1 go test -run Kalibrierung -v ./sim} neu bestimmen (\texttt{calibration\_test.go}).
 
-\begin{center}\small
-\begin{tabularx}{\linewidth}{L{4.2cm}XL{3.4cm}}
+{\small
+\begin{longtable}{L{4.2cm}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-7.6cm-6\tabcolsep\relax}L{3.4cm}}
 \toprule
 Prüfung (Test) & Modell & Referenz \\
 \midrule
+\endhead
 CXL ELZA-PACE am Keratokonus\newline{\scriptsize\texttt{TestCXLFrigelli}} & ΔKmaxZonalMean3 $-1{,}14$\,dpt & klinisch $-1{,}50$ bis $-1{,}76$, FEM $-1{,}57$ bis $-1{,}91$ (Frigelli 2026) \\
 Standard gegen ELZA\newline{\scriptsize\texttt{TestCXLStandardVs\-Individualisiert}} & $-0{,}79$ / $-1{,}50$\,dpt; außerhalb des Konus $-0{,}65$ / $-0{,}05$\,dpt; ELZA 13/20\,mmHg $-1{,}38$/$-1{,}72$ & FEM $-0{,}56$ / $-1{,}51$; $-0{,}71$ / $+1{,}18$; $-1{,}72$/$-2{,}12$ (IOVS 2025) \\
 Protokolle\newline{\scriptsize\texttt{TestCXLProtokolle}} & Steifigkeit ×9,4 / ×6,5 / ×3,3; ΔZM3 $-1{,}06$ / $-1{,}09$ / $-0{,}85$\,dpt (Dextran/Dresden/30\,mW) & Reihenfolge wie ΔE$_\text{HZ}$ (Lohmüller 2025) \\
@@ -498,6 +525,7 @@ Descemet-Falten\newline{\scriptsize\texttt{TestDescemetFalten}} & 1194\,µm ohne
 Ödem, Spenderhornhäute\newline{\scriptsize\texttt{TestGATNeuburger}} & 10–50\,mmHg → 10,8 / 17,5 / 23,7 / 29,4 / 34,7\,mmHg & 10,4 / 16,5 / 21,9 / 29,8 / 35,1 (Neuburger 2013) \\
 Hydratation\newline{\scriptsize\texttt{TestCXLHydratation}} & 470\,µm CCT: Warnung bei Dextran (×0,77), nicht bei HPMC & Lohmüller 2025 Tab.~4 \\
 Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 13,8; 650: 17,2\,mmHg (0,17\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
+Transplantatlage\newline{\scriptsize\texttt{TestTransplantatTorsion}} & Verdrehung 0,02\,dpt; eine Kardinalnaht 0,1\,mm: 1,7\,dpt; Paar 3,3; Ø 6,5/8,5: 1,6/1,6\,dpt & horizontale Torsion als Astigmatismusursache (Seitz 2005) \\
 Goldmann gegen intrakameral\newline{\scriptsize\texttt{TestGATFeltgen}} & 450–710\,µm, 19,5\,mmHg: Fehler $-0{,}9$ … $+3{,}3$\,mmHg, Steigung 16\,mmHg/mm & 3,8\,mmHg/mm, KI $-16$ … $+24$ (Feltgen 2001) \\
 Corvis Normalauge\newline{\scriptsize\texttt{TestCorvisVorNachCXL}} & A1 7,56\,ms, A2 21,7\,ms, DA 1,05\,mm & 7,44 / 21,76\,ms, 1,03\,mm (Li 2022) \\
 Corvis vor/nach CXL & A1 7,44 → 8,69\,ms, DA 1,14 → 0,91\,mm, Radius 3,6 → 5,9\,mm & steifere Antwort \\
@@ -510,8 +538,8 @@ Druckreihe\newline{\scriptsize\texttt{TestDruckreihe}} & Schnitte: Δ Zylinder $
 Verlauf\newline{\scriptsize\texttt{TestVerlauf}} & KC Kmax 50,2 → 54,7\,dpt/5\,J., mit CXL 0; LASIK PTA 29\,\% stabil, PTA 42\,\% 416 → 298\,µm & Richtung \\
 Rezidiv\newline{\scriptsize\texttt{TestRezidivTransplantatrand}} & Kmax am Rand 47,2 → 55,1\,dpt in 8\,J. & Richtung \\
 \bottomrule
-\end{tabularx}
-\end{center}
+\end{longtable}
+}
 
 % =====================================================================================
 \chapter{Konventionen}
@@ -546,6 +574,8 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
         von CXL und Keratokonus (vernetzte Hornhaut ex vivo: kürzer und stärker, Kling 2014; Frigelli 2026). Das langsame
         Glied ist nur an Nanoindentation von Spenderhornhäuten (75–83 Jahre) angepasst; die Ratenabhängigkeit im
         Inflationsversuch bleibt unter Whitford 2018, die Kriechabnahme nach CXL unter Lohmüller 2025.
+  \item Transplantatlage: nur vier Kardinalnähte mit linearer Gewebeverteilung dazwischen; Fehler einzelner Stiche der
+        fortlaufenden Naht, Nahtlockerung und Umbau der Narbe fehlen. Die Größe der Nahtfehler in mm ist nicht gemessen.
   \item Die Lamellenkopplung ($D \propto t$) ist eine Modell\-annahme, abgestimmt an der Dicken\-abhängigkeit der
         Tonometrie (Feltgen 2001, Joda 2016), nicht an einer direkten Messung der Biegesteifigkeit.
   \item Ödem: Nachgiebigkeit in der Dicke sind Modellannahmen, abgestimmt an zwei
@@ -566,6 +596,9 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
 \item Whitford C, Movchan NV, Studer H, Elsheikh A. A viscoelastic anisotropic hyperelastic constitutive model of the human cornea. Biomech Model Mechanobiol 2018;17:19--29. doi:10.1007/s10237-017-0942-2
 \item Holzapfel GA, Gasser TC. A viscoelastic model for fiber-reinforced composites at finite strains: continuum basis, computational aspects and applications. Comput Methods Appl Mech Eng 2001;190:4379--4403. doi:10.1016/S0045-7825(00)00323-6
 \item Kontadakis GA, Pennos A, Pentari I, et al. Accuracy of dynamic contour tonometry, Goldmann applanation tonometry, and Tono-Pen XL in edematous corneas. Ther Adv Ophthalmol 2020;12. doi:10.1177/\allowbreak 2515841420923190
+\item Langenbucher A, Seitz B, Kus MM, Vilchis E, Naumann GO. Regularität der Hornhauttopographie nach perforierender Keratoplastik – Vergleich zwischen nichtmechanischer (Excimerlaser 193 nm) und mechanischer Trepanation. Klin Monbl Augenheilkd 1996;208:450--458. doi:10.1055/s-2008-1035263
+\item Behrens A, Seitz B, Küchle M, et al. „Orientation teeth“ in non-mechanical laser corneal trephination for penetrating keratoplasty. Br J Ophthalmol 1999;83:1008--1012. doi:10.1136/bjo.83.9.1008
+\item Seitz B, Langenbucher A, Naumann GOH. Die perforierende Keratoplastik. Eine 100-jährige Erfolgsgeschichte. Ophthalmologe 2005;102:1128--1136. doi:10.1007/s00347-005-1291-6
 \item Neuburger M, Maier P, Böhringer D, Reinhard T, Jordan JF. The impact of corneal edema on intraocular pressure measurements using Goldmann applanation tonometry, Tono-Pen XL, iCare, and ORA: an in vitro model. J Glaucoma 2013;22:584--590. doi:10.1097/IJG.0b013e31824cef11
 \item Whitacre MM, Stein R. Sources of error with use of Goldmann-type tonometers. Surv Ophthalmol 1993;38:1--30. doi:10.1016/0039-6257(93)90053-a
 \item Hatami-Marbini H, Rahimi A. Evaluation of hydration effects on tensile properties of bovine corneas. J Cataract Refract Surg 2015;41:644--651. doi:10.1016/j.jcrs.2014.07.029

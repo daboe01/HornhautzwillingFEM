@@ -31,6 +31,9 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
 - **Hydratation während CXL** (Frigelli et al., Sci Rep 2024; Lohmüller 2025): geschätzte Stromadicke unter der
   Riboflavinlösung mit Warnung, wenn Dextran sie unter 400 µm drückt; Hinweis auf die erst nach ≈ 10 min einsetzende
   Verdichtung bei sehr kurzen Protokollen.
+- **Transplantatlage nach PKP:** Versatz einzelner Kardinalnähte („horizontale Torsion“): 0,1 mm erzeugen etwa
+  1,7 dpt schrägen Zylinder, unabhängig vom Durchmesser; eine gleichmäßige Verdrehung des ganzen Transplantats
+  erzeugt keinen Zylinder.
 - **Augendruck und Hornhautdicke:** Goldmann-Applanation als Kontaktrechnung (Tränenfilm, Druck-Volumen-Kopplung):
   450 µm → 13,8, 520 µm → 15,0, 650 µm → 17,2 mmHg bei wahren 15 mmHg (0,17 mmHg/10 µm; gegen intrakameral gemessenen
   Druck fanden Feltgen et al. 2001 0,04, KI −0,16 … +0,24). Corvis-IOPnct steigt um 2,4 mmHg/100 µm (klinisch 3,06),

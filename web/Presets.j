@@ -33,6 +33,8 @@ function AZPresets()
         ["Hornhautödem: Goldmann-Druckreihe 10–40 mmHg (dann „Druckreihe rechnen“)", function(c) { c.eye.ageY = 70; c.edema.enable = true; c.edema.stromaUm = 150; c.measure.corvis = false; c.measure.ni = false; c.series.fromMmHg = 10; c.series.toMmHg = 40; c.series.mode = "rebuild"; }],
         ["Organkultur: Hornhaut ≈ 1190 µm ohne Augendruck – Descemet-Falten", function(c) { c.eye.ageY = 75; c.edema.enable = true; c.edema.stromaUm = 650; c.edema.organCulture = true; c.measure.gat = false; c.measure.corvis = false; c.measure.ni = false; }],
         ["PKP mit Restkonus: Rezidiv am Transplantatrand (10 J.)", function(c) { c.graft.enable = true; c.keratoconus.stage = 3; c.keratoconus.xMm = 0; c.keratoconus.yMm = -3.6; c.keratoconus.widthMm = 1.2; c.progression.enable = true; c.progression.years = 10; }],
+        ["PKP 7,5 mm: Kardinalnähte 3 und 4 um 0,1 mm verdreht (horizontale Torsion)", function(c) { c.graft.enable = true; c.graft.hostKc = false; c.graft.card3Deg = 1.5; c.graft.card4Deg = 1.5; c.measure.corvis = false; c.measure.ni = false; }],
+        ["PKP 7,5 mm: ganzes Transplantat um 3° verdreht (kein Zylinder)", function(c) { c.graft.enable = true; c.graft.hostKc = false; c.graft.twistDeg = 3; c.measure.corvis = false; c.measure.ni = false; }],
         ["PKP mit Restkonus + CXL des Wirtsrands (10 J.)", function(c) { c.graft.enable = true; c.keratoconus.stage = 3; c.keratoconus.xMm = 0; c.keratoconus.yMm = -3.6; c.keratoconus.widthMm = 1.2; c.cxl.enable = true; c.cxl.zoneMm = 6; c.progression.enable = true; c.progression.years = 10; }]
     ];
 }

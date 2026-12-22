@@ -499,3 +499,45 @@ func TestGATFeltgen(t *testing.T) {
 		t.Fatal("Dickenabhängigkeit außerhalb des Konfidenzintervalls von Feltgen 2001")
 	}
 }
+
+// Transplantatlage: Eine gleichmäßige Verdrehung des Spenders erzeugt aus Symmetriegründen keinen Zylinder.
+// Ein Versatz einzelner Kardinalnähte (horizontale Torsion nach Seitz) erzeugt einen schrägen Zylinder,
+// linear im Versatz, bei festem Versatz in mm kaum abhängig vom Transplantatdurchmesser.
+func TestTransplantatTorsion(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	jv := func(T *Topo) (float64, float64) {
+		ax := T.Axis * math.Pi / 180
+		return T.Cyl * math.Cos(2*ax), T.Cyl * math.Sin(2*ax)
+	}
+	ind := func(d float64, f func(g *cornea.Graft, deg float64)) float64 {
+		m, mp := build(t, func(c *cornea.Config) {
+			c.Graft.Enable, c.Graft.HostKC, c.Graft.DiamMm = true, false, d
+			f(&c.Graft, 0.1/(d/2)*180/math.Pi) // 0,1 mm am Rand
+		})
+		A, B := Topography(m, m.X), Topography(mp, mp.X)
+		a0, a1 := jv(A)
+		b0, b1 := jv(B)
+		return math.Hypot(b0-a0, b1-a1)
+	}
+	tw := ind(7.5, func(g *cornea.Graft, e float64) { g.TwistDeg = 2 * e })
+	one := ind(7.5, func(g *cornea.Graft, e float64) { g.Card2Deg = e })
+	pair := ind(7.5, func(g *cornea.Graft, e float64) { g.Card3Deg, g.Card4Deg = e, e })
+	anti := ind(7.5, func(g *cornea.Graft, e float64) { g.Card3Deg, g.Card4Deg = e, -e })
+	small := ind(6.5, func(g *cornea.Graft, e float64) { g.Card2Deg = e })
+	large := ind(8.5, func(g *cornea.Graft, e float64) { g.Card2Deg = e })
+	t.Logf("Verdrehung 0,2 mm: %.2f; Naht 2 0,1 mm: %.2f; Paar 3+4: %.2f; 3/−4: %.2f; Ø 6,5/8,5: %.2f/%.2f dpt", tw, one, pair, anti, small, large)
+	if tw > 0.1 {
+		t.Fatalf("gleichmäßige Verdrehung erzeugt %.2f dpt Zylinder – erwartet ≈ 0", tw)
+	}
+	if one < 0.8 || one > 3 {
+		t.Fatalf("Naht 2 um 0,1 mm versetzt: %.2f dpt induzierter Zylinder – erwartet 1–3", one)
+	}
+	if math.Abs(pair/one-2) > 0.3 || anti > 0.3*one {
+		t.Fatalf("Überlagerung: Paar %.2f (erwartet ≈ 2 × %.2f), gegenläufig %.2f (erwartet klein)", pair, one, anti)
+	}
+	if math.Abs(small/large-1) > 0.2 {
+		t.Fatalf("Durchmesser 6,5/8,5 mm bei gleichem Versatz in mm: %.2f/%.2f dpt – erwartet ähnlich", small, large)
+	}
+}

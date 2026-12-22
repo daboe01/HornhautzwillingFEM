@@ -15,7 +15,7 @@ var SutureK = 0.6
 
 // HasInterventions: ist mindestens ein Eingriff aktiv?
 func (c Config) HasInterventions() bool {
-	return c.CXL.Enable || c.Refractive.Enable || c.Incisions.Enable || c.Sutures.Enable
+	return c.CXL.Enable || c.Refractive.Enable || c.Incisions.Enable || c.Sutures.Enable || c.Graft.Torsion()
 }
 
 // ablation: myoper Abtrag (mm) am Radius r. Zentrale Krümmungsänderung wie nach Munnerlyn
@@ -39,6 +39,9 @@ func (m *Model) ApplyInterventions() error {
 	c := m.Cfg
 	if !c.HasInterventions() {
 		return nil
+	}
+	if c.Graft.Torsion() {
+		m.applyGraftTorsion()
 	}
 	if c.Refractive.Enable {
 		m.applyRefractive()
@@ -211,6 +214,67 @@ func (m *Model) applySutures() {
 	}
 	m.Events = append(m.Events, fmt.Sprintf("Kompressionsnähte: %d × %d bei %.0f°%s, %.1f–%.1f mm, Verkürzung %.0f µm",
 		len(axes), cnt, s.AxisDeg, map[bool]string{true: " und gegenüber", false: ""}[s.Paired], s.RInMm, s.ROutMm, s.TightenUm))
+}
+
+// GraftBiteMm: halbe Stichlänge der Transplantatnaht (mm je Wundseite). In diesem Streifen wird der
+// Versatz zwischen Spender und Wirt aufgenommen (Modellannahme).
+var GraftBiteMm = 0.75
+
+// GraftSlip: Winkelversatz φ(θ) (rad) zwischen Spender und Wirt am Wundrand. Zwischen den Kardinalnähten
+// verteilt die fortlaufende Naht das Gewebe gleichmäßig, φ ist dort linear (Modellannahme).
+func (g Graft) GraftSlip(th float64) float64 {
+	a := g.Card1AxisDeg * math.Pi / 180
+	e := [5]float64{0, g.Card3Deg, g.Card2Deg, g.Card4Deg, 0} // bei a, a+90°, a+180°, a+270°, a+360°
+	u := math.Mod(th-a, 2*math.Pi)
+	if u < 0 {
+		u += 2 * math.Pi
+	}
+	k := int(u / (math.Pi / 2))
+	if k > 3 {
+		k = 3
+	}
+	f := u/(math.Pi/2) - float64(k)
+	return ((1-f)*e[k] + f*e[k+1] + g.TwistDeg) * math.Pi / 180
+}
+
+// applyGraftTorsion: Spender und Wirt sind um φ(θ) gegeneinander versetzt vernäht. Im Nahtstreifen
+// (±GraftBiteMm um den Wundrand) bekommt jedes Element eine spannungsfreie Form, in der der Spenderteil
+// um φ gegen den Wirt gedreht ist; Spender und Wirt außerhalb bleiben unverändert.
+func (m *Model) applyGraftTorsion() {
+	g := m.Cfg.Graft
+	R := g.DiamMm / 2
+	b := GraftBiteMm
+	rot := func(v fem.Vec, a float64) fem.Vec {
+		c, s := math.Cos(a), math.Sin(a)
+		return fem.Vec{c*v[0] - s*v[1], s*v[0] + c*v[1], v[2]}
+	}
+	sw := func(i int) float64 {
+		r := math.Hypot(m.Mesh.XY[i][0], m.Mesh.XY[i][1])
+		return math.Max(0, math.Min(1, (R+b-r)/(2*b)))
+	}
+	n, mx := 0, 0.0
+	for t, tr := range m.Mesh.Tris {
+		cx, cy := m.Centroid(t)
+		if math.Abs(math.Hypot(cx, cy)-R) > b+0.2 {
+			continue
+		}
+		ph := g.GraftSlip(math.Atan2(cy, cx))
+		mx = math.Max(mx, math.Abs(ph))
+		var p [3]fem.Vec
+		for k := 0; k < 3; k++ {
+			p[k] = rot(m.Ref[tr[k]], ph*sw(tr[k]))
+		}
+		el := m.Md.El[t]
+		var fg [3]fem.Vec
+		sm := (sw(tr[0]) + sw(tr[1]) + sw(tr[2])) / 3
+		for f := 0; f < 3; f++ {
+			fg[f] = rot(el.FibG[f], ph*sm)
+		}
+		m.Md.ElemRef(t, p[0], p[1], p[2], fg)
+		n++
+	}
+	m.Events = append(m.Events, fmt.Sprintf("Transplantatlage: Kardinalnähte 2/3/4 um %+.1f°/%+.1f°/%+.1f° versetzt (%.2f/%.2f/%.2f mm am Rand), Verdrehung %+.1f°, max. Versatz %.2f mm (%d Elemente im Nahtstreifen ±%.2f mm)",
+		g.Card2Deg, g.Card3Deg, g.Card4Deg, g.Card2Deg*math.Pi/180*R, g.Card3Deg*math.Pi/180*R, g.Card4Deg*math.Pi/180*R, g.TwistDeg, mx*R, n, b))
 }
 
 // CXLCenter liefert das Zentrum der Behandlung.
