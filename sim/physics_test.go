@@ -1148,3 +1148,37 @@ func TestQuellfeld(t *testing.T) {
 		t.Fatalf("Exzision: dezentriert %.2f, Schere %.2f, zwei Scherenschnitte %.2f dpt", dez, s1, s2)
 	}
 }
+
+// Spender mit Descemet-Falten geschnitten: Das Stroma quillt nur in der Dicke, die Hinterfläche ist beim Schnitt um c
+// gestaucht. Nach dem Entquellen ist der Spender hinten um c·R weiter, vorn gleich (Mittel c·R/2, Winkel atan(c·R/t)).
+func TestFaltenSchnitt(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	const tw = 0.6 // Wunddicke (mm)
+	run := func(name string, f func(g *cornea.Graft)) (cs, cf float64) {
+		_, mp := build(t, func(c *cornea.Config) {
+			c.Graft.Enable, c.Graft.HostKC, c.Graft.DiamMm, c.Eye.CylD = true, false, 8, 0
+			c.Graft.Suture.Kind = "double"
+			c.Graft.Femto.Profile, c.Graft.Femto.PostMm, c.Graft.Femto.ManualPosDeg = "tophat", 9, 90
+			f(&c.Graft)
+		})
+		ma := mp.Clone()
+		ma.Md.Tendons = nil
+		x := fem.Copy(mp.X)
+		ma.Md.Solve(x, 80, 1e-6)
+		cs, cf = Topography(mp, mp.X).Cyl, Topography(ma, x).Cyl
+		t.Logf("%-16s mit Fäden Zyl %.2f | nach Fadenzug %.2f", name, cs, cf)
+		return
+	}
+	c := 0.02
+	gp, al := c*4/2, math.Atan(c*4/tw)*180/math.Pi
+	_, r := run("rundum 2 %", func(g *cornea.Graft) { g.DonorCutDeg = al })
+	_, s := run("Sektor 60° 2 %", func(g *cornea.Graft) {
+		g.Femto.ManualDeg, g.Femto.ManualGapMm, g.Femto.ManualCutDeg = 60, -gp, -al
+	})
+	o0, o := run("oval 2 %", func(g *cornea.Graft) { g.HostOvalMm, g.HostOvalAxDeg = 2*gp, 0 })
+	if r > 0.05 || o < 0.5 || o > 1.5 || s < 1.2 || s > 3 || o < o0 {
+		t.Fatalf("Falten beim Schnitt: rundum %.2f, Sektor %.2f, oval %.2f → %.2f dpt", r, s, o0, o)
+	}
+}

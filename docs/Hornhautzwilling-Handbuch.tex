@@ -391,6 +391,16 @@ Dezentrierung verschiebt die Quellung nur zu einer Seite ($\cos\theta$) und gibt
 Trepanationsrand in zwei Uhrzeiten (3\,\% lateral), so gibt der Tophat mit seiner doppelten Schnittfläche 0,9 statt
 0,5\,dpt (früh) bzw. 1,75 statt 1,2\,dpt (später).
 
+\textbf{Schnitt bei Descemet-Falten} (\texttt{TestFaltenSchnitt}): Falten entstehen, weil das Stroma in die Dicke quillt und
+die Hinterfläche kleiner wird (Abschnitt Descemet-Falten); würde es ebenso stark in der Fläche quellen, wäre die Membran
+gespannt. Sie sprechen damit gegen eine nennenswerte laterale Quellung; die Werte aus \texttt{TestSpenderQuellung} und
+\texttt{TestQuellfeld} sind als Obergrenze zu lesen. Der Schnitt wird trotzdem ungenau: Ist die Hinterfläche beim
+senkrechten Schnitt um $c$ gestaucht, ist der Spender nach dem Entquellen hinten um $c\,R$ weiter, vorn gleich (Mittel
+$c\,R/2$, Winkel $\arctan(c\,R/t)$). Rundum gleich ergibt das keinen Zylinder. Ist die Stauchung zwischen zwei
+Meridianen um 1 / 2 / 4\,\% verschieden, folgen nach dem Fadenzug 0,5 / 0,9 / 1,8\,dpt (mit Fäden 0,3 / 0,5 / 1,0\,dpt),
+in einem Sektor von zwei Uhrzeiten 1,1 / 2,1 / 4,1\,dpt. Ein Prozent Stauchung entspricht etwa 45\,µm Dickenquellung
+(1,6\,\% bei $+71$\,µm, \texttt{TestDescemetFalten}).
+
 \textbf{Lamelläres Interface beim Tophat} (\texttt{TestInterfaceSektor}): Zwischen hinterem Flansch und Wirtsstufe
 (4,0–4,5\,mm Radius) liegt eine große lamelläre Fläche, die schlecht verheilen kann. Ungebundene Lamellen tragen Zug,
 aber kaum Biegung; im Modell wird nach dem Fadenzug die Biegesteifigkeit des Bands herabgesetzt (×0,25 rundum oder
