@@ -94,11 +94,41 @@ type Graft struct {
 	Card3Deg     float64 `json:"card3Deg"`     // Naht 3 (Soll +90°)
 	Card4Deg     float64 `json:"card4Deg"`     // Naht 4 (Soll +270°)
 	TwistDeg     float64 `json:"twistDeg"`     // gleichmäßige Verdrehung (Drehmoment der fortlaufenden Naht)
+	// Passung Spender/Empfänger
+	OversizeMm    float64  `json:"oversizeMm"`    // Spender- minus Empfängerdurchmesser (mm)
+	HostOvalMm    float64  `json:"hostOvalMm"`    // Empfängeröffnung oval: langer minus kurzer Durchmesser (mm)
+	HostOvalAxDeg float64  `json:"hostOvalAxDeg"` // Achse des langen Durchmessers (°)
+	DonorCutDeg   float64  `json:"donorCutDeg"`   // Schnittwinkel Spender (° gegen die Senkrechte, + = hinten weiter)
+	HostCutDeg    float64  `json:"hostCutDeg"`    // Schnittwinkel Empfänger (dto.)
+	HostTiltDeg   float64  `json:"hostTiltDeg"`   // Verkippung des Trepans beim Empfänger (°)
+	HostTiltAxDeg float64  `json:"hostTiltAxDeg"` // Richtung, in die der Trepan kippt (°)
+	Suture        PKSuture `json:"suture"`
 }
 
-// Torsion: ist eine Fehllage des Transplantats eingestellt?
+// PKSuture: Naht des Transplantats als einzelne Stiche mit fester Fadenspannung.
+type PKSuture struct {
+	Kind       string  `json:"kind"`         // "" (ohne), running, double (Hoffmann), interrupted
+	Bites      float64 `json:"bites"`        // Stiche je Faden
+	DonorMm    float64 `json:"donorMm"`      // Einstich im Spender: Abstand vom Wundrand (mm)
+	HostMm     float64 `json:"hostMm"`       // Ausstich im Wirt: Abstand vom Wundrand (mm)
+	DepthPct   float64 `json:"depthPct"`     // Stichtiefe (% der Dicke von vorn)
+	TensionG   float64 `json:"tensionG"`     // Fadenspannung (g)
+	ObliqueDeg float64 `json:"obliqueDeg"`   // Schrägung jedes Stichs (°, Kreuzstich)
+	SDPosDeg   float64 `json:"sdPosDeg"`     // Streuung: Stichposition (°)
+	SDLenMm    float64 `json:"sdLenMm"`      // Streuung: Abstand vom Wundrand (mm, je Seite)
+	SDDepthPct float64 `json:"sdDepthPct"`   // Streuung: Stichtiefe (%-Punkte)
+	SDTension  float64 `json:"sdTensionPct"` // Streuung: Spannung (%, nur Einzelknüpfnähte)
+	Seed       float64 `json:"seed"`         // Zufallszahl (0 = jedes Mal neu)
+}
+
+// Torsion: ist eine Fehllage der Kardinalnähte eingestellt?
 func (g Graft) Torsion() bool {
 	return g.Enable && (g.Card2Deg != 0 || g.Card3Deg != 0 || g.Card4Deg != 0 || g.TwistDeg != 0)
+}
+
+// Misfit: ist eine Fehllage oder Fehlpassung des Transplantats eingestellt?
+func (g Graft) Misfit() bool {
+	return g.Torsion() || (g.Enable && (g.Suture.Kind != "" || g.OversizeMm != 0 || g.HostOvalMm != 0 || g.DonorCutDeg != g.HostCutDeg || g.HostTiltDeg != 0))
 }
 
 // CXL: Crosslinking-Protokoll.
@@ -184,7 +214,8 @@ func Default() Config {
 			LimbusMm: 11.7, IOPMmHg: 15, AgeY: 35, Stiffness: 1},
 		Keratoconus: Keratoconus{Stage: 2, XMm: 0.4, YMm: -1.0, WidthMm: 1.3},
 		Edema:       Edema{StromaUm: 100},
-		Graft:       Graft{DiamMm: 7.5, DonorAgeY: 65, DonorCCTUm: 540, ScarFactor: 0.5, HostKC: true, Card1AxisDeg: 90},
+		Graft: Graft{DiamMm: 7.5, DonorAgeY: 65, DonorCCTUm: 540, ScarFactor: 0.5, HostKC: true, Card1AxisDeg: 90,
+			Suture: PKSuture{Bites: 8, DonorMm: 1.0, HostMm: 1.0, DepthPct: 80, TensionG: 0.5, ObliqueDeg: 15, Seed: 1}},
 		CXL:         CXL{Protocol: "dresden", ZoneMm: 9, CenterOnCone: true},
 		Refractive:  Refractive{Kind: "lasik", CorrD: -6, OZMm: 6.5, FlapUm: 110, FlapMm: 9, CapUm: 120},
 		Incisions:   Incisions{RadiusMm: 3.75, DepthPct: 85, ArcDeg: 60, AxisDeg: 90, Paired: true},

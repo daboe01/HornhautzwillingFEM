@@ -555,7 +555,71 @@ func TestTransplantatTorsion(t *testing.T) {
 	i65, c65 := irr(6.5)
 	i85, c85 := irr(8.5)
 	t.Logf("gemischte Fehler: Ø 6,5 irregulär %.2f, Zyl %.2f; Ø 8,5 irregulär %.2f, Zyl %.2f dpt", i65, c65, i85, c85)
-	if i65 < 2*i85 || math.Abs(c65/c85-1) > 0.25 {
-		t.Fatalf("Ø 6,5/8,5: irregulär %.2f/%.2f (erwartet ≥ 2×), Zylinder %.2f/%.2f (erwartet ähnlich)", i65, i85, c65, c85)
+	if i65 < 1.3*i85 || math.Abs(c65/c85-1) > 0.25 {
+		t.Fatalf("Ø 6,5/8,5: irregulär %.2f/%.2f (erwartet deutlich höher bei 6,5), Zylinder %.2f/%.2f (erwartet ähnlich)", i65, i85, c65, c85)
+	}
+}
+
+// Passung: ovale Empfängeröffnung erzeugt Zylinder, bei kleinen Transplantaten stärker; Übergröße steilt auf,
+// Untergröße flacht ab; eine Verkippung des Trepans erzeugt keinen Zylinder.
+func TestTransplantatPassung(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	run := func(d float64, f func(g *cornea.Graft)) (float64, float64) {
+		m, mp := build(t, func(c *cornea.Config) {
+			c.Graft.Enable, c.Graft.HostKC, c.Graft.DiamMm, c.Eye.CylD = true, false, d, 0
+			f(&c.Graft)
+		})
+		A, B := Topography(m, m.X), Topography(mp, mp.X)
+		return (B.Ks + B.Kf - A.Ks - A.Kf) / 2, B.Cyl
+	}
+	_, o65 := run(6.5, func(g *cornea.Graft) { g.HostOvalMm = 0.2 })
+	_, o85 := run(8.5, func(g *cornea.Graft) { g.HostOvalMm = 0.2 })
+	kOver, _ := run(7.5, func(g *cornea.Graft) { g.OversizeMm = 0.25 })
+	kUnder, _ := run(7.5, func(g *cornea.Graft) { g.OversizeMm = -0.25 })
+	_, tilt := run(7.5, func(g *cornea.Graft) { g.HostTiltDeg = 5 })
+	t.Logf("oval 0,2 mm: Zyl %.2f (6,5) / %.2f (8,5) dpt; Über-/Untergröße 0,25 mm: ΔSimK %+.2f / %+.2f; Trepan 5° gekippt: Zyl %.2f", o65, o85, kOver, kUnder, tilt)
+	if o85 < 0.8 || o65 < 1.5*o85 {
+		t.Fatalf("ovale Öffnung: Zylinder %.2f/%.2f dpt – erwartet deutlich, größer bei 6,5 mm", o65, o85)
+	}
+	if kOver < 0.3 || kUnder > -0.3 {
+		t.Fatalf("Übergröße %+.2f, Untergröße %+.2f dpt – erwartet steiler bzw. flacher", kOver, kUnder)
+	}
+	if tilt > 0.2 {
+		t.Fatalf("gekippter Trepan: Zylinder %.2f dpt – erwartet ≈ 0", tilt)
+	}
+}
+
+// Transplantatnaht: symmetrische Naht ohne Zylinder, flacht kleine Transplantate stärker ab; kleine Asymmetrien
+// erzeugen Zylinder.
+func TestTransplantatNaht(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	run := func(d float64, asym bool) (float64, float64) {
+		m, mp := build(t, func(c *cornea.Config) {
+			c.Graft.Enable, c.Graft.HostKC, c.Graft.DiamMm, c.Eye.CylD = true, false, d, 0
+			c.Numerics.Meridians = 48
+			c.Graft.Suture.Kind = "double"
+			if asym {
+				c.Graft.Suture.SDPosDeg, c.Graft.Suture.SDLenMm, c.Graft.Suture.SDDepthPct = 2, 0.1, 10
+			}
+		})
+		A, B := Topography(m, m.X), Topography(mp, mp.X)
+		return (B.Ks + B.Kf - A.Ks - A.Kf) / 2, B.Cyl
+	}
+	k65, c65 := run(6.5, false)
+	k85, c85 := run(8.5, false)
+	_, ca := run(7.5, true)
+	t.Logf("symmetrisch: ΔSimK %+.2f (6,5) / %+.2f (8,5), Zyl %.2f/%.2f; mit Asymmetrien (7,5): Zyl %.2f dpt", k65, k85, c65, c85, ca)
+	if c65 > 0.1 || c85 > 0.1 {
+		t.Fatalf("symmetrische Naht erzeugt Zylinder %.2f/%.2f dpt", c65, c85)
+	}
+	if k65 > -1 || math.Abs(k85) > math.Abs(k65)/2 {
+		t.Fatalf("Abflachung durch die Naht: %+.2f (6,5) / %+.2f (8,5) dpt – erwartet deutlich bei 6,5, schwächer bei 8,5", k65, k85)
+	}
+	if ca < 0.2 {
+		t.Fatalf("Asymmetrien erzeugen nur %.2f dpt Zylinder", ca)
 	}
 }

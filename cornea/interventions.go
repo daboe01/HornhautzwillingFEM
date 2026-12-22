@@ -6,6 +6,7 @@ package cornea
 import (
 	"fmt"
 	"math"
+	"math/rand"
 
 	"hornhautzwilling/fem"
 )
@@ -15,7 +16,7 @@ var SutureK = 0.6
 
 // HasInterventions: ist mindestens ein Eingriff aktiv?
 func (c Config) HasInterventions() bool {
-	return c.CXL.Enable || c.Refractive.Enable || c.Incisions.Enable || c.Sutures.Enable || c.Graft.Torsion()
+	return c.CXL.Enable || c.Refractive.Enable || c.Incisions.Enable || c.Sutures.Enable || c.Graft.Misfit()
 }
 
 // ablation: myoper Abtrag (mm) am Radius r. Zentrale Krümmungsänderung wie nach Munnerlyn
@@ -40,8 +41,10 @@ func (m *Model) ApplyInterventions() error {
 	if !c.HasInterventions() {
 		return nil
 	}
-	if c.Graft.Torsion() {
-		m.applyGraftTorsion()
+	if c.Graft.Misfit() {
+		if err := m.applyGraftStepped(); err != nil {
+			return err
+		}
 	}
 	if c.Refractive.Enable {
 		m.applyRefractive()
@@ -237,13 +240,28 @@ func (g Graft) GraftSlip(th float64) float64 {
 	return ((1-f)*e[k] + f*e[k+1] + g.TwistDeg) * math.Pi / 180
 }
 
-// applyGraftTorsion: Spender und Wirt sind um φ(θ) gegeneinander versetzt vernäht. Im Nahtstreifen
-// (±GraftBiteMm um den Wundrand) bekommt jedes Element eine spannungsfreie Form, in der der Spenderteil
-// um φ gegen den Wirt gedreht ist; Spender und Wirt außerhalb bleiben unverändert.
-func (m *Model) applyGraftTorsion() {
-	g := m.Cfg.Graft
+// GraftMismatch: Fehlpassung am Wundrand bei θ: radialer Überstand des Spenders δ (mm, Mittel über die Dicke)
+// und Knick Δα (rad) aus unterschiedlichen Schnittwinkeln (+ = Spalt hinten: Wunde wird zum First).
+// t ist die Dicke am Wundrand (mm).
+func (g Graft) GraftMismatch(th, t float64) (delta, kink float64) {
+	d2r := math.Pi / 180
+	aD := g.DonorCutDeg * d2r
+	aH := (g.HostCutDeg + g.HostTiltDeg*math.Cos(th-g.HostTiltAxDeg*d2r)) * d2r
+	delta = g.OversizeMm/2 - g.HostOvalMm/4*math.Cos(2*(th-g.HostOvalAxDeg*d2r)) + t/2*(math.Tan(aD)-math.Tan(aH))
+	kink = aH - aD
+	return
+}
+
+// applyGraftFit: Spender und Empfänger passen nicht spannungsfrei zusammen. Modellannahmen:
+//   - Kardinalnähte versetzt: Der Spenderteil des Nahtstreifens (±GraftBiteMm) ist um φ(θ) gegen den Wirt gedreht.
+//   - Über-/Untergröße: Der ganze Spender ist in Ruhe um den mittleren Überstand größer (Streckung um den Apex),
+//     der winkelabhängige Teil (ovale Empfängeröffnung, Trepanverkippung) wird im Nahtstreifen aufgenommen.
+//   - Unterschiedliche Schnittwinkel: Der lineare Teil des Spalts über die Dicke wird als Knick Δα in den
+//     Ruhewinkeln der Biegegelenke im Nahtstreifen aufgenommen, der mittlere Teil als Über-/Untergröße.
+func (m *Model) applyGraftFit(g Graft) {
 	R := g.DiamMm / 2
 	b := GraftBiteMm
+	apex := fem.Vec{0, 0, m.Ref[0][2]}
 	rot := func(v fem.Vec, a float64) fem.Vec {
 		c, s := math.Cos(a), math.Sin(a)
 		return fem.Vec{c*v[0] - s*v[1], s*v[0] + c*v[1], v[2]}
@@ -252,29 +270,226 @@ func (m *Model) applyGraftTorsion() {
 		r := math.Hypot(m.Mesh.XY[i][0], m.Mesh.XY[i][1])
 		return math.Max(0, math.Min(1, (R+b-r)/(2*b)))
 	}
-	n, mx := 0, 0.0
+	// Dicke am Wundrand
+	tw, nw := 0.0, 0
+	for t := range m.Mesh.Tris {
+		cx, cy := m.Centroid(t)
+		if math.Abs(math.Hypot(cx, cy)-R) < 0.3 {
+			for _, l := range m.Lay[t] {
+				tw += l.Dz
+			}
+			nw++
+		}
+	}
+	if nw > 0 {
+		tw /= float64(nw)
+	}
+	// Überstand des Spenders: gleichmäßiger Anteil δ0 (Über-/Untergröße, mittlerer Spalt aus den Schnittwinkeln)
+	// und ovaler Anteil δ2·cos 2(θ−α) (ovale Empfängeröffnung). Die Verkippung des Trepans verschiebt die
+	// hintere Öffnung nur (starr) und wirkt allein über den Knick.
+	d2r := math.Pi / 180
+	dm := g.OversizeMm/2 + tw/2*(math.Tan(g.DonorCutDeg*d2r)-math.Tan(g.HostCutDeg*d2r))
+	d2 := -g.HostOvalMm / 4
+	ca, sa := math.Cos(2*g.HostOvalAxDeg*d2r), math.Sin(2*g.HostOvalAxDeg*d2r)
+	k0 := 1 + dm/R
+	// Spender als Einschluss mit gleichmäßiger Eigendehnung (Eshelby): in Ruhe affin um k0 größer (isotrop) und
+	// um d2/R gestreckt bzw. gestaucht (ovaler Anteil, gleichwertig zur ovalen Öffnung bei rundem Spender).
+	aff := func(v fem.Vec) fem.Vec {
+		u := fem.Sub(v, apex)
+		w := fem.Scale(u, k0)
+		w[0] += d2 / R * (ca*u[0] + sa*u[1])
+		w[1] += d2 / R * (sa*u[0] - ca*u[1])
+		return fem.Add(apex, w)
+	}
+	donor := make([]bool, len(m.Mesh.Tris))
+	nb, mxT := 0, 0.0
+	mxD := math.Abs(dm) + math.Abs(d2)
 	for t, tr := range m.Mesh.Tris {
 		cx, cy := m.Centroid(t)
-		if math.Abs(math.Hypot(cx, cy)-R) > b+0.2 {
+		rc := math.Hypot(cx, cy)
+		th := math.Atan2(cy, cx)
+		in := rc < R && (dm != 0 || d2 != 0)
+		donor[t] = in
+		band := math.Abs(rc-R) <= b+0.2
+		ph := 0.0
+		if band {
+			ph = g.GraftSlip(th)
+			mxT = math.Max(mxT, math.Abs(ph)*R)
+		}
+		if !in && ph == 0 {
 			continue
 		}
-		ph := g.GraftSlip(math.Atan2(cy, cx))
-		mx = math.Max(mx, math.Abs(ph))
-		var p [3]fem.Vec
-		for k := 0; k < 3; k++ {
-			p[k] = rot(m.Ref[tr[k]], ph*sw(tr[k]))
-		}
 		el := m.Md.El[t]
+		var p [3]fem.Vec
+		for i := 0; i < 3; i++ {
+			p[i] = m.Ref[tr[i]]
+			if in {
+				p[i] = aff(p[i])
+			}
+			p[i] = rot(p[i], ph*sw(tr[i]))
+		}
 		var fg [3]fem.Vec
 		sm := (sw(tr[0]) + sw(tr[1]) + sw(tr[2])) / 3
 		for f := 0; f < 3; f++ {
 			fg[f] = rot(el.FibG[f], ph*sm)
 		}
 		m.Md.ElemRef(t, p[0], p[1], p[2], fg)
-		n++
+		if band {
+			nb++
+		}
 	}
-	m.Events = append(m.Events, fmt.Sprintf("Transplantatlage: Kardinalnähte 2/3/4 um %+.1f°/%+.1f°/%+.1f° versetzt (%.2f/%.2f/%.2f mm am Rand), Verdrehung %+.1f°, max. Versatz %.2f mm (%d Elemente im Nahtstreifen ±%.2f mm)",
-		g.Card2Deg, g.Card3Deg, g.Card4Deg, g.Card2Deg*math.Pi/180*R, g.Card3Deg*math.Pi/180*R, g.Card4Deg*math.Pi/180*R, g.TwistDeg, mx*R, n, b))
+	// Spender in Ruhe gleich gekrümmt, nur größer: Ruhewinkel der Gelenke zwischen Spenderelementen mitskalieren
+	for h, hg := range m.Mesh.Hinges {
+		if donor[hg.T0] && donor[hg.T1] {
+			m.Md.Theta0[h] *= k0
+		}
+	}
+	// Knick: Ruhewinkel der Gelenke entlang der Ringe im Nahtstreifen
+	rows := 0
+	for i := 1; i < m.Mesh.NR; i++ {
+		if math.Abs(m.Mesh.R[i]-R) < b {
+			rows++
+		}
+	}
+	mxK := 0.0
+	if rows > 0 {
+		for h, hg := range m.Mesh.Hinges {
+			ri := m.Mesh.Ring[hg.E0]
+			if ri == 0 || ri != m.Mesh.Ring[hg.E1] || math.Abs(m.Mesh.R[ri]-R) >= b {
+				continue
+			}
+			xm := fem.Scale(fem.Add(m.Ref[hg.E0], m.Ref[hg.E1]), 0.5)
+			_, kk := g.GraftMismatch(math.Atan2(xm[1], xm[0]), tw)
+			if kk == 0 {
+				continue
+			}
+			mxK = math.Max(mxK, math.Abs(kk))
+			// Richtung „First“: beide Flügel nach hinten
+			x := m.Ref
+			o0, o1 := x[hg.O0], x[hg.O1]
+			d0 := fem.Dihedral(o0, o1, x[hg.E0], x[hg.E1])
+			o0[2] -= 1e-3
+			o1[2] -= 1e-3
+			sg := math.Copysign(1, fem.Dihedral(o0, o1, x[hg.E0], x[hg.E1])-d0)
+			m.Md.Theta0[h] += sg * kk / float64(rows)
+		}
+		m.Md.UpdateBending()
+	}
+	if g.Torsion() || g.OversizeMm != 0 || g.HostOvalMm != 0 || g.DonorCutDeg != g.HostCutDeg || g.HostTiltDeg != 0 {
+		m.Events = append(m.Events, fmt.Sprintf("Transplantatlage: Kardinalnähte 2/3/4 um %+.1f°/%+.1f°/%+.1f° versetzt, Verdrehung %+.1f° (max. %.2f mm am Rand); Überstand im Mittel %+.3f mm, max. %.3f mm; Schnittwinkel Spender/Empfänger %+.0f°/%+.0f°, Trepan gekippt %.0f°, max. Knick %.1f° (%d Elemente im Nahtstreifen ±%.2f mm)",
+			g.Card2Deg, g.Card3Deg, g.Card4Deg, g.TwistDeg, mxT, dm, mxD, g.DonorCutDeg, g.HostCutDeg, g.HostTiltDeg, mxK*180/math.Pi, nb, b))
+	}
+}
+
+// applyGraftStepped bringt Fehlpassung und Naht in Schritten auf (große Eigendehnungen konvergieren sonst nicht).
+func (m *Model) applyGraftStepped() error {
+	g := m.Cfg.Graft
+	el0 := append([]fem.Elem(nil), m.Md.El...)
+	th0 := append([]float64(nil), m.Md.Theta0...)
+	ns := 4
+	for st := 1; st <= ns; st++ {
+		f := float64(st) / float64(ns)
+		copy(m.Md.El, el0)
+		copy(m.Md.Theta0, th0)
+		m.Md.Tendons = nil
+		gs := g
+		gs.Card2Deg *= f
+		gs.Card3Deg *= f
+		gs.Card4Deg *= f
+		gs.TwistDeg *= f
+		gs.OversizeMm *= f
+		gs.HostOvalMm *= f
+		gs.DonorCutDeg *= f
+		gs.HostCutDeg *= f
+		gs.HostTiltDeg *= f
+		gs.Suture.TensionG *= f
+		ev := len(m.Events)
+		m.applyGraftFit(gs)
+		if gs.Suture.Kind != "" {
+			m.applyGraftSuture(gs)
+		}
+		if st < ns {
+			m.Events = m.Events[:ev]
+			if err := m.Resolve(); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// locate: Dreieck und baryzentrische Gewichte für den Punkt (x, y) im Grundriss.
+func (m *Model) locate(x, y float64) (int, [3]float64) {
+	for t, tr := range m.Mesh.Tris {
+		a, b, c := m.Mesh.XY[tr[0]], m.Mesh.XY[tr[1]], m.Mesh.XY[tr[2]]
+		d := (b[1]-c[1])*(a[0]-c[0]) + (c[0]-b[0])*(a[1]-c[1])
+		w0 := ((b[1]-c[1])*(x-c[0]) + (c[0]-b[0])*(y-c[1])) / d
+		w1 := ((c[1]-a[1])*(x-c[0]) + (a[0]-c[0])*(y-c[1])) / d
+		w2 := 1 - w0 - w1
+		if w0 >= -1e-9 && w1 >= -1e-9 && w2 >= -1e-9 {
+			return t, [3]float64{w0, w1, w2}
+		}
+	}
+	return 0, [3]float64{1, 0, 0}
+}
+
+// applyGraftSuture legt die Transplantatnaht als einzelne Stiche mit fester Fadenspannung an (Modellannahmen:
+// fortlaufende Fäden gleiten, alle Stiche eines Fadens tragen dieselbe Spannung; Einzelknüpfnähte je eigene;
+// der Faden zwischen den Stichen auf der Oberfläche wird vernachlässigt).
+func (m *Model) applyGraftSuture(g Graft) {
+	su := g.Suture
+	R := g.DiamMm / 2
+	n := int(math.Max(1, math.Round(su.Bites)))
+	seed := int64(su.Seed)
+	if seed == 0 {
+		seed = rand.Int63()
+	}
+	rng := rand.New(rand.NewSource(seed))
+	T := su.TensionG * 9.81e-3
+	type thread struct {
+		n        int
+		off, obl float64
+	}
+	var th []thread
+	switch su.Kind {
+	case "double":
+		th = []thread{{n, 0, su.ObliqueDeg}, {n, 180 / float64(n), -su.ObliqueDeg}}
+	case "interrupted":
+		th = []thread{{n, 0, 0}}
+	default:
+		th = []thread{{n, 0, su.ObliqueDeg}}
+	}
+	thick := func(t int) float64 {
+		s := 0.0
+		for _, l := range m.Lay[t] {
+			s += l.Dz
+		}
+		return s
+	}
+	nb := 0
+	for _, tr := range th {
+		for k := 0; k < tr.n; k++ {
+			a := (g.Card1AxisDeg + tr.off + float64(k)*360/float64(tr.n) + rng.NormFloat64()*su.SDPosDeg) * math.Pi / 180
+			ob := tr.obl * math.Pi / 180
+			dd := math.Max(0.1, su.DonorMm+rng.NormFloat64()*su.SDLenMm)
+			dh := math.Max(0.1, su.HostMm+rng.NormFloat64()*su.SDLenMm)
+			dp := math.Max(5, math.Min(98, su.DepthPct+rng.NormFloat64()*su.SDDepthPct))
+			tk := T
+			if su.Kind == "interrupted" {
+				tk = T * math.Max(0, 1+rng.NormFloat64()*su.SDTension/100)
+			}
+			ad, ah := a-ob/2, a+ob/2
+			ta, wa := m.locate((R-dd)*math.Cos(ad), (R-dd)*math.Sin(ad))
+			tb, wb := m.locate((R+dh)*math.Cos(ah), (R+dh)*math.Sin(ah))
+			ea := thick(ta) * (0.5 - dp/100)
+			eb := thick(tb) * (0.5 - dp/100)
+			m.Md.Tendons = append(m.Md.Tendons, fem.Tendon{TA: ta, TB: tb, WA: wa, WB: wb, T: tk, EA: ea, EB: eb})
+			nb++
+		}
+	}
+	name := map[string]string{"double": "doppelt fortlaufend (Kreuzstich)", "interrupted": "Einzelknüpfnähte", "running": "einfach fortlaufend"}[su.Kind]
+	m.Events = append(m.Events, fmt.Sprintf("Transplantatnaht: %s, %d Stiche, %.1f/%.1f mm vom Wundrand (Spender/Wirt), Tiefe %.0f %%, Spannung %.1f g, Schrägung %.0f°; Streuung Lage %.1f°, Länge %.2f mm, Tiefe %.0f %%, Spannung %.0f %%",
+		name, nb, su.DonorMm, su.HostMm, su.DepthPct, su.TensionG, su.ObliqueDeg, su.SDPosDeg, su.SDLenMm, su.SDDepthPct, su.SDTension))
 }
 
 // CXLCenter liefert das Zentrum der Behandlung.

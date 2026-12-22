@@ -35,6 +35,9 @@ function AZPresets()
         ["PKP mit Restkonus: Rezidiv am Transplantatrand (10 J.)", function(c) { c.graft.enable = true; c.keratoconus.stage = 3; c.keratoconus.xMm = 0; c.keratoconus.yMm = -3.6; c.keratoconus.widthMm = 1.2; c.progression.enable = true; c.progression.years = 10; }],
         ["PKP 7,5 mm: Kardinalnähte 3 und 4 um 0,1 mm verdreht (horizontale Torsion)", function(c) { c.graft.enable = true; c.graft.hostKc = false; c.graft.card3Deg = 1.5; c.graft.card4Deg = 1.5; c.measure.corvis = false; c.measure.ni = false; }],
         ["PKP 7,5 mm: ganzes Transplantat um 3° verdreht (kein Zylinder)", function(c) { c.graft.enable = true; c.graft.hostKc = false; c.graft.twistDeg = 3; c.measure.corvis = false; c.measure.ni = false; }],
+        ["PKP 6,5 mm: doppelt fortlaufende Naht mit kleinen Asymmetrien", function(c) { c.graft.enable = true; c.graft.hostKc = false; c.graft.diamMm = 6.5; c.eye.cylD = 0; c.numerics.meridians = 48; c.graft.suture.kind = "double"; c.graft.suture.sdPosDeg = 2; c.graft.suture.sdLenMm = 0.1; c.graft.suture.sdDepthPct = 10; c.measure.corvis = false; c.measure.ni = false; }],
+        ["PKP 7,5 mm: ovale Empfängeröffnung 0,2 mm (Motortrepan)", function(c) { c.graft.enable = true; c.graft.hostKc = false; c.eye.cylD = 0; c.graft.hostOvalMm = 0.2; c.graft.hostOvalAxDeg = 0; c.measure.corvis = false; c.measure.ni = false; }],
+        ["PKP 7,5 mm: Spender von endothelial gestanzt, Empfänger mechanisch (Schnittwinkel −5°/+5°)", function(c) { c.graft.enable = true; c.graft.hostKc = false; c.eye.cylD = 0; c.graft.donorCutDeg = -5; c.graft.hostCutDeg = 5; c.measure.corvis = false; c.measure.ni = false; }],
         ["PKP mit Restkonus + CXL des Wirtsrands (10 J.)", function(c) { c.graft.enable = true; c.keratoconus.stage = 3; c.keratoconus.xMm = 0; c.keratoconus.yMm = -3.6; c.keratoconus.widthMm = 1.2; c.cxl.enable = true; c.cxl.zoneMm = 6; c.progression.enable = true; c.progression.years = 10; }]
     ];
 }

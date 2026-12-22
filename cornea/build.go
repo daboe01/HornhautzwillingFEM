@@ -69,6 +69,7 @@ func (m *Model) Clone() *Model {
 	md.Theta0 = append([]float64(nil), m.Md.Theta0...)
 	md.X = fem.Copy(m.Md.X)
 	md.Springs = append([]fem.Spring(nil), m.Md.Springs...)
+	md.Tendons = append([]fem.Tendon(nil), m.Md.Tendons...)
 	md.Pext = nil
 	md.Plate = nil
 	c.Md = &md

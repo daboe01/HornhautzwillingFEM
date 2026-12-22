@@ -182,6 +182,15 @@ type Spring struct {
 	L0, K float64
 }
 
+// Tendon ist ein Nahtstich mit fester Fadenspannung T (N) zwischen zwei Punkten in Dreiecken (baryzentrisch).
+// EA, EB: Abstand des Stichkanals von der Mittelfläche (mm, + = vorn); daraus entsteht ein Moment T·e.
+type Tendon struct {
+	TA, TB int
+	WA, WB [3]float64
+	T      float64
+	EA, EB float64
+}
+
 // Plate ist eine ebene Applanationsplatte z = Z (Hornhautvorderfläche darf nicht darüber).
 type Plate struct {
 	Z, Kpen float64
@@ -207,6 +216,7 @@ type Model struct {
 	K2      float64
 	CB      float64 // Kalibrierfaktor Biegung
 	Springs []Spring
+	Tendons []Tendon
 
 	P      float64   // Innendruck (MPa)
 	Pext   []float64 // äußerer Druck je Dreieck (MPa, nach innen), optional
@@ -420,6 +430,31 @@ func (md *Model) Forces(x []Vec, f []Vec) {
 		F := scale(d, s.K*(L-s.L0)/L)
 		f[s.A] = add(f[s.A], F)
 		f[s.B] = sub(f[s.B], F)
+	}
+	// Nahtstiche mit fester Spannung (Folgekräfte, ohne Tangentenanteil)
+	for _, td := range md.Tendons {
+		ta, tb := md.M.Tris[td.TA], md.M.Tris[td.TB]
+		var xa, xb Vec
+		for k := 0; k < 3; k++ {
+			xa = add(xa, scale(x[ta[k]], td.WA[k]))
+			xb = add(xb, scale(x[tb[k]], td.WB[k]))
+		}
+		d := sub(xb, xa)
+		L := norm(d)
+		if L == 0 || td.T == 0 {
+			continue
+		}
+		u := scale(d, 1/L)
+		for k := 0; k < 3; k++ {
+			f[ta[k]] = add(f[ta[k]], scale(u, td.T*td.WA[k]))
+			f[tb[k]] = sub(f[tb[k]], scale(u, td.T*td.WB[k]))
+		}
+		if td.EA != 0 {
+			coupleForces(x, ta, xa, scale(u, td.T), td.EA, f)
+		}
+		if td.EB != 0 {
+			coupleForces(x, tb, xb, scale(u, -td.T), td.EB, f)
+		}
 	}
 	// Gleitlager
 	if md.SlideDir != nil {
@@ -680,4 +715,48 @@ func fiberStress(E, k2 float64) float64 {
 	ep := 0.5 * (E + q)
 	dep := 0.5 * (1 + E/q)
 	return ep * math.Exp(math.Min(k2*ep*ep, 50)) * dep
+}
+
+// coupleForces verteilt das Moment einer im Abstand e (entlang der Flächennormale, + = vorn) vom Punkt p
+// angreifenden Kraft F als Normalkräfte auf die drei Knoten des Dreiecks (Summe null, Moment exakt).
+func coupleForces(x []Vec, tr [3]int, p, F Vec, e float64, f []Vec) {
+	x0, x1, x2 := x[tr[0]], x[tr[1]], x[tr[2]]
+	n := cross(sub(x1, x0), sub(x2, x0))
+	ln := norm(n)
+	if ln == 0 {
+		return
+	}
+	n = scale(n, 1/ln)
+	if n[2] < 0 {
+		n = scale(n, -1)
+	}
+	M := scale(cross(n, F), e)
+	// Moment nur der Anteil in der Ebene
+	M = sub(M, scale(n, dot(M, n)))
+	v := cross(n, M) // Σ α_i r_i = n × M
+	e1 := sub(x1, x0)
+	e1 = scale(e1, 1/norm(e1))
+	e2 := cross(n, e1)
+	var A [3][3]float64
+	b := [3]float64{0, dot(v, e1), dot(v, e2)}
+	for i, xi := range []Vec{x0, x1, x2} {
+		r := sub(xi, p)
+		A[0][i] = 1
+		A[1][i] = dot(r, e1)
+		A[2][i] = dot(r, e2)
+	}
+	det := func(M [3][3]float64) float64 {
+		return M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1]) - M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0]) + M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0])
+	}
+	D := det(A)
+	if D == 0 {
+		return
+	}
+	for k := 0; k < 3; k++ {
+		B := A
+		for r := 0; r < 3; r++ {
+			B[r][k] = b[r]
+		}
+		f[tr[k]] = add(f[tr[k]], scale(n, det(B)/D))
+	}
 }

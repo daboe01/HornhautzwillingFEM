@@ -35,6 +35,11 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
   1,7 dpt schrägen Zylinder, unabhängig vom Durchmesser; eine gleichmäßige Verdrehung des ganzen Transplantats
   erzeugt keinen Zylinder. Kleine Transplantate werden dabei nicht astigmatischer, aber deutlich unregelmäßiger
   (neue Kennzahl „Irreguläre Brechkraft“), wie bei Seitz 2003.
+- **Passung und Naht bei PKP:** wirksame Über-/Untergröße, ovale Empfängeröffnung, Schnittwinkel und verkippter Trepan;
+  die Transplantatnaht als einzelne Stiche (Kreuzstich nach Hoffmann, einfach fortlaufend, Einzelknüpfnähte) mit
+  Abstand vom Wundrand, Stichtiefe, Spannung und zufälligen Asymmetrien. Eine ovale Öffnung wirkt bei kleinen
+  Transplantaten mehr als doppelt so stark; die Nahtstudie (`HHZ_NAHTSTUDIE=datei.csv go test -run Nahtstudie ./sim`)
+  zeigt, wie Stichlänge und -tiefe je Durchmesser wirken.
 - **Augendruck und Hornhautdicke:** Goldmann-Applanation als Kontaktrechnung (Tränenfilm, Druck-Volumen-Kopplung):
   450 µm → 13,8, 520 µm → 15,0, 650 µm → 17,2 mmHg bei wahren 15 mmHg (0,17 mmHg/10 µm; gegen intrakameral gemessenen
   Druck fanden Feltgen et al. 2001 0,04, KI −0,16 … +0,24). Corvis-IOPnct steigt um 2,4 mmHg/100 µm (klinisch 3,06),

@@ -260,7 +260,7 @@ func Simulate(cfg cornea.Config) (*Result, error) {
 	}
 	kv("Sim-K steil / flach (dpt, 3-mm-Zone)", f2(b.T.Ks)+" / "+f2(b.T.Kf)+map[bool]string{true: "  →  " + f2(a.T.Ks) + " / " + f2(a.T.Kf), false: ""}[P])
 	kv("Hornhautastigmatismus (dpt × Achse °)", f2(b.T.Cyl)+" × "+f0(b.T.Axis)+map[bool]string{true: "  →  " + f2(a.T.Cyl) + " × " + f0(a.T.Axis), false: ""}[P])
-	kv("Irreguläre Brechkraft (RMS tangential, dpt, 3-mm-Zone)", pair(IrregRMS(b.T, 1.5), IrregRMS(a.T, 1.5), f2, P, ""))
+	kv("Irreguläre Brechkraft (dpt, 3-mm-Zone, ohne Sphäre und Zylinder)", pair(IrregRMS(b.T, 1.5), IrregRMS(a.T, 1.5), f2, P, ""))
 	kv("Zentrale Dicke (µm)", pair(b.T.CCT, a.T.CCT, f0, P, ""))
 	kv("Dünnste Stelle (µm)", pair(b.T.Thinnest, a.T.Thinnest, f0, P, ""))
 	if dm != nil {

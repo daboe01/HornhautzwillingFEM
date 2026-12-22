@@ -221,15 +221,65 @@ Ergebnisse (\texttt{TestTransplantatTorsion}, Wirt ohne Konus, 15\,mmHg):
         Ist der Fehler ein Winkel (gleiche Gradzahl), wirkt er bei großen Transplantaten sogar stärker. Die Torsion erklärt
         damit Streuung, aber keinen stärkeren Nettoastigmatismus kleiner Transplantate.
   \item \textbf{Unregelmäßigkeit:} Bei gemischten Nahtfehlern (Naht 2: $+0{,}1$, Naht 3: $-0{,}1$, Naht 4: $+0{,}05$\,mm) ist
-        der Zylinder bei 6,5 und 8,5\,mm ähnlich (2,1 / 2,4\,dpt), die irreguläre Brechkraft in der 3-mm-Zone (RMS der
-        tangentialen Brechkraft nach Abzug von Sphäre und Zylinder, neue Kennzahl) aber dreimal so hoch (2,7 / 0,9\,dpt;
-        7,0 / 7,5 / 8,0\,mm: 2,1 / 1,6 / 1,2\,dpt): Die Wunde liegt näher an der optischen Zone. Das entspricht dem Befund von
-        Seitz et al.\ 2003 (8,0 / 7,5 / 7,0\,mm, wiedergegeben in Seitz 2005): kein Unterschied im Nettoastigmatismus, aber höhere
-        Irregularität und mehr nicht messbare Keratometrie bei kleinen Transplantaten.
-  \item \textbf{Streuung:} Der induzierte Zylinder ist etwa $16{,}6\,\text{dpt/mm}\cdot(e_2 - e_3 - e_4)$. Mit zufälligen
-        Fehlern der Nähte 2–4 (Standardabweichung 0,05 / 0,1\,mm, Monte-Carlo) liegt er im Mittel bei 1,1 / 2,3\,dpt,
-        bei 10\,\% der Augen über 2,4 / 4,7\,dpt – in der Größenordnung der klinischen Streuung nach PKP.
+        der Zylinder bei 6,5 und 8,5\,mm ähnlich (2,1 / 2,4\,dpt), die irreguläre Brechkraft in der 3-mm-Zone aber dreimal
+        so hoch (3,4 / 1,1\,dpt): Die Wunde liegt näher an der optischen Zone. Irreguläre Brechkraft heißt hier: RMS der
+        tangentialen Brechkraft je Ring nach Abzug des rotationssymmetrischen Anteils und des Zylinders (Fourier-Glieder
+        0 und 2; neue Kennzahl). Das entspricht dem Befund von Seitz et al.\ 2003 (8,0 / 7,5 / 7,0\,mm, wiedergegeben in
+        Seitz 2005): kein Unterschied im Nettoastigmatismus, aber höhere Irregularität und mehr nicht messbare
+        Keratometrie bei kleinen Transplantaten.
 \end{itemize}
+
+\subsection{Passung von Spender und Empfänger}
+Seitz 2005 nennt neben der Torsion Dezentrierung, „vertikale Verkippung“ durch inkongruente Schnittwinkel, nicht
+runde Empfängeröffnungen und übermäßige Über- oder Untergröße. Der Zwilling bildet sie so ab (Modellannahmen):
+\begin{itemize}
+  \item \textbf{Über-/Untergröße und ovale Öffnung:} Der Spender ist ein Einschluss mit gleichmäßiger Eigendehnung
+        (Eshelby): in Ruhe um den wirksamen Überstand größer und, für eine ovale Öffnung, entlang der langen Achse
+        gestreckt (gleichwertig zu rundem Spender in ovaler Öffnung, Näherung). Gemeint ist die \emph{wirksame}
+        Übergröße nach den Größenänderungen durch die Trepanation.
+  \item \textbf{Schnittwinkel:} Unterschiedliche Winkel von Spender und Empfänger ergeben einen Spalt, der über die
+        Dicke linear wächst. Sein Mittel wirkt wie eine Untergröße, sein linearer Teil als Knick in den Ruhewinkeln der
+        Biegegelenke im Nahtstreifen (Spalt hinten $\Rightarrow$ Wunde wird zum First, das Transplantat flacher).
+  \item \textbf{Verkippter Trepan:} Der Schnittwinkel des Empfängers ändert sich einmal um den Umfang; das verschiebt
+        die hintere Öffnung (starr) und erzeugt einen einseitigen Knick.
+\end{itemize}
+Ergebnisse (\texttt{TestTransplantatPassung}): Eine um 0,2\,mm ovale Öffnung erzeugt 4,2\,dpt Zylinder bei 6,5\,mm und
+1,8\,dpt bei 8,5\,mm – anders als die Torsion \emph{deutlich größenabhängig}. 0,25\,mm wirksame Übergröße steilt bei
+7,5\,mm um 2,4\,dpt auf, ebenso viel Untergröße flacht um 2,7\,dpt ab. Ein um 5° gekippter Trepan erzeugt keinen
+Zylinder (0,01\,dpt), nur eine einseitige Verkippung.
+
+\subsection{Transplantatnaht}
+Die Naht wird als einzelne Stiche mit fester Fadenspannung gerechnet (\ui{Transplantatnaht}): doppelt fortlaufender
+Kreuzstich nach Hoffmann (2 × 8 Stiche, gegensinnig geschrägt), einfach fortlaufend oder Einzelknüpfnähte (16).
+Modellannahmen: Fortlaufende Fäden gleiten, alle Stiche eines Fadens tragen dieselbe Spannung; Einzelknüpfnähte je eine
+eigene. Jeder Stich zieht zwischen Ein- und Ausstich; liegt der Stichkanal nicht in der Mitte der Dicke, entsteht ein
+Moment $T\cdot e$ an der Wunde. Der Faden auf der Oberfläche zwischen den Stichen fehlt. Die Spannung von 0,5\,g ist
+gewählt, nicht gemessen; die Wirkungen wachsen mit ihr.
+
+Die Nahtstudie (\texttt{TestNahtstudie}, nur mit \texttt{HHZ\_NAHTSTUDIE=datei.csv}; 48 Meridiane, Wirt ohne Konus und
+Zylinder, Spannung 0,5\,g) rechnet Durchmesser 6,5/7,5/8,5\,mm × Abstand vom Wundrand 0,5/1,0/1,5\,mm je Seite ×
+Stichtiefe 50/70/90\,\% und je 10 Zufallsnähte mit kleinen Asymmetrien (Stichlage SD 2°, Abstand SD 0,1\,mm, Tiefe SD
+10\,\%-Punkte):
+\begin{itemize}
+  \item \textbf{Symmetrische Naht, Brechkraft:} Die Naht flacht kleine Transplantate stark ab: Kreuzstich 1\,mm,
+        70\,\%: $-6{,}1$ (6,5\,mm), $-1{,}3$ (7,5) und $+0{,}7$\,dpt (8,5). Längere und tiefere Stiche verstärken das bei
+        kleinen Transplantaten (0,5\,mm: $-1{,}1$\,dpt).
+  \item \textbf{Symmetrische Naht, Irregularität:} Das Stichmuster selbst (8-zählig beim Kreuzstich) reicht bei kleinen
+        Transplantaten in die optische Zone: 1,7 / 0,7 / 0,4\,dpt irreguläre Brechkraft (1\,mm, 70\,\%).
+  \item \textbf{Empfindlichkeit gegen Asymmetrien:} Mittlerer induzierter Zylinder 0,69 / 0,48 / 0,37\,dpt (1\,mm, 70\,\%;
+        90.\ Perzentil 0,97 / 0,79 / 0,64); mit 0,5\,mm Stichen 0,48 / 0,37 / 0,30\,dpt. Kleine Transplantate, lange und
+        tiefe Stiche sind empfindlicher.
+  \item \textbf{Welche Asymmetrie zählt} (1\,mm, 70\,\%, Zylinder im Mittel): beim Kreuzstich bei 6,5\,mm vor allem der
+        Abstand vom Rand (0,45\,dpt) und die Tiefe (0,34), kaum die Stichlage (0,20); bei Einzelknüpfnähten dominiert die
+        ungleiche Spannung (20\,\% SD: 0,56–0,66\,dpt, kaum größenabhängig). Die einfach fortlaufende Naht ist am
+        wenigsten empfindlich (0,10–0,26\,dpt), trägt aber nur halb so viel Spannung.
+  \item \textbf{Größenordnung:} Zufällige Stichfehler erzeugen einige Zehntel dpt, ein Versatz einer Kardinalnaht um
+        0,1\,mm 1,7\,dpt und eine um 0,2\,mm ovale Öffnung 1,8–4,2\,dpt.
+  \item Bei 1,5\,mm Stichen (Einstich bis 1,75\,mm an die Mitte bei 6,5\,mm) wird die Rechnung unplausibel
+        ($-23$\,dpt) bzw.\ instabil (8,5\,mm: irreguläre Brechkraft 10\,dpt bei Zufallsnähten); diese Zeilen gelten als
+        außerhalb des Gültigkeitsbereichs.
+\end{itemize}
+
 
 \section{Hornhautödem}
 Bei Endothelinsuffizienz (Fuchs-Dystrophie, Dekompensation, nach Operation) quillt das Stroma. Unter
@@ -532,7 +582,9 @@ Descemet-Falten\newline{\scriptsize\texttt{TestDescemetFalten}} & 1194\,µm ohne
 Ödem, Spenderhornhäute\newline{\scriptsize\texttt{TestGATNeuburger}} & 10–50\,mmHg → 10,8 / 17,5 / 23,7 / 29,4 / 34,7\,mmHg & 10,4 / 16,5 / 21,9 / 29,8 / 35,1 (Neuburger 2013) \\
 Hydratation\newline{\scriptsize\texttt{TestCXLHydratation}} & 470\,µm CCT: Warnung bei Dextran (×0,77), nicht bei HPMC & Lohmüller 2025 Tab.~4 \\
 Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 13,8; 650: 17,2\,mmHg (0,17\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
-Transplantatlage\newline{\scriptsize\texttt{TestTransplantatTorsion}} & Verdrehung 0,02\,dpt; eine Kardinalnaht 0,1\,mm: 1,7\,dpt; Paar 3,3; Ø 6,5/8,5: 1,6/1,6\,dpt; irregulär 2,7/0,9\,dpt & horizontale Torsion als Astigmatismusursache (Seitz 2005) \\
+Transplantatlage\newline{\scriptsize\texttt{TestTransplantatTorsion}} & Verdrehung 0,02\,dpt; eine Kardinalnaht 0,1\,mm: 1,7\,dpt; Paar 3,3; Ø 6,5/8,5: 1,6/1,6\,dpt; irregulär 3,4/1,1\,dpt & horizontale Torsion als Astigmatismusursache (Seitz 2005) \\
+Passung\newline{\scriptsize\texttt{TestTransplantatPassung}} & oval 0,2\,mm: 4,2 / 1,8\,dpt (6,5 / 8,5\,mm); Über-/Untergröße 0,25\,mm: $+2{,}4$ / $-2{,}7$\,dpt; Trepan gekippt: 0,01\,dpt & Abflachung bei Untergröße, Astigmatismus bei nicht runder Öffnung (Seitz 2005) \\
+Transplantatnaht\newline{\scriptsize\texttt{TestTransplantatNaht}} & symmetrisch 0\,dpt Zylinder; $\Delta$SimK $-7{,}3$ / $+1{,}1$\,dpt (6,5 / 8,5\,mm); Asymmetrien (7,5): 0,6\,dpt & „Cornea plana“ bei hoher Fadenspannung (Seitz 2005) \\
 Goldmann gegen intrakameral\newline{\scriptsize\texttt{TestGATFeltgen}} & 450–710\,µm, 19,5\,mmHg: Fehler $-0{,}9$ … $+3{,}3$\,mmHg, Steigung 16\,mmHg/mm & 3,8\,mmHg/mm, KI $-16$ … $+24$ (Feltgen 2001) \\
 Corvis Normalauge\newline{\scriptsize\texttt{TestCorvisVorNachCXL}} & A1 7,56\,ms, A2 21,7\,ms, DA 1,05\,mm & 7,44 / 21,76\,ms, 1,03\,mm (Li 2022) \\
 Corvis vor/nach CXL & A1 7,44 → 8,69\,ms, DA 1,14 → 0,91\,mm, Radius 3,6 → 5,9\,mm & steifere Antwort \\
@@ -581,6 +633,8 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
         von CXL und Keratokonus (vernetzte Hornhaut ex vivo: kürzer und stärker, Kling 2014; Frigelli 2026). Das langsame
         Glied ist nur an Nanoindentation von Spenderhornhäuten (75–83 Jahre) angepasst; die Ratenabhängigkeit im
         Inflationsversuch bleibt unter Whitford 2018, die Kriechabnahme nach CXL unter Lohmüller 2025.
+  \item Transplantatnaht: feste Fadenspannung (0,5\,g gewählt), kein Faden auf der Oberfläche, keine Reibung; sehr lange
+        Stiche (1,5\,mm) außerhalb des Gültigkeitsbereichs. Ovale Öffnung als gestreckter Spender genähert.
   \item Transplantatlage: nur vier Kardinalnähte mit linearer Gewebeverteilung dazwischen; Fehler einzelner Stiche der
         fortlaufenden Naht, Nahtlockerung und Umbau der Narbe fehlen. Die Größe der Nahtfehler in mm ist nicht gemessen.
   \item Die Lamellenkopplung ($D \propto t$) ist eine Modell\-annahme, abgestimmt an der Dicken\-abhängigkeit der
