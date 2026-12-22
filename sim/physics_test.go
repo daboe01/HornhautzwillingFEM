@@ -1009,3 +1009,42 @@ func TestSpenderQuellung(t *testing.T) {
 		t.Fatalf("Sektor 1/2 %%: Zylinder nach Fadenzug %.2f/%.2f, mit Fäden %.2f/%.2f – erwartet mehrere dpt, etwa linear, schon mit Fäden", f1, f2, s1, s2)
 	}
 }
+
+// Tophat: lamelläres Interface zwischen hinterem Flansch und Wirtsstufe (4,0–4,5 mm) schlecht verheilt. Ungebundene
+// Lamellen tragen Zug, aber kaum Biegung (Modellannahme: Biegung und Membran im Sektor herabgesetzt, nach Fadenzug).
+func TestInterfaceSektor(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	_, mp := build(t, func(c *cornea.Config) {
+		c.Graft.Enable, c.Graft.HostKC, c.Graft.DiamMm, c.Eye.CylD = true, false, 8, 0
+		c.Graft.Suture.Kind = "double"
+		c.Graft.Femto.Profile, c.Graft.Femto.PostMm = "tophat", 9
+	})
+	xs := fem.Copy(mp.X)
+	run := func(deg, fD, fM float64) float64 {
+		m := mp.Clone()
+		md := m.Md
+		for e, tr := range md.M.Tris {
+			cx := (xs[tr[0]][0] + xs[tr[1]][0] + xs[tr[2]][0]) / 3
+			cy := (xs[tr[0]][1] + xs[tr[1]][1] + xs[tr[2]][1]) / 3
+			d := math.Abs(math.Remainder(math.Atan2(cy, cx)-math.Pi/2, 2*math.Pi)) * 180 / math.Pi
+			if r := math.Hypot(cx, cy); r < 4.0 || r > 4.5 || (deg < 360 && d > deg/2) {
+				continue
+			}
+			md.El[e].D *= fD
+			md.El[e].Mm *= fM
+			md.El[e].K1m *= fM
+		}
+		md.UpdateBending()
+		md.Tendons = nil
+		x := fem.Copy(xs)
+		md.Solve(x, 80, 1e-6)
+		C := Topography(m, x)
+		t.Logf("Interface %3.0f°: Biegung ×%.2f, Membran ×%.2f → Zyl nach Fadenzug %.2f Irr %.2f", deg, fD, fM, C.Cyl, IrregRMS(C, 1.5))
+		return C.Cyl
+	}
+	if c := math.Max(math.Max(run(360, 0.25, 1), run(60, 0.25, 1)), math.Max(run(60, 0.05, 0.2), run(120, 0.05, 0.2))); c > 0.5 {
+		t.Fatalf("schwaches Interface gibt %.2f dpt – erwartet unter 0,5 dpt", c)
+	}
+}
