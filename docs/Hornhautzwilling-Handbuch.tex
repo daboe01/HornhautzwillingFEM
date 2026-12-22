@@ -363,6 +363,16 @@ gleichem Passungsfehler erklärt mehrere Dioptrien nicht; dafür braucht es eine
 entsteht, etwa ein Auseinanderweichen der Wunde in einem Sektor (wirkt wie der nachgeschnittene Sektor). Grenzen:
 lineare Narbe ohne Kriechen und ohne Klaffen der Wunde.
 
+\textbf{Weiche Narbe in einem Sektor} (\texttt{TestNarbeSektor}): Die Wunde bleibt dicht (kein Seidel), trägt aber über
+zwei Uhrzeiten bei 12 Uhr nur noch einen Bruchteil (Modellannahme: Steifigkeit des Narbenbands im Sektor mal
+$f$, über die ganze Dicke oder nur in der hinteren Hälfte). Nach dem Fadenzug flacht der Meridian durch den weichen
+Sektor ab; der Zylinder bleibt aber klein: 0,2 / 0,4 / 0,5\,dpt bei $f = 0{,}3$ / $0{,}1$ / $0{,}03$ über die ganze Dicke,
+0,1\,dpt bei $f = 0{,}03$ nur hinten (Sektor von 30° oder 90° ähnlich). Eine weiche, aber geschlossene Narbe erklärt elastisch
+also keine mehreren Dioptrien. Kriechen haben wir als wiederholten spannungsfreien Umbau des Sektors in der gedehnten
+Lage gerechnet: Der Zylinder wächst dann mit jedem Schritt um 0,3–0,6\,dpt weiter, auch bei normal steifer Narbe, ohne
+Grenzwert. Die Modellannahme ist dafür nicht kalibriert; sie sagt aber einen Zylinder voraus, der nach dem Fadenzug über
+die Jahre zunimmt.
+
 \section{Hornhautödem}
 Bei Endothelinsuffizienz (Fuchs-Dystrophie, Dekompensation, nach Operation) quillt das Stroma. Unter
 \ui{Erkrankungen} → \ui{Hornhautödem} wird die Zunahme der Stromadicke eingegeben; die zentrale Dicke im Reiter

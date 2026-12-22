@@ -891,3 +891,52 @@ func TestFadenzugNarbe(t *testing.T) {
 		t.Fatalf("Femto-Sektor nach Fadenzug %.2f dpt – erwartet mehrere dpt", fe[1].a)
 	}
 }
+
+// Weiche Narbe in einem Sektor: nach dem Fadenzug trägt die Wunde über 2 Uhrzeiten nur einen Bruchteil
+// (ganze Dicke oder nur hintere Hälfte, Wunde dicht). Elastisch bleibt der Zylinder klein.
+func TestNarbeSektor(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	_, mp := build(t, func(c *cornea.Config) {
+		c.Graft.Enable, c.Graft.HostKC, c.Graft.DiamMm, c.Eye.CylD = true, false, 8, 0
+		c.Graft.Suture.Kind = "double"
+		c.Graft.ScarFactor = 0.5
+	})
+	xs := fem.Copy(mp.X)
+	cyl := func(f float64, post bool) float64 {
+		m := mp.Clone()
+		md := m.Md
+		for e, tr := range md.M.Tris {
+			cx := (xs[tr[0]][0] + xs[tr[1]][0] + xs[tr[2]][0]) / 3
+			cy := (xs[tr[0]][1] + xs[tr[1]][1] + xs[tr[2]][1]) / 3
+			d := math.Abs(math.Remainder(math.Atan2(cy, cx)-math.Pi/2, 2*math.Pi)) * 180 / math.Pi
+			if math.Abs(math.Hypot(cx, cy)-4) >= 0.3 || d > 30 {
+				continue
+			}
+			L := m.Lay[e]
+			for l := range L {
+				if !post || l >= len(L)/2 {
+					L[l].Mult *= f
+					L[l].MultMu *= f
+				}
+			}
+		}
+		m.UpdateMaterial()
+		md.Tendons = nil
+		x := fem.Copy(xs)
+		md.Solve(x, 80, 1e-6)
+		B := Topography(m, x)
+		t.Logf("Sektor 60° Steifigkeit %.2f hinten %v: Zyl nach Fadenzug %.2f Achse %.0f Irr %.2f", f, post, B.Cyl, B.Axis, IrregRMS(B, 1.5))
+		return B.Cyl
+	}
+	c0 := cyl(1, false)
+	c1, c2, c3 := cyl(0.3, false), cyl(0.1, false), cyl(0.03, false)
+	p3 := cyl(0.03, true)
+	if !(c1 > c0 && c2 > c1 && c3 > c2) {
+		t.Fatalf("weichere Narbe sollte mehr Zylinder geben: %.2f %.2f %.2f %.2f", c0, c1, c2, c3)
+	}
+	if c3-c0 > 1 || p3-c0 > 0.5 {
+		t.Fatalf("weicher Sektor gibt elastisch %.2f / %.2f dpt – erwartet unter 1 dpt", c3-c0, p3-c0)
+	}
+}
