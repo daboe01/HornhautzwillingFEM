@@ -347,6 +347,22 @@ Stichtiefe 50/70/90\,\% und je 10 Zufallsnähte mit kleinen Asymmetrien (Stichla
 \end{itemize}
 
 
+\subsection{Fadenzug und Narbe}
+Nach dem Fadenzug hält nur noch die Wundnarbe das Transplantat. \texttt{TestFadenzugNarbe} rechnet drei Passungsfehler
+(8,0\,mm, doppelt fortlaufende Naht) mit Fäden und nach dem Fadenzug, jeweils für eine frische Narbe (die Referenz
+des Narbenbands bleibt unverändert) und für eine umgebaute Narbe (das Narbenband wird in der Lage mit Fäden
+spannungsfrei; Modellannahme für eine Narbe, die unter den Fäden ausgeheilt ist). Die Narbensteifigkeit ($0{,}2$–$1$)
+ändert das Ergebnis jeweils um weniger als 0,2\,dpt.
+\begin{itemize}
+  \item Öffnung 0,2\,mm oval: mit Fäden 1,2\,dpt, nach Fadenzug 2,2\,dpt (frisch) bzw. 3,0\,dpt (umgebaut).
+  \item Zwei Uhrzeiten von Hand nachgeschnitten (0,1\,mm): 5,1 / 5,5 / 4,9\,dpt.
+  \item Kardinalnaht um 0,1\,mm versetzt: 1,4 / 1,7 / 1,4\,dpt.
+\end{itemize}
+Der Fadenzug und der Zustand der Narbe ändern den Zylinder also um höchstens etwa 1\,dpt. Ein früherer Fadenzug bei
+gleichem Passungsfehler erklärt mehrere Dioptrien nicht; dafür braucht es einen Fehler, der erst mit dem Fadenzug
+entsteht, etwa ein Auseinanderweichen der Wunde in einem Sektor (wirkt wie der nachgeschnittene Sektor). Grenzen:
+lineare Narbe ohne Kriechen und ohne Klaffen der Wunde.
+
 \section{Hornhautödem}
 Bei Endothelinsuffizienz (Fuchs-Dystrophie, Dekompensation, nach Operation) quillt das Stroma. Unter
 \ui{Erkrankungen} → \ui{Hornhautödem} wird die Zunahme der Stromadicke eingegeben; die zentrale Dicke im Reiter

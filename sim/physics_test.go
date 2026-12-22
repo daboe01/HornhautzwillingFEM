@@ -820,3 +820,74 @@ func TestFemtoApplanation(t *testing.T) {
 		t.Fatalf("Keratokonus: Femto weicht vom senkrechten Schnitt um %.3f mm (Größe) / %.3f mm (Versatz) ab – erwartet klein", dF-dV, fK.a1-vK.a1)
 	}
 }
+
+// Fadenzug: Zylinder mit Fäden, nach Fadenzug bei frischer Narbe (Referenz unverändert) und bei umgebauter Narbe
+// (Narbenband spannungsfrei in der Lage mit Fäden), je für drei Narbensteifigkeiten.
+func TestFadenzugNarbe(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	type res struct{ s, a, b float64 }
+	out := map[string][]res{}
+	cases := []struct {
+		name string
+		f    func(g *cornea.Graft)
+	}{
+		{"Oval 0,2 mm", func(g *cornea.Graft) { g.HostOvalMm, g.HostOvalAxDeg = 0.2, 90 }},
+		{"Femto 2 Uhrzeiten 0,1 mm", func(g *cornea.Graft) {
+			g.Femto.Profile, g.Femto.PostMm, g.Femto.ManualDeg, g.Femto.ManualGapMm = "tophat", 9, 60, 0.1
+		}},
+		{"Kardinalnaht 0,1 mm", func(g *cornea.Graft) { g.Card2Deg = 0.1 / 4.0 * 180 / math.Pi }},
+	}
+	for _, cs := range cases {
+		for _, sf := range []float64{0.2, 0.5, 1.0} {
+			_, mp := build(t, func(c *cornea.Config) {
+				c.Graft.Enable, c.Graft.HostKC, c.Graft.DiamMm, c.Eye.CylD = true, false, 8, 0
+				c.Graft.Suture.Kind = "double"
+				c.Graft.ScarFactor = sf
+				cs.f(&c.Graft)
+			})
+			Bs := Topography(mp, mp.X)
+			xs := fem.Copy(mp.X)
+			// a) frische Narbe: Fäden raus, Referenz unverändert
+			ma := mp.Clone()
+			ma.Md.Tendons = nil
+			xa := fem.Copy(xs)
+			ma.Md.Solve(xa, 80, 1e-6)
+			Ba := Topography(ma, xa)
+			// b) umgebaute Narbe: Narbenband spannungsfrei in der Lage mit Fäden
+			mb := mp.Clone()
+			md := mb.Md
+			R := 4.0
+			for e, tr := range md.M.Tris {
+				cx := (xs[tr[0]][0] + xs[tr[1]][0] + xs[tr[2]][0]) / 3
+				cy := (xs[tr[0]][1] + xs[tr[1]][1] + xs[tr[2]][1]) / 3
+				if math.Abs(math.Hypot(cx, cy)-R) < 0.3 {
+					md.ElemRef(e, xs[tr[0]], xs[tr[1]], xs[tr[2]], md.El[e].FibG)
+				}
+			}
+			md.Tendons = nil
+			xb := fem.Copy(xs)
+			md.Solve(xb, 80, 1e-6)
+			Bb := Topography(mb, xb)
+			out[cs.name] = append(out[cs.name], res{Bs.Cyl, Ba.Cyl, Bb.Cyl})
+			t.Logf("%-26s Narbe %.1f: mit Fäden Zyl %.2f Irr %.2f | Fadenzug frisch Zyl %.2f Irr %.2f | umgebaut Zyl %.2f Irr %.2f",
+				cs.name, sf, Bs.Cyl, IrregRMS(Bs, 1.5), Ba.Cyl, IrregRMS(Ba, 1.5), Bb.Cyl, IrregRMS(Bb, 1.5))
+		}
+	}
+	ov, fe := out["Oval 0,2 mm"], out["Femto 2 Uhrzeiten 0,1 mm"]
+	if ov[1].a < ov[1].s+0.5 {
+		t.Fatalf("Oval: Fadenzug sollte den Zylinder erhöhen (%.2f → %.2f)", ov[1].s, ov[1].a)
+	}
+	for name, r := range out {
+		if math.Abs(r[2].a-r[0].a) > 0.3 {
+			t.Fatalf("%s: Narbensteifigkeit ändert den Zylinder nach Fadenzug um %.2f dpt – erwartet wenig", name, r[2].a-r[0].a)
+		}
+		if math.Abs(r[1].b-r[1].a) > 1.2 || r[1].a-r[1].s > 1.5 {
+			t.Fatalf("%s: Fadenzug/Umbau ändern den Zylinder um mehr als gut 1 dpt (%.2f / %.2f / %.2f)", name, r[1].s, r[1].a, r[1].b)
+		}
+	}
+	if fe[1].a < 4 {
+		t.Fatalf("Femto-Sektor nach Fadenzug %.2f dpt – erwartet mehrere dpt", fe[1].a)
+	}
+}
