@@ -40,6 +40,9 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
   Abstand vom Wundrand, Stichtiefe, Spannung und zufälligen Asymmetrien. Eine ovale Öffnung wirkt bei kleinen
   Transplantaten mehr als doppelt so stark; die Nahtstudie (`HHZ_NAHTSTUDIE=datei.csv go test -run Nahtstudie ./sim`)
   zeigt, wie Stichlänge und -tiefe je Durchmesser wirken.
+- **Femto-PKP mit Stufenprofil:** Tophat, Mushroom und Zickzack mit ihren Fehlern: Ovalität beim Andocken an eine
+  torische Hornhaut (3 dpt → 0,06 mm, 0,7 dpt), ungleiche Stufen (nur Abflachung) und von Hand nachgeschnittene
+  Sektoren – zwei Uhrzeiten mit 0,1 mm Spalt ergeben 5,5 dpt (8,0 mm) bis 7,6 dpt (6,5 mm) unregelmäßigen Zylinder.
 - **Augendruck und Hornhautdicke:** Goldmann-Applanation als Kontaktrechnung (Tränenfilm, Druck-Volumen-Kopplung):
   450 µm → 13,8, 520 µm → 15,0, 650 µm → 17,2 mmHg bei wahren 15 mmHg (0,17 mmHg/10 µm; gegen intrakameral gemessenen
   Druck fanden Feltgen et al. 2001 0,04, KI −0,16 … +0,24). Corvis-IOPnct steigt um 2,4 mmHg/100 µm (klinisch 3,06),

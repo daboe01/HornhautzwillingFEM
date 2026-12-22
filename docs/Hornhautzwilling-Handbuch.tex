@@ -250,6 +250,43 @@ Ergebnisse (\texttt{TestTransplantatPassung}): Eine um 0,2\,mm ovale Öffnung er
 7,5\,mm um 2,4\,dpt auf, ebenso viel Untergröße flacht um 2,7\,dpt ab. Ein um 5° gekippter Trepan erzeugt keinen
 Zylinder (0,01\,dpt), nur eine einseitige Verkippung.
 
+\subsection{Femto-Trepanation mit Stufenprofil}
+Beim Femtosekundenlaser werden Spender und Empfänger mit demselben Profil geschnitten: Tophat (hinten weiter),
+Mushroom (vorn weiter) oder Zickzack. Der eingestellte Durchmesser des Transplantats ist der vordere; dort liegen
+die Nähte. Ein fehlerfreies Profil passt ohne Fehlpassung und erzeugt im Zwilling keinen Zylinder. Astigmatismus
+entsteht aus drei Fehlern, die der Zwilling getrennt abbildet (Modellannahmen):
+\begin{itemize}
+  \item \textbf{Andocken an eine torische Hornhaut:} Mit planer Kontaktfläche ist der Schnitt in der Ebene rund.
+        Nach dem Lösen liegt er im steileren Meridian auf einem längeren Bogen: bei senkrechter Projektion
+        $s(r)=R\arcsin(r/R)$, mit $R=337{,}5/K$ je Hauptmeridian. Die Empfängeröffnung wird dadurch oval, der lange
+        Durchmesser liegt im steilen Meridian. Wie weit die Hornhaut beim Andocken wirklich so verzerrt wird, ist
+        offen: Der Parameter \enquote{Verzerrung} reicht von 0\,\% (bogenlängentreu) bis 100\,\% (senkrechte
+        Projektion). Ein gekrümmtes Interface wirkt mit einem Viertel (Annahme).
+  \item \textbf{Ungleiche Stufe:} Ist die weite Stufe beim Empfänger weiter als beim Spender, entsteht dort ein Spalt.
+        Er wird wie ein unterschiedlicher Schnittwinkel behandelt: Spalt linear über die Dicke, Mittel als Untergröße,
+        linearer Teil als Knick.
+  \item \textbf{Von Hand nachgeschnittener Sektor:} War der Laserschnitt unvollständig und wurde mit der Schere
+        vollendet, ist die Öffnung in diesem Sektor weiter. Wie bei der ovalen Öffnung wird das als Eigendehnung des
+        Spenders angesetzt: Er verhält sich wie ein im Sektor kleinerer Einschluss (cos$^2$-Flanken über 10°). Ein
+        Spalt rundum entspricht damit der Untergröße um den doppelten Spalt (Prüfung im Test). Zusätzlich lässt sich
+        ein anderer Schnittwinkel im Sektor einstellen.
+\end{itemize}
+Ergebnisse (\texttt{TestFemtoStufen}, 8,0\,mm, Tophat 8,0/9,0\,mm):
+\begin{itemize}
+  \item Profil ohne Fehler: $\Delta$SimK $+0{,}00$\,dpt, Zylinder 0,00\,dpt.
+  \item Andocken an 3\,dpt Astigmatismus, plan, 100\,\% Verzerrung: Ovalität 0,063\,mm (gekrümmt 0,016\,mm),
+        Zylinder 0,73\,dpt; mit 50\,\% die Hälfte. Bei 6\,dpt Astigmatismus etwa doppelt so viel.
+  \item Stufe 0,1\,mm ungleich: kein Zylinder, nur Abflachung ($-0{,}15$\,dpt Tophat, $-0{,}55$\,dpt Mushroom).
+  \item Zwei Uhrzeiten (60°) von Hand nachgeschnitten, Öffnung dort 0,1\,mm weiter: 5,5\,dpt Zylinder,
+        irreguläre Brechkraft 0,9\,dpt; bei 6,5\,mm 7,6\,dpt und 1,6\,dpt. Ein anderer Schnittwinkel allein
+        (20°) im selben Sektor ergibt nur 0,4\,dpt.
+  \item Spalt rundum 0,125\,mm: $\Delta$SimK $-2{,}44$\,dpt, Untergröße 0,25\,mm: $-2{,}65$\,dpt.
+\end{itemize}
+Damit ist der von Hand vollendete Sektor die wahrscheinlichste Erklärung für den hohen und unregelmäßigen
+Astigmatismus nach den frühen Femto-PKP; die Ovalität beim Andocken trägt bei stark torischen Hornhäuten
+(Keratokonus) einige Zehntel bis gut eine Dioptrie bei. Die Größe des Spalts im Handschnitt ist nicht gemessen.
+\textbf{Achtung:} Nur für Forschung und Lehre, nicht zur Planung einer Trepanation.
+
 \subsection{Transplantatnaht}
 Die Naht wird als einzelne Stiche mit fester Fadenspannung gerechnet (\ui{Transplantatnaht}): doppelt fortlaufender
 Kreuzstich nach Hoffmann (2 × 8 Stiche, gegensinnig geschrägt), einfach fortlaufend oder Einzelknüpfnähte (16).
@@ -599,6 +636,7 @@ Hydratation\newline{\scriptsize\texttt{TestCXLHydratation}} & 470\,µm CCT: Warn
 Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 13,8; 650: 17,2\,mmHg (0,17\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
 Transplantatlage\newline{\scriptsize\texttt{TestTransplantatTorsion}} & Verdrehung 0,02\,dpt; eine Kardinalnaht 0,1\,mm: 1,7\,dpt; Paar 3,3; Ø 6,5/8,5: 1,6/1,6\,dpt; irregulär 3,4/1,1\,dpt & horizontale Torsion als Astigmatismusursache (Seitz 2005) \\
 Passung\newline{\scriptsize\texttt{TestTransplantatPassung}} & oval 0,2\,mm: 4,2 / 1,8\,dpt (6,5 / 8,5\,mm); Über-/Untergröße 0,25\,mm: $+2{,}4$ / $-2{,}7$\,dpt; Trepan gekippt: 0,01\,dpt & Abflachung bei Untergröße, Astigmatismus bei nicht runder Öffnung (Seitz 2005) \\
+Femto-Stufen\newline{\scriptsize\texttt{TestFemtoStufen}} & Profil allein 0,00\,dpt; Andocken 3\,dpt: Oval 0,063\,mm, 0,73\,dpt; 2 Uhrzeiten von Hand, 0,1\,mm: 5,5 / 7,6\,dpt (8,0 / 6,5\,mm); Spalt rundum wie Untergröße ($-2{,}44$ / $-2{,}65$\,dpt) & hoher, irregulärer Astigmatismus nach frühen Femto-PKP (eigene Kohorte) \\
 Kreuzstich\newline{\scriptsize\texttt{TestKreuzstich}} & Drehung 0,02° (einfach fortlaufend 0,33°); ungleiche Fadenspannung: 0,00\,dpt Zylinder & Kreuzstich hebt das Drehmoment auf (Hoffmann) \\
 Transplantatnaht\newline{\scriptsize\texttt{TestTransplantatNaht}} & symmetrisch 0\,dpt Zylinder; $\Delta$SimK $-7{,}3$ / $+1{,}1$\,dpt (6,5 / 8,5\,mm); Asymmetrien (7,5): 0,6\,dpt & „Cornea plana“ bei hoher Fadenspannung (Seitz 2005) \\
 Goldmann gegen intrakameral\newline{\scriptsize\texttt{TestGATFeltgen}} & 450–710\,µm, 19,5\,mmHg: Fehler $-0{,}9$ … $+3{,}3$\,mmHg, Steigung 16\,mmHg/mm & 3,8\,mmHg/mm, KI $-16$ … $+24$ (Feltgen 2001) \\

@@ -663,3 +663,55 @@ func TestKreuzstich(t *testing.T) {
 		t.Fatalf("Kreuzstich: Drehung %.3f° (einfach %.3f°), Zylinder bei ungleicher Spannung %.2f dpt", rX, rS, cI)
 	}
 }
+
+// Femto-Trepanation: das Stufenprofil allein ist passgenau; Astigmatismus entsteht aus dem Andocken an einer
+// torischen Hornhaut (Ovalität), einer ungleichen Stufe und vor allem aus von Hand nachgeschnittenen Sektoren.
+func TestFemtoStufen(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	run := func(d float64, f func(g *cornea.Graft)) (float64, float64, float64) {
+		m, mp := build(t, func(c *cornea.Config) {
+			c.Graft.Enable, c.Graft.HostKC, c.Graft.DiamMm, c.Eye.CylD = true, false, d, 0
+			c.Graft.Femto.Profile, c.Graft.Femto.PostMm = "tophat", d+1
+			f(&c.Graft)
+		})
+		A, B := Topography(m, m.X), Topography(mp, mp.X)
+		return (B.Ks + B.Kf - A.Ks - A.Kf) / 2, B.Cyl, IrregRMS(B, 1.5)
+	}
+	k0, c0, _ := run(8, func(g *cornea.Graft) {})
+	g := cornea.Graft{DiamMm: 8, Femto: cornea.PKFemto{Profile: "tophat", Applanation: "flat", DockCylD: 3, DistortPct: 100}}
+	ovFlat := g.FemtoOval()
+	g.Femto.Applanation = "curved"
+	ovCurved := g.FemtoOval()
+	_, cDock, _ := run(8, func(g *cornea.Graft) { g.Femto.DockCylD, g.Femto.DistortPct = 3, 100 })
+	kStep, cStep, _ := run(8, func(g *cornea.Graft) { g.Femto.StepErrMm = 0.1 })
+	kMush, cMush, _ := run(8, func(g *cornea.Graft) { g.Femto.Profile, g.Femto.StepErrMm = "mushroom", 0.1 })
+	_, cMan, iMan := run(8, func(g *cornea.Graft) { g.Femto.ManualDeg, g.Femto.ManualGapMm = 60, 0.1 })
+	_, cMan65, iMan65 := run(6.5, func(g *cornea.Graft) { g.Femto.ManualDeg, g.Femto.ManualGapMm = 60, 0.1 })
+	_, cAng, _ := run(8, func(g *cornea.Graft) { g.Femto.ManualDeg, g.Femto.ManualCutDeg = 60, 20 })
+	kRund, _, _ := run(7.5, func(g *cornea.Graft) { g.Femto.ManualDeg, g.Femto.ManualGapMm = 360, 0.125 })
+	kUnder, _, _ := run(7.5, func(g *cornea.Graft) { g.OversizeMm = -0.25 })
+	t.Logf("Profil ohne Fehler: ΔSimK %+.2f Zyl %.2f; Andocken 3 dpt plan: Oval %.3f mm (gekrümmt %.3f) → Zyl %.2f; Stufe 0,1 mm: Tophat ΔSimK %+.2f Zyl %.2f, Mushroom ΔSimK %+.2f Zyl %.2f",
+		k0, c0, ovFlat, ovCurved, cDock, kStep, cStep, kMush, cMush)
+	t.Logf("Handschnitt 2 Uhrzeiten, Spalt 0,1 mm: Zyl %.2f Irr %.2f (8,0) / Zyl %.2f Irr %.2f (6,5); nur Winkel 20°: Zyl %.2f; rundum 0,125 mm: ΔSimK %+.2f, Untergröße 0,25: %+.2f",
+		cMan, iMan, cMan65, iMan65, cAng, kRund, kUnder)
+	if math.Abs(k0) > 0.1 || c0 > 0.1 {
+		t.Fatalf("passgenaues Profil: ΔSimK %+.2f, Zylinder %.2f – erwartet ≈ 0", k0, c0)
+	}
+	if math.Abs(ovFlat-0.063) > 0.01 || math.Abs(ovCurved-ovFlat/4) > 1e-9 {
+		t.Fatalf("Ovalität beim Andocken %.3f mm (plan) / %.3f (gekrümmt) – erwartet 0,063 / ein Viertel", ovFlat, ovCurved)
+	}
+	if cDock < 0.3 || cDock > 1.5 {
+		t.Fatalf("Andocken an 3 dpt: Zylinder %.2f – erwartet einige Zehntel dpt", cDock)
+	}
+	if cStep > 0.1 || cMush > 0.1 || kStep >= 0 {
+		t.Fatalf("gleichmäßiger Stufenfehler: Zylinder %.2f/%.2f, ΔSimK %+.2f – erwartet kein Zylinder, flacher", cStep, cMush, kStep)
+	}
+	if cMan < 2 || iMan < 0.3 || cAng > cMan/3 {
+		t.Fatalf("Handschnitt: Zylinder %.2f, Irregularität %.2f, nur Winkel %.2f – erwartet mehrere dpt, unregelmäßig, Spalt wichtiger als Winkel", cMan, iMan, cAng)
+	}
+	if math.Abs(kRund-kUnder) > 0.3*math.Abs(kUnder) {
+		t.Fatalf("Spalt rundum %+.2f dpt statt wie Untergröße %+.2f", kRund, kUnder)
+	}
+}

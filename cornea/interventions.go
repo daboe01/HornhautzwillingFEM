@@ -245,11 +245,40 @@ func (g Graft) GraftSlip(th float64) float64 {
 // t ist die Dicke am Wundrand (mm).
 func (g Graft) GraftMismatch(th, t float64) (delta, kink float64) {
 	d2r := math.Pi / 180
-	aD := g.DonorCutDeg * d2r
-	aH := (g.HostCutDeg + g.HostTiltDeg*math.Cos(th-g.HostTiltAxDeg*d2r)) * d2r
-	delta = g.OversizeMm/2 - g.HostOvalMm/4*math.Cos(2*(th-g.HostOvalAxDeg*d2r)) + t/2*(math.Tan(aD)-math.Tan(aH))
-	kink = aH - aD
+	tD := g.DonorTan(t)
+	w := g.FemtoManual(th)
+	aH := (g.HostCutDeg + g.HostTiltDeg*math.Cos(th-g.HostTiltAxDeg*d2r) + w*g.Femto.ManualCutDeg) * d2r
+	ov, ax := g.OvalEff()
+	_, sm := g.FemtoStep(t)
+	delta = g.OversizeMm/2 + sm - ov/4*math.Cos(2*(th-ax*d2r)) + t/2*(tD-math.Tan(aH)) - w*g.Femto.ManualGapMm
+	kink = aH - math.Atan(tD)
 	return
+}
+
+// DonorTan: wirksamer Tangens des Spenderschnittwinkels bei Wunddicke t (mm).
+func (g Graft) DonorTan(t float64) float64 {
+	a, _ := g.FemtoStep(t)
+	return math.Tan(g.DonorCutDeg*math.Pi/180) + a
+}
+
+// FemtoStep: Stufe des Empfängers weiter als die des Spenders (StepErrMm im Durchmesser). Der Spalt sitzt an der
+// weiten Stufe – hinten beim Tophat, vorn beim Mushroom, in der Mitte beim Zickzack (dort halb so stark) – und
+// wirkt für die Schale wie ein anderer Spenderschnittwinkel (Zusatz zum Tangens) plus gleichmäßige Untergröße
+// (mm radial). Modellannahme: Spalt linear über die Dicke.
+func (g Graft) FemtoStep(t float64) (tanAdd, mean float64) {
+	f := g.Femto
+	if !f.Active() || f.StepErrMm == 0 || t <= 0 {
+		return 0, 0
+	}
+	s := f.StepErrMm / 2
+	switch f.Profile {
+	case "mushroom":
+		return s / t, -s
+	case "zigzag":
+		return -s / 2 / t, 0
+	default:
+		return -s / t, 0
+	}
 }
 
 // applyGraftFit: Spender und Empfänger passen nicht spannungsfrei zusammen. Modellannahmen:
@@ -288,27 +317,41 @@ func (m *Model) applyGraftFit(g Graft) {
 	// und ovaler Anteil δ2·cos 2(θ−α) (ovale Empfängeröffnung). Die Verkippung des Trepans verschiebt die
 	// hintere Öffnung nur (starr) und wirkt allein über den Knick.
 	d2r := math.Pi / 180
-	dm := g.OversizeMm/2 + tw/2*(math.Tan(g.DonorCutDeg*d2r)-math.Tan(g.HostCutDeg*d2r))
-	d2 := -g.HostOvalMm / 4
-	ca, sa := math.Cos(2*g.HostOvalAxDeg*d2r), math.Sin(2*g.HostOvalAxDeg*d2r)
+	_, sm := g.FemtoStep(tw)
+	dm := g.OversizeMm/2 + sm + tw/2*(g.DonorTan(tw)-math.Tan(g.HostCutDeg*d2r))
+	ov, oax := g.OvalEff()
+	d2 := -ov / 4
+	ca, sa := math.Cos(2*oax*d2r), math.Sin(2*oax*d2r)
 	k0 := 1 + dm/R
 	// Spender als Einschluss mit gleichmäßiger Eigendehnung (Eshelby): in Ruhe affin um k0 größer (isotrop) und
 	// um d2/R gestreckt bzw. gestaucht (ovaler Anteil, gleichwertig zur ovalen Öffnung bei rundem Spender).
+	// Femto, von Hand nachgeschnittener Sektor: die Öffnung ist dort radial um ManualGapMm weiter. Wie bei der
+	// ovalen Öffnung wird die Fehlpassung als Eigendehnung des Spenders angesetzt: der Spender verhält sich wie ein
+	// in diesem Sektor kleinerer Einschluss (Faktor 1 − w(θ)·Spalt/R vom Apex aus; rundum = Untergröße um den
+	// doppelten Spalt, Prüfung in TestFemtoStufen). Modellannahme.
+	gap := g.Femto.ManualGapMm
+	if !g.Femto.Active() || g.Femto.ManualDeg <= 0 {
+		gap = 0
+	}
+	loc := func(x, y float64) float64 { return 1 - g.FemtoManual(math.Atan2(y, x))*gap/R }
 	aff := func(v fem.Vec) fem.Vec {
 		u := fem.Sub(v, apex)
 		w := fem.Scale(u, k0)
 		w[0] += d2 / R * (ca*u[0] + sa*u[1])
 		w[1] += d2 / R * (sa*u[0] - ca*u[1])
+		if gap != 0 {
+			w = fem.Scale(w, loc(u[0], u[1]))
+		}
 		return fem.Add(apex, w)
 	}
 	donor := make([]bool, len(m.Mesh.Tris))
 	nb, mxT := 0, 0.0
-	mxD := math.Abs(dm) + math.Abs(d2)
+	mxD := math.Abs(dm) + math.Abs(d2) + math.Abs(g.Femto.ManualGapMm)
 	for t, tr := range m.Mesh.Tris {
 		cx, cy := m.Centroid(t)
 		rc := math.Hypot(cx, cy)
 		th := math.Atan2(cy, cx)
-		in := rc < R && (dm != 0 || d2 != 0)
+		in := rc < R && (dm != 0 || d2 != 0 || gap != 0)
 		donor[t] = in
 		band := math.Abs(rc-R) <= b+0.2
 		ph := 0.0
@@ -341,7 +384,12 @@ func (m *Model) applyGraftFit(g Graft) {
 	// Spender in Ruhe gleich gekrümmt, nur größer: Ruhewinkel der Gelenke zwischen Spenderelementen mitskalieren
 	for h, hg := range m.Mesh.Hinges {
 		if donor[hg.T0] && donor[hg.T1] {
-			m.Md.Theta0[h] *= k0
+			f := k0
+			if gap != 0 {
+				xm := fem.Scale(fem.Add(m.Ref[hg.E0], m.Ref[hg.E1]), 0.5)
+				f *= loc(xm[0], xm[1])
+			}
+			m.Md.Theta0[h] *= f
 		}
 	}
 	// Knick: Ruhewinkel der Gelenke entlang der Ringe im Nahtstreifen
@@ -375,7 +423,11 @@ func (m *Model) applyGraftFit(g Graft) {
 		}
 		m.Md.UpdateBending()
 	}
-	if g.Torsion() || g.OversizeMm != 0 || g.HostOvalMm != 0 || g.DonorCutDeg != g.HostCutDeg || g.HostTiltDeg != 0 {
+	if f := g.Femto; f.Active() {
+		m.Events = append(m.Events, fmt.Sprintf("Femto-Trepanation (%s, hinten %.2f mm, %s): Ovalität aus dem Andocken %.3f mm (Achse %.0f°), hintere Stufe beim Empfänger %+.2f mm weiter, Handschnitt %.0f° bei %.0f° (Spalt %.2f mm, Winkel %+.0f°)",
+			f.Profile, f.PostMm, f.Applanation, g.FemtoOval(), f.DockAxDeg, f.StepErrMm, f.ManualDeg, f.ManualPosDeg, f.ManualGapMm, f.ManualCutDeg))
+	}
+	if g.Torsion() || g.OversizeMm != 0 || g.HostOvalMm != 0 || g.DonorCutDeg != g.HostCutDeg || g.HostTiltDeg != 0 || g.Femto.Errors() {
 		m.Events = append(m.Events, fmt.Sprintf("Transplantatlage: Kardinalnähte 2/3/4 um %+.1f°/%+.1f°/%+.1f° versetzt, Verdrehung %+.1f° (max. %.2f mm am Rand); Überstand im Mittel %+.3f mm, max. %.3f mm; Schnittwinkel Spender/Empfänger %+.0f°/%+.0f°, Trepan gekippt %.0f°, max. Knick %.1f° (%d Elemente im Nahtstreifen ±%.2f mm)",
 			g.Card2Deg, g.Card3Deg, g.Card4Deg, g.TwistDeg, mxT, dm, mxD, g.DonorCutDeg, g.HostCutDeg, g.HostTiltDeg, mxK*180/math.Pi, nb, b))
 	}
@@ -402,6 +454,10 @@ func (m *Model) applyGraftStepped() error {
 		gs.DonorCutDeg *= f
 		gs.HostCutDeg *= f
 		gs.HostTiltDeg *= f
+		gs.Femto.DistortPct *= f
+		gs.Femto.StepErrMm *= f
+		gs.Femto.ManualGapMm *= f
+		gs.Femto.ManualCutDeg *= f
 		gs.Suture.TensionG *= f
 		ev := len(m.Events)
 		m.applyGraftFit(gs)

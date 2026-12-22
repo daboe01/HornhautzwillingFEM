@@ -4,6 +4,8 @@
 // Paket cornea: Konfiguration, Geometrie, Material und Eingriffe des Hornhautzwillings.
 package cornea
 
+import "math"
+
 // Config ist der vollständige Konfigurationsbaum (JSON, camelCase).
 type Config struct {
 	Eye         Eye         `json:"eye"`
@@ -103,6 +105,88 @@ type Graft struct {
 	HostTiltDeg   float64  `json:"hostTiltDeg"`   // Verkippung des Trepans beim Empfänger (°)
 	HostTiltAxDeg float64  `json:"hostTiltAxDeg"` // Richtung, in die der Trepan kippt (°)
 	Suture        PKSuture `json:"suture"`
+	Femto         PKFemto  `json:"femto"`
+}
+
+// PKFemto: Trepanation mit dem Femtosekundenlaser (Stufenprofil) und ihre typischen Fehler.
+// Das Profil selbst (Tophat, Mushroom, Zickzack) ist bei gleichem Schnitt von Spender und Empfänger passgenau;
+// Astigmatismus entsteht aus den Abweichungen (Modellannahmen im Handbuch).
+type PKFemto struct {
+	Profile      string  `json:"profile"`      // "" (kein Femto), tophat, mushroom, zigzag
+	PostMm       float64 `json:"postMm"`       // hinterer Durchmesser des Profils (mm); vorn gilt der Transplantatdurchmesser
+	Applanation  string  `json:"applanation"`  // flat (plane Kontaktfläche) oder curved (gekrümmtes Interface)
+	DockCylD     float64 `json:"dockCylD"`     // Hornhautastigmatismus des Empfängers beim Andocken (dpt)
+	DockAxDeg    float64 `json:"dockAxDeg"`    // steile Achse beim Andocken (°)
+	DistortPct   float64 `json:"distortPct"`   // Verzerrung durch die Applanation (%: 100 = senkrechte Projektion, 0 = bogenlängentreu)
+	StepErrMm    float64 `json:"stepErrMm"`    // hintere Stufe beim Empfänger weiter als beim Spender (mm im Durchmesser)
+	ManualDeg    float64 `json:"manualDeg"`    // Sektor, der von Hand nachgeschnitten wurde (°, 30° = 1 Uhrzeit)
+	ManualPosDeg float64 `json:"manualPosDeg"` // Mitte des Sektors (°)
+	ManualGapMm  float64 `json:"manualGapMm"`  // Öffnung im Sektor weiter als vorgesehen (mm radial)
+	ManualCutDeg float64 `json:"manualCutDeg"` // Schnittwinkel im Sektor gegen das Profil (°)
+}
+
+// Active: ist eine Femto-Trepanation eingestellt?
+func (f PKFemto) Active() bool { return f.Profile != "" }
+
+// Errors: hat die Femto-Trepanation Fehler, die Fehlpassung erzeugen?
+func (f PKFemto) Errors() bool {
+	return f.Active() && ((f.DockCylD != 0 && f.DistortPct != 0) || f.StepErrMm != 0 || (f.ManualDeg > 0 && (f.ManualGapMm != 0 || f.ManualCutDeg != 0)))
+}
+
+// ArcRadius: Bogenlänge vom Apex bis zum Punkt, der beim Andocken im Abstand r von der Achse liegt
+// (senkrechte Projektion auf eine Kugel mit Radius R, mm).
+func ArcRadius(r, R float64) float64 {
+	if r >= R {
+		return R * math.Pi / 2
+	}
+	return R * math.Asin(r/R)
+}
+
+// FemtoOval: Ovalität der Empfängeröffnung durch das Andocken an einer torischen Hornhaut (mm, lang − kurz;
+// langer Durchmesser im steilen Meridian). Plane Applanation: Ein in der Ebene runder Schnitt liegt nach dem
+// Lösen im steileren Meridian auf einem längeren Bogen. Gekrümmtes Interface: ein Viertel davon (Modellannahme).
+func (g Graft) FemtoOval() float64 {
+	f := g.Femto
+	if !f.Active() || f.DockCylD == 0 || f.DistortPct == 0 {
+		return 0
+	}
+	r := g.DiamMm / 2
+	kf, ks := 43.0-f.DockCylD/2, 43.0+f.DockCylD/2
+	Rf, Rs := 337.5/kf, 337.5/ks
+	d := 2 * (ArcRadius(r, Rs) - ArcRadius(r, Rf))
+	if f.Applanation == "curved" {
+		d *= 0.25 // Modellannahme: das gekrümmte Interface verformt die Hornhaut nur zu einem Viertel
+	}
+	return d * f.DistortPct / 100
+}
+
+// OvalEff: wirksame Ovalität der Empfängeröffnung (mm) und ihre lange Achse (°): eingestellte Ovalität und
+// Ovalität aus dem Andocken, im doppelten Winkel addiert.
+func (g Graft) OvalEff() (float64, float64) {
+	d2r := math.Pi / 180
+	x := g.HostOvalMm*math.Cos(2*g.HostOvalAxDeg*d2r) + g.FemtoOval()*math.Cos(2*g.Femto.DockAxDeg*d2r)
+	y := g.HostOvalMm*math.Sin(2*g.HostOvalAxDeg*d2r) + g.FemtoOval()*math.Sin(2*g.Femto.DockAxDeg*d2r)
+	return math.Hypot(x, y), math.Atan2(y, x) / 2 / d2r
+}
+
+// FemtoManual: Gewicht im von Hand nachgeschnittenen Sektor bei θ (0…1, cos²-Flanken über 10°).
+func (g Graft) FemtoManual(th float64) float64 {
+	f := g.Femto
+	if !f.Active() || f.ManualDeg <= 0 {
+		return 0
+	}
+	d2r := math.Pi / 180
+	u := math.Remainder(th-f.ManualPosDeg*d2r, 2*math.Pi)
+	h, e := f.ManualDeg/2*d2r, 10*d2r
+	switch a := math.Abs(u); {
+	case a <= h-e/2:
+		return 1
+	case a >= h+e/2:
+		return 0
+	default:
+		c := math.Cos(math.Pi / 2 * (a - (h - e/2)) / e)
+		return c * c
+	}
 }
 
 // PKSuture: Naht des Transplantats als einzelne Stiche mit fester Fadenspannung.
@@ -129,7 +213,7 @@ func (g Graft) Torsion() bool {
 
 // Misfit: ist eine Fehllage oder Fehlpassung des Transplantats eingestellt?
 func (g Graft) Misfit() bool {
-	return g.Torsion() || (g.Enable && (g.Suture.Kind != "" || g.OversizeMm != 0 || g.HostOvalMm != 0 || g.DonorCutDeg != g.HostCutDeg || g.HostTiltDeg != 0))
+	return g.Torsion() || (g.Enable && (g.Suture.Kind != "" || g.OversizeMm != 0 || g.HostOvalMm != 0 || g.DonorCutDeg != g.HostCutDeg || g.HostTiltDeg != 0 || g.Femto.Errors()))
 }
 
 // CXL: Crosslinking-Protokoll.
@@ -216,7 +300,8 @@ func Default() Config {
 		Keratoconus: Keratoconus{Stage: 2, XMm: 0.4, YMm: -1.0, WidthMm: 1.3},
 		Edema:       Edema{StromaUm: 100},
 		Graft: Graft{DiamMm: 7.5, DonorAgeY: 65, DonorCCTUm: 540, ScarFactor: 0.5, HostKC: true, Card1AxisDeg: 90,
-			Suture: PKSuture{Bites: 8, DonorMm: 1.0, HostMm: 1.0, DepthPct: 80, TensionG: 0.5, ObliqueDeg: 15, Seed: 1}},
+			Suture: PKSuture{Bites: 8, DonorMm: 1.0, HostMm: 1.0, DepthPct: 80, TensionG: 0.5, ObliqueDeg: 15, Seed: 1},
+			Femto:  PKFemto{PostMm: 9.0, Applanation: "flat", DistortPct: 50, ManualPosDeg: 90}},
 		CXL:         CXL{Protocol: "dresden", ZoneMm: 9, CenterOnCone: true},
 		Refractive:  Refractive{Kind: "lasik", CorrD: -6, OZMm: 6.5, FlapUm: 110, FlapMm: 9, CapUm: 120},
 		Incisions:   Incisions{RadiusMm: 3.75, DepthPct: 85, ArcDeg: 60, AxisDeg: 90, Paired: true},
