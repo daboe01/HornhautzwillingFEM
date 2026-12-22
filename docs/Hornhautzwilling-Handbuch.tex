@@ -282,6 +282,24 @@ Ergebnisse (\texttt{TestFemtoStufen}, 8,0\,mm, Tophat 8,0/9,0\,mm):
         (20°) im selben Sektor ergibt nur 0,4\,dpt.
   \item Spalt rundum 0,125\,mm: $\Delta$SimK $-2{,}44$\,dpt, Untergröße 0,25\,mm: $-2{,}65$\,dpt.
 \end{itemize}
+\paragraph{Applanation gerechnet.} Wie stark die plane Platte die Hornhaut verzerrt, rechnet der Test
+\texttt{TestFemto\-Applanation} direkt: Die Platte wird reibungsfrei auf die Hornhaut gedrückt (Limbus fest, Druck
+konstant), bis der Kontakt über den Schnittkreis reicht. Dann wird verfolgt, welche Gewebepunkte unter dem Kreis
+mit 4\,mm Radius liegen, und deren Bogenlänge vom Apex im entlasteten Auge gemessen. Spender und Empfänger werden
+mit derselben Platte gerechnet; ein Passungsfehler entsteht nur aus dem Unterschied der beiden Hornhäute. Zum
+Vergleich der senkrechte Schnitt (Excimer, GTS), in der Aufsicht rund:
+\begin{itemize}
+  \item Torischer Empfänger, 6\,dpt: senkrecht 0,137\,mm oval (analytisch 0,126\,mm), Femto 0,065\,mm, also
+        47\,\% bei 4,3\,mm Kontaktradius. Der Anteil wächst mit der Applanation (14\,\% bei 4,05\,mm, etwa
+        70\,\% bei 4,47\,mm); tiefer konvergiert die Schalenrechnung nicht. In der erreichbaren Spanne ist die
+        Ovalität beim Femto also nie größer als beim senkrechten Schnitt.
+  \item Keratokonus (Stadium 3) gegen normalen Spender: Die Öffnung ist 0,069\,mm (Femto) bzw. 0,067\,mm
+        (senkrecht) weiter, zum Konus hin um 0,010 bzw. 0,007\,mm verschoben, kaum oval. Der Konus erzeugt beim
+        Femto also keinen nennenswerten zusätzlichen Passungsfehler.
+\end{itemize}
+Die Verzerrung von 50\,\% als Vorgabe liegt in dieser Spanne. Grenzen: reibungsfreie Platte (eine haftende Platte
+verschiebt weniger), Schale ohne Kompression in der Dicke, keine vollflächige Applanation.
+
 Damit ist der von Hand vollendete Sektor die wahrscheinlichste Erklärung für den hohen und unregelmäßigen
 Astigmatismus nach den frühen Femto-PKP; die Ovalität beim Andocken trägt bei stark torischen Hornhäuten
 (Keratokonus) einige Zehntel bis gut eine Dioptrie bei. Die Größe des Spalts im Handschnitt ist nicht gemessen.
@@ -636,7 +654,7 @@ Hydratation\newline{\scriptsize\texttt{TestCXLHydratation}} & 470\,µm CCT: Warn
 Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 13,8; 650: 17,2\,mmHg (0,17\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
 Transplantatlage\newline{\scriptsize\texttt{TestTransplantatTorsion}} & Verdrehung 0,02\,dpt; eine Kardinalnaht 0,1\,mm: 1,7\,dpt; Paar 3,3; Ø 6,5/8,5: 1,6/1,6\,dpt; irregulär 3,4/1,1\,dpt & horizontale Torsion als Astigmatismusursache (Seitz 2005) \\
 Passung\newline{\scriptsize\texttt{TestTransplantatPassung}} & oval 0,2\,mm: 4,2 / 1,8\,dpt (6,5 / 8,5\,mm); Über-/Untergröße 0,25\,mm: $+2{,}4$ / $-2{,}7$\,dpt; Trepan gekippt: 0,01\,dpt & Abflachung bei Untergröße, Astigmatismus bei nicht runder Öffnung (Seitz 2005) \\
-Femto-Stufen\newline{\scriptsize\texttt{TestFemtoStufen}} & Profil allein 0,00\,dpt; Andocken 3\,dpt: Oval 0,063\,mm, 0,73\,dpt; 2 Uhrzeiten von Hand, 0,1\,mm: 5,5 / 7,6\,dpt (8,0 / 6,5\,mm); Spalt rundum wie Untergröße ($-2{,}44$ / $-2{,}65$\,dpt) & hoher, irregulärer Astigmatismus nach frühen Femto-PKP (eigene Kohorte) \\
+Femto-Stufen\newline{\scriptsize\texttt{TestFemtoStufen}} & Profil allein 0,00\,dpt; Andocken 3\,dpt: Oval 0,063\,mm, 0,73\,dpt; 2 Uhrzeiten von Hand, 0,1\,mm: 5,5 / 7,6\,dpt (8,0 / 6,5\,mm); Spalt rundum wie Untergröße ($-2{,}44$ / $-2{,}65$\,dpt); Applanation gerechnet (\texttt{TestFemtoApplanation}): Oval 47\,\% des senkrechten Schnitts, Keratokonus $+0{,}002$\,mm & hoher, irregulärer Astigmatismus nach frühen Femto-PKP (eigene Kohorte) \\
 Kreuzstich\newline{\scriptsize\texttt{TestKreuzstich}} & Drehung 0,02° (einfach fortlaufend 0,33°); ungleiche Fadenspannung: 0,00\,dpt Zylinder & Kreuzstich hebt das Drehmoment auf (Hoffmann) \\
 Transplantatnaht\newline{\scriptsize\texttt{TestTransplantatNaht}} & symmetrisch 0\,dpt Zylinder; $\Delta$SimK $-7{,}3$ / $+1{,}1$\,dpt (6,5 / 8,5\,mm); Asymmetrien (7,5): 0,6\,dpt & „Cornea plana“ bei hoher Fadenspannung (Seitz 2005) \\
 Goldmann gegen intrakameral\newline{\scriptsize\texttt{TestGATFeltgen}} & 450–710\,µm, 19,5\,mmHg: Fehler $-0{,}9$ … $+3{,}3$\,mmHg, Steigung 16\,mmHg/mm & 3,8\,mmHg/mm, KI $-16$ … $+24$ (Feltgen 2001) \\

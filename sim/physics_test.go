@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"hornhautzwilling/cornea"
+	"hornhautzwilling/fem"
 )
 
 func build(t *testing.T, f func(c *cornea.Config)) (*cornea.Model, *cornea.Model) {
@@ -713,5 +714,109 @@ func TestFemtoStufen(t *testing.T) {
 	}
 	if math.Abs(kRund-kUnder) > 0.3*math.Abs(kUnder) {
 		t.Fatalf("Spalt rundum %+.2f dpt statt wie Untergröße %+.2f", kRund, kUnder)
+	}
+}
+
+// s(θ): Bogenlänge vom Apex (in x0) bis zu dem Gewebepunkt, der in der Lage xd den Grundrissradius a hat.
+func arcAt(m *cornea.Model, x0, xd []fem.Vec, a float64) []float64 {
+	me := m.Mesh
+	out := make([]float64, me.NM)
+	for j := 0; j < me.NM; j++ {
+		s := 0.0
+		prevR := 0.0
+		for i := 1; i < me.NR; i++ {
+			n0, n1 := me.Node(i-1, j), me.Node(i, j)
+			ds := math.Sqrt(sq(x0[n1][0]-x0[n0][0]) + sq(x0[n1][1]-x0[n0][1]) + sq(x0[n1][2]-x0[n0][2]))
+			r := math.Hypot(xd[n1][0], xd[n1][1])
+			if r >= a {
+				out[j] = s + ds*(a-prevR)/math.Max(r-prevR, 1e-12)
+				break
+			}
+			s += ds
+			prevR = r
+		}
+	}
+	return out
+}
+func sq(v float64) float64 { return v * v }
+
+func fourier(s []float64, k int) (float64, float64) {
+	c, d := 0.0, 0.0
+	for j, v := range s {
+		th := 2 * math.Pi * float64(j) / float64(len(s))
+		c += v * math.Cos(float64(k)*th)
+		d += v * math.Sin(float64(k)*th)
+	}
+	n := float64(len(s))
+	if k == 0 {
+		return c / n, 0
+	}
+	return 2 * c / n, 2 * d / n
+}
+
+type cut struct {
+	mean, a1, a2, ph2 float64
+	rc, depth         float64
+}
+
+func applan(t *testing.T, f func(c *cornea.Config), a, targetRc float64) (cut, cut) {
+	m, _ := build(t, f)
+	x0 := m.X
+	mc := m.Clone()
+	md := mc.Md
+	md.Fried = false
+	ant := m.Anterior(x0)
+	off := make([]float64, len(ant))
+	for i := range ant {
+		off[i] = ant[i][2] - x0[i][2]
+	}
+	apexZ := ant[0][2]
+	md.Plate = &fem.Plate{Z: apexZ, Kpen: 1000, AntOff: off}
+	x := fem.Copy(x0)
+	rc, d := 0.0, 0.0
+	for d = 0.1; d < 3.0 && rc < targetRc; d += 0.05 {
+		md.Plate.Z = apexZ - d
+		_, res := md.Solve(x, 60, 1e-5)
+		rc = contactRadius(mc, x, off, md.Plate.Z)
+		if math.IsNaN(res) {
+			t.Fatalf("NaN bei d=%.2f", d)
+		}
+	}
+	mk := func(s []float64) cut {
+		m0, _ := fourier(s, 0)
+		c1, s1 := fourier(s, 1)
+		c2, s2 := fourier(s, 2)
+		return cut{m0, math.Hypot(c1, s1), math.Hypot(c2, s2), math.Atan2(s2, c2) / 2 * 180 / math.Pi, rc, d}
+	}
+	return mk(arcAt(m, x0, x, a)), mk(arcAt(m, x0, x0, a))
+}
+
+// Femto-Applanation mit planer Platte (reibungsfrei, Limbus fest): Form der Schnittränder im Gewebe gegen den
+// senkrechten Schnitt (Excimer, GTS), für Spender, torischen Empfänger und Keratokonus.
+func TestFemtoApplanation(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	const a, rc = 4.0, 4.3
+	fD, vD := applan(t, func(c *cornea.Config) { c.Graft.Enable = false; c.Eye.KMeanD, c.Eye.CylD = 43, 0 }, a, rc)
+	fT, vT := applan(t, func(c *cornea.Config) {
+		c.Graft.Enable = false
+		c.Eye.KMeanD, c.Eye.CylD, c.Eye.CylAxisDeg = 43, 6, 90
+	}, a, rc)
+	fK, vK := applan(t, func(c *cornea.Config) { c.Graft.Enable = false; c.Keratoconus.Enable, c.Keratoconus.Stage = true, 3 }, a, rc)
+	ovF, ovV := 4*fT.a2, 4*vT.a2
+	g := cornea.Graft{DiamMm: 2 * a, Femto: cornea.PKFemto{Profile: "tophat", Applanation: "flat", DockCylD: 6, DistortPct: 100}}
+	t.Logf("torisch 6 dpt: Oval senkrecht %.3f mm (analytisch %.3f), Femto %.3f mm = %.0f %% (Kontakt %.2f mm)", ovV, g.FemtoOval(), ovF, 100*ovF/ovV, fT.rc)
+	dF, dV := 2*(fK.mean-fD.mean), 2*(vK.mean-vD.mean)
+	t.Logf("Keratokonus St. 3: Öffnung größer als Spender %.3f mm (Femto) / %.3f mm (senkrecht); Versatz %.3f / %.3f mm; Oval %.3f / %.3f mm",
+		dF, dV, fK.a1, vK.a1, 4*fK.a2, 4*vK.a2)
+	if math.Abs(ovV-g.FemtoOval()) > 0.02 {
+		t.Fatalf("senkrechter Schnitt: Oval %.3f mm statt analytisch %.3f", ovV, g.FemtoOval())
+	}
+	if ovF < 0.1*ovV || ovF > ovV {
+		t.Fatalf("Femto-Oval %.3f mm – erwartet zwischen 10 und 100 %% des senkrechten (%.3f)", ovF, ovV)
+	}
+	if math.Abs(dF-dV) > 0.06 || fK.a1-vK.a1 > 0.01 {
+		t.Fatalf("Keratokonus: Femto weicht vom senkrechten Schnitt um %.3f mm (Größe) / %.3f mm (Versatz) ab – erwartet klein", dF-dV, fK.a1-vK.a1)
 	}
 }
