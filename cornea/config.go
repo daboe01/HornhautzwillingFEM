@@ -114,6 +114,7 @@ type PKSuture struct {
 	DepthPct   float64 `json:"depthPct"`     // Stichtiefe (% der Dicke von vorn)
 	TensionG   float64 `json:"tensionG"`     // Fadenspannung (g)
 	ObliqueDeg float64 `json:"obliqueDeg"`   // Schrägung jedes Stichs (°, Kreuzstich)
+	Thread2Pct float64 `json:"thread2Pct"`   // Spannung des 2. Fadens (Kreuzstich) relativ zum 1. (%, 0 = gleich)
 	SDPosDeg   float64 `json:"sdPosDeg"`     // Streuung: Stichposition (°)
 	SDLenMm    float64 `json:"sdLenMm"`      // Streuung: Abstand vom Wundrand (mm, je Seite)
 	SDDepthPct float64 `json:"sdDepthPct"`   // Streuung: Stichtiefe (%-Punkte)

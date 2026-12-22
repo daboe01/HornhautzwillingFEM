@@ -111,6 +111,7 @@ function AZFormTabs()
         ["num", "Stichtiefe (% der Dicke)", "graft.suture.depthPct", [20, 98]],
         ["num", "Fadenspannung (g)", "graft.suture.tensionG", [0, 1.5]],
         ["num", "Schrägung je Stich (°)", "graft.suture.obliqueDeg", [0, 30]],
+        ["num", "Kreuzstich: Spannung Faden 2 (% von Faden 1, 0 = gleich)", "graft.suture.thread2Pct", [0, 200]],
         ["num", "Streuung Stichlage (°)", "graft.suture.sdPosDeg", [0, 10]],
         ["num", "Streuung Abstand vom Rand (mm)", "graft.suture.sdLenMm", [0, 0.5]],
         ["num", "Streuung Stichtiefe (%-Punkte)", "graft.suture.sdDepthPct", [0, 30]],

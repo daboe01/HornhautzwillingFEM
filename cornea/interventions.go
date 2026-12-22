@@ -449,15 +449,20 @@ func (m *Model) applyGraftSuture(g Graft) {
 	type thread struct {
 		n        int
 		off, obl float64
+		tf       float64
 	}
 	var th []thread
 	switch su.Kind {
 	case "double":
-		th = []thread{{n, 0, su.ObliqueDeg}, {n, 180 / float64(n), -su.ObliqueDeg}}
+		t2 := 1.0
+		if su.Thread2Pct > 0 {
+			t2 = su.Thread2Pct / 100
+		}
+		th = []thread{{n, 0, su.ObliqueDeg, 1}, {n, 180 / float64(n), -su.ObliqueDeg, t2}}
 	case "interrupted":
-		th = []thread{{n, 0, 0}}
+		th = []thread{{n, 0, 0, 1}}
 	default:
-		th = []thread{{n, 0, su.ObliqueDeg}}
+		th = []thread{{n, 0, su.ObliqueDeg, 1}}
 	}
 	thick := func(t int) float64 {
 		s := 0.0
@@ -474,7 +479,7 @@ func (m *Model) applyGraftSuture(g Graft) {
 			dd := math.Max(0.1, su.DonorMm+rng.NormFloat64()*su.SDLenMm)
 			dh := math.Max(0.1, su.HostMm+rng.NormFloat64()*su.SDLenMm)
 			dp := math.Max(5, math.Min(98, su.DepthPct+rng.NormFloat64()*su.SDDepthPct))
-			tk := T
+			tk := T * tr.tf
 			if su.Kind == "interrupted" {
 				tk = T * math.Max(0, 1+rng.NormFloat64()*su.SDTension/100)
 			}

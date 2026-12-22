@@ -623,3 +623,43 @@ func TestTransplantatNaht(t *testing.T) {
 		t.Fatalf("Asymmetrien erzeugen nur %.2f dpt Zylinder", ca)
 	}
 }
+
+// Kreuzstich nach Hoffmann: Die gegensinnig geschrägten Fäden heben das Drehmoment auf; ungleiche Spannung der
+// beiden Fäden erzeugt keinen Zylinder (jeder Faden ist für sich 8-zählig symmetrisch).
+func TestKreuzstich(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	c := cornea.Default()
+	c.Graft.Enable, c.Graft.HostKC, c.Eye.CylD = true, false, 0
+	c.Numerics.Meridians = 48
+	m, err := cornea.Build(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	run := func(f func(s *cornea.PKSuture)) (rot, cyl float64) {
+		mp := m.Clone()
+		s := &mp.Cfg.Graft.Suture
+		s.Kind, s.DepthPct = "double", 70
+		f(s)
+		if err := mp.ApplyInterventions(); err != nil {
+			t.Fatal(err)
+		}
+		n := 0
+		for i := 1; i < m.Mesh.N; i++ {
+			if r := math.Hypot(m.X[i][0], m.X[i][1]); math.Abs(r-1.9) < 0.2 {
+				d := (math.Atan2(mp.X[i][1], mp.X[i][0]) - math.Atan2(m.X[i][1], m.X[i][0])) * 180 / math.Pi
+				rot += math.Mod(d+540, 360) - 180
+				n++
+			}
+		}
+		return rot / float64(n), Topography(mp, mp.X).Cyl
+	}
+	rX, _ := run(func(s *cornea.PKSuture) {})
+	rS, _ := run(func(s *cornea.PKSuture) { s.Kind, s.Bites = "running", 16 })
+	_, cI := run(func(s *cornea.PKSuture) { s.Thread2Pct = 150 })
+	t.Logf("Drehung Kreuzstich %.3f°, einfach fortlaufend %.3f°; Faden 2 mit 150 %%: Zylinder %.2f dpt", rX, rS, cI)
+	if math.Abs(rX) > 0.1 || math.Abs(rS) < 0.15 || cI > 0.05 {
+		t.Fatalf("Kreuzstich: Drehung %.3f° (einfach %.3f°), Zylinder bei ungleicher Spannung %.2f dpt", rX, rS, cI)
+	}
+}

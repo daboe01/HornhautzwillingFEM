@@ -273,6 +273,15 @@ Stichtiefe 50/70/90\,\% und je 10 Zufallsnähte mit kleinen Asymmetrien (Stichla
         Abstand vom Rand (0,45\,dpt) und die Tiefe (0,34), kaum die Stichlage (0,20); bei Einzelknüpfnähten dominiert die
         ungleiche Spannung (20\,\% SD: 0,56–0,66\,dpt, kaum größenabhängig). Die einfach fortlaufende Naht ist am
         wenigsten empfindlich (0,10–0,26\,dpt), trägt aber nur halb so viel Spannung.
+  \item \textbf{Kreuzstich nach Hoffmann} (\texttt{TestKreuzstich}, 7,5\,mm, 1\,mm, 70\,\%): Die gegensinnig geschrägten
+        Fäden heben das Drehmoment auf (Drehung des Transplantats 0,02° gegenüber 0,26–0,42° bei einer einfach
+        fortlaufenden Naht mit 16 Stichen und 15° Schrägung). Weil jeder Faden für sich 8-zählig symmetrisch ist, erzeugt
+        ungleiche Spannung der beiden Fäden (50 / 150\,\%) keinen Zylinder, nur mehr oder weniger Abflachung; bei
+        Einzelknüpfnähten erzeugt ungleiche Spannung dagegen 0,56–0,66\,dpt. Bei gleicher Stichzahl und Spannung ist
+        der Kreuzstich gegen Stichfehler etwa gleich empfindlich wie die einfach fortlaufende Naht (6,5\,mm, Tiefe:
+        0,34 gegenüber 0,45\,dpt); sein 8-zähliges Muster macht die Mitte etwas unregelmäßiger (1,7 gegenüber 1,3\,dpt).
+        Eine stärkere Schrägung (30°) halbiert bei 6,5\,mm Abflachung und Irregularität, weil jeder Stich weniger
+        radial zieht. Fadenlockerung, die Seitz als Vorteil des Kreuzstichs nennt, rechnet der Zwilling nicht.
   \item \textbf{Größenordnung:} Zufällige Stichfehler erzeugen einige Zehntel dpt, ein Versatz einer Kardinalnaht um
         0,1\,mm 1,7\,dpt und eine um 0,2\,mm ovale Öffnung 1,8–4,2\,dpt.
   \item Bei 1,5\,mm Stichen (Einstich bis 1,75\,mm an die Mitte bei 6,5\,mm) wird die Rechnung unplausibel
@@ -584,6 +593,7 @@ Hydratation\newline{\scriptsize\texttt{TestCXLHydratation}} & 470\,µm CCT: Warn
 Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 13,8; 650: 17,2\,mmHg (0,17\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
 Transplantatlage\newline{\scriptsize\texttt{TestTransplantatTorsion}} & Verdrehung 0,02\,dpt; eine Kardinalnaht 0,1\,mm: 1,7\,dpt; Paar 3,3; Ø 6,5/8,5: 1,6/1,6\,dpt; irregulär 3,4/1,1\,dpt & horizontale Torsion als Astigmatismusursache (Seitz 2005) \\
 Passung\newline{\scriptsize\texttt{TestTransplantatPassung}} & oval 0,2\,mm: 4,2 / 1,8\,dpt (6,5 / 8,5\,mm); Über-/Untergröße 0,25\,mm: $+2{,}4$ / $-2{,}7$\,dpt; Trepan gekippt: 0,01\,dpt & Abflachung bei Untergröße, Astigmatismus bei nicht runder Öffnung (Seitz 2005) \\
+Kreuzstich\newline{\scriptsize\texttt{TestKreuzstich}} & Drehung 0,02° (einfach fortlaufend 0,33°); ungleiche Fadenspannung: 0,00\,dpt Zylinder & Kreuzstich hebt das Drehmoment auf (Hoffmann) \\
 Transplantatnaht\newline{\scriptsize\texttt{TestTransplantatNaht}} & symmetrisch 0\,dpt Zylinder; $\Delta$SimK $-7{,}3$ / $+1{,}1$\,dpt (6,5 / 8,5\,mm); Asymmetrien (7,5): 0,6\,dpt & „Cornea plana“ bei hoher Fadenspannung (Seitz 2005) \\
 Goldmann gegen intrakameral\newline{\scriptsize\texttt{TestGATFeltgen}} & 450–710\,µm, 19,5\,mmHg: Fehler $-0{,}9$ … $+3{,}3$\,mmHg, Steigung 16\,mmHg/mm & 3,8\,mmHg/mm, KI $-16$ … $+24$ (Feltgen 2001) \\
 Corvis Normalauge\newline{\scriptsize\texttt{TestCorvisVorNachCXL}} & A1 7,56\,ms, A2 21,7\,ms, DA 1,05\,mm & 7,44 / 21,76\,ms, 1,03\,mm (Li 2022) \\
