@@ -35,7 +35,8 @@ func ablation(corrD, oz, r float64) (float64, float64) {
 }
 
 // ApplyInterventions wendet die aktiven Eingriffe in klinischer Reihenfolge an
-// (refraktiver Eingriff, Relaxationsschnitte, Nähte, CXL) und löst neu.
+// (Transplantatpassung und -naht, refraktiver Eingriff, Relaxationsschnitte, CXL, Kompressionsnähte) und
+// rechnet das neue Gleichgewicht.
 func (m *Model) ApplyInterventions() error {
 	c := m.Cfg
 	if !c.HasInterventions() {

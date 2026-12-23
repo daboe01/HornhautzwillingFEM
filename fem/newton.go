@@ -5,7 +5,7 @@ package fem
 
 import "math"
 
-// Newton-Löser: Tangentenmatrix elementweise per finiter Differenz, Knoten so umnummeriert,
+// Newton-Verfahren: Tangentenmatrix elementweise per finiter Differenz, Knoten so umnummeriert,
 // dass die Matrix ein schmales Band hat (Meridiane im Wechsel 0, NM−1, 1, NM−2, …), LU im Band.
 
 func (md *Model) perm() []int {

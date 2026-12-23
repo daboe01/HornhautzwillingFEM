@@ -1,0 +1,15 @@
+% Copyright © 2026 Prof. Dr. Daniel Böhringer, Klinik für Augenheilkunde, Universitätsklinikum Freiburg.
+% Alle Rechte vorbehalten. Nur für Forschung sowie Aus- und Weiterbildung, kein Medizinprodukt.
+\begin{tikzpicture}[font=\small,>=Stealth,
+  k/.style={draw=azblau,fill=azhell,rounded corners=1mm,align=center,minimum height=13mm,inner sep=2mm}]
+\node[k,text width=3.1cm] (web) at (0,0) {\textbf{Oberfläche}\\\texttt{web}\\Eingaben, Bilder};
+\node[k,text width=3.1cm] (srv) at (5.4,0) {\textbf{Server}\\\texttt{cmd/server}\\\texttt{127.0.0.1:8081}};
+\node[k,text width=3.1cm] (sim) at (10.8,0) {\textbf{Messungen}\\\texttt{sim}\\Karten, Kennzahlen};
+\node[k,text width=3.1cm] (cor) at (10.8,-2.7) {\textbf{Hornhautmodell}\\\texttt{cornea}\\Form, Material, Eingriffe};
+\node[k,text width=3.1cm] (fem) at (5.4,-2.7) {\textbf{Rechenkern}\\\texttt{fem}\\Schale, Gleichgewicht};
+\draw[->,thick] ([yshift=2mm]web.east) -- node[above,font=\footnotesize]{Eingaben} ([yshift=2mm]srv.west);
+\draw[<-,thick] ([yshift=-2mm]web.east) -- node[below,font=\footnotesize]{Ergebnis} ([yshift=-2mm]srv.west);
+\draw[<->,thick] (srv) -- (sim);
+\draw[<->,thick] (sim) -- (cor);
+\draw[<->,thick] (cor) -- (fem);
+\end{tikzpicture}

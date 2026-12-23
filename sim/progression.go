@@ -13,7 +13,7 @@ import (
 // Dehnungsgesteuerte Schwächung (Modellannahme, Rückkopplungshypothese der Ektasie):
 // Übersteigt die Faserdehnung eines Elements die des gesunden Gegenstücks um mehr als ProgTol,
 // verliert das Kollagen Steifigkeit und Dicke: dD/dt = −ProgRate · D · (ε/ε_ref − 1 − ProgTol)/ProgTol.
-// Vernetztes Gewebe ist geschützt (Rate ÷ mittlerer CXL-Faktor, Resistenz gegen Kollagenasen).
+// Vernetztes Gewebe ist geschützt (Rate ÷ Quadrat des mittleren CXL-Faktors, Resistenz gegen Kollagenasen).
 var (
 	ProgTol  = 0.25
 	ProgRate = 0.12 // 1/Jahr

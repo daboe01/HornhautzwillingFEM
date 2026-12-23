@@ -53,7 +53,8 @@ type Keratoconus struct {
 }
 
 // Edema: Hornhautödem (Endothelinsuffizienz, postoperativ, Fuchs). Das Stroma quillt um StromaUm; Kollagen und
-// Matrix bleiben erhalten (Verdünnung), die Lamellen verlieren Kopplung (Biegung), optional Epithelödem.
+// Matrix bleiben erhalten (Verdünnung), die Biegesteifigkeit bleibt etwa gleich (EdemaBendExp = 0, BendThickExp),
+// optional Epithelödem.
 type Edema struct {
 	Enable     bool    `json:"enable"`
 	StromaUm   float64 `json:"stromaUm"`     // zentrale Zunahme der Stromadicke (µm)

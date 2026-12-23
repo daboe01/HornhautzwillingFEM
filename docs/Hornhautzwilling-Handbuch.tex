@@ -82,7 +82,7 @@ Annahmen (Kapitel~\ref{kap:grenzen}).
 \chapter{Überblick}
 
 Der Hornhautzwilling ist ein nichtlineares Finite-Elemente-Modell der Hornhaut. Er rechnet für ein Auge
-mit wählbarer Grundform, Erkrankung (Keratokonus, Zustand nach perforierender Keratoplastik) und
+mit wählbarer Grundform, Erkrankung (Keratokonus, Hornhautödem, Zustand nach perforierender Keratoplastik) und
 kombinierbaren Eingriffen (Crosslinking, LASIK, PRK, SMILE, Relaxations\-schnitte, Kompressions\-nähte):
 
 \begin{itemize}[leftmargin=*]
@@ -93,32 +93,79 @@ kombinierbaren Eingriffen (Crosslinking, LASIK, PRK, SMILE, Relaxations\-schnitt
   \item den \textbf{Corvis-ST-Ablauf} mit den üblichen Kennwerten (A1/A2, höchste Konkavität, DA-Verhältnis,
         integrierter inverser Radius, SP-A1, IOPnct, bIOP) vor und nach Crosslinking,
   \item eine \textbf{Nanoindentation unter retrokornealem Druck} wie im Freiburger Versuchsaufbau,
+  \item den \textbf{Astigmatismus nach perforierender Keratoplastik} aus Passung, Trepanation und Naht,
+  \item \textbf{Druckreihen} über den wahren Augeninnendruck,
   \item den \textbf{Verlauf über Jahre}: Keratokonusprogression, Keratektasie nach LASIK,
         Keratokonus\-rezidiv am Transplantat\-rand – jeweils ohne und mit Eingriff.
 \end{itemize}
 
 \section{Systemaufbau}
-Der Aufbau folgt dem Digitalen Augenzwilling: ein Go-Server ohne externe Abhängigkeiten (\texttt{cmd/server}),
-das Domänenmodell (\texttt{cornea}), ein eigener FEM-Kern (\texttt{fem}), die virtuellen Messungen mit
-Ergebnisaufbereitung (\texttt{sim}) und die Cappuccino-Oberfläche (\texttt{web}). Gestartet wird mit dem Skript \texttt{start-macos-linux.sh} oder \texttt{start-windows.bat}.
-Danach öffnet sich der Browser mit \texttt{http://127.0.0.1:8081/}.
+Das Programm besteht aus vier Teilen und einer Oberfläche im Browser (Abbildung~\ref{abb:aufbau}). Es läuft ohne Internet
+auf dem eigenen Rechner. Gestartet wird mit \texttt{start-macos-linux.sh} oder \texttt{start-windows.bat}; danach öffnet
+sich der Browser mit \texttt{http://127.0.0.1:8081/}. Der Server ist in Go geschrieben und braucht keine weiteren
+Bibliotheken, die Oberfläche verwendet Cappuccino.
+
+\begin{figure}[htbp]\centering
+\resizebox{\linewidth}{!}{\input{schemata/aufbau}}
+\caption{Aufbau des Programms. Die Namen in Schreibmaschinenschrift sind die Verzeichnisse im Quelltext.}
+\label{abb:aufbau}
+\end{figure}
+
+\section{Zeichen und Begriffe}
+\begin{center}\small
+\begin{tabular}{L{3.4cm}L{11.4cm}}
+\toprule
+Begriff & Bedeutung \\
+\midrule
+FEM & Finite-Elemente-Methode: Die Hornhaut wird in kleine Dreiecke zerlegt, für die das Kräftegleichgewicht gerechnet wird \\
+Gleichgewicht & Form, bei der sich Augeninnendruck, Gewebespannung und Fäden aufheben \\
+Vorspannung & Spannung, die der Augeninnendruck im Gewebe schon vor jedem Eingriff erzeugt \\
+Eigendehnung & Maß, um das ein Gewebestück in Ruhe größer oder kleiner ist als der Platz, in den es eingenäht wird \\
+$k_1$, $\mu$ & Steifigkeit der Kollagenfasern und der Grundsubstanz (Matrix) \\
+Kmax, ZM3 & höchste tangentiale Krümmung; Mittel in der 3-mm-Zone um diese Stelle (KmaxZonalMean3) \\
+Sim-K & simulierte Keratometrie in der 3-mm-Zone \\
+Modellannahme & im Text so gekennzeichnet: plausibel gewählt, aber nicht direkt gemessen \\
+\texttt{Test…} & Name der Prüfrechnung im Quelltext, aus der eine Zahl stammt (Kapitel~\ref{kap:pruefung}) \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 % =====================================================================================
 \chapter{Bedienung}
 
-Links stehen die Eingaben in drei Reitern: \ui{Auge} (Vorlagen, Grundform, Augendruck, Alter, virtuelle Messungen,
-Gitter), \ui{Erkrankungen} (Keratokonus, PKP, Ödem) und \ui{Eingriffe} (CXL, refraktive Chirurgie, Relaxationsschnitte,
-Kompressionsnähte). Verlauf und Druckreihe rechnen auf Knopfdruck; ihre Einstellungen stehen deshalb oben in den
-Ergebnis-Reitern \ui{Verlauf} (\ui{Jetzt rechnen}, wahlweise bei jeder Simulation) und \ui{Druckreihe}.
-Ändern sich danach die Eingaben, warnt der Reiter, dass das Ergebnis veraltet ist. Abschnitte mit Schalter lassen sich aufklappen; „$\bullet$ aktiv“ zeigt
-eingeschaltete Abschnitte. Zahlenfelder haben Stepper; nach einer Änderung rechnet das Programm nach etwa
-0,6\,s neu. Rechts erscheinen die Ergebnisse: \ui{Topographie}, \ui{Schnittbild} (live beim Editieren),
-\ui{Corvis ST}, \ui{Tonometrie}, \ui{Nanoindentation}, \ui{Verlauf} und \ui{Kennzahlen}. Alle Kennzahlen
-stehen als „vorher → nachher (Differenz)“.
+\section{Eingaben (linke Seite)}
+\begin{itemize}
+  \item \ui{Auge}: Vorlagen, Grundform, Augendruck, Alter, virtuelle Messungen, Gitter.
+  \item \ui{Erkrankungen}: Keratokonus, perforierende Keratoplastik, Hornhautödem.
+  \item \ui{Eingriffe}: Crosslinking, refraktive Chirurgie, Relaxationsschnitte, Kompressionsnähte.
+\end{itemize}
+Abschnitte mit Schalter lassen sich aufklappen; „$\bullet$ aktiv“ zeigt eingeschaltete Abschnitte. Zahlenfelder haben
+Pfeile; nach einer Änderung rechnet das Programm nach etwa 0,6\,s neu. Alle Felder mit Standardwert und Bereich stehen im
+Anhang~\ref{anh:eingaben}.
 
-Die Vorlagen (Reiter \ui{Auge}, \ui{Vorlage}) setzen das Standardauge und ändern nur, was ihr Name sagt,
-z.\,B. „Keratokonus + ELZA-PACE (wie Frigelli 2026)“ oder „PKP mit Restkonus: Rezidiv am Transplantatrand“.
-Eine Rechnung mit allen Messungen dauert etwa 5–20\,s, mit Verlauf etwas länger.
+Die Vorlagen (Reiter \ui{Auge}, \ui{Vorlage}) setzen das Standardauge und ändern nur, was ihr Name sagt, z.\,B. „Keratokonus +
+ELZA-PACE (wie Frigelli 2026)“ oder „PKP mit Restkonus: Rezidiv am Transplantatrand“. Eine Rechnung mit allen Messungen
+dauert etwa 5–20\,s, mit Verlauf etwas länger.
+
+\section{Ergebnisse (rechte Seite)}
+\begin{center}\small
+\begin{tabular}{L{3.2cm}L{11.6cm}}
+\toprule
+Reiter & Inhalt \\
+\midrule
+\ui{Topographie} & Karten vorher und nachher, Differenz, Pachymetrie, Faserdehnung, CXL-Faktor, Descemet-Stauchung \\
+\ui{Schnittbild} & Schnitt durch einen Meridian, wird beim Ändern der Eingaben sofort neu gezeichnet \\
+\ui{Corvis ST} & Verlagerung über der Zeit und Profile (Kapitel~\ref{kap:messungen}) \\
+\ui{Tonometrie} & Goldmann, IOPnct und bIOP gegen den wahren Druck \\
+\ui{Nanoindentation} & Eindrückmodul und Kriechen \\
+\ui{Verlauf} & rechnet auf Knopfdruck (\ui{Jetzt rechnen}) oder bei jeder Simulation (Kapitel~\ref{kap:verlauf}) \\
+\ui{Druckreihe} & rechnet auf Knopfdruck (Kapitel~\ref{kap:druckreihe}) \\
+\ui{Kennzahlen} & alle Werte als „vorher $\rightarrow$ nachher (Differenz)“, darunter Warnungen und die gesetzten Modellwerte \\
+\bottomrule
+\end{tabular}
+\end{center}
+Die Einstellungen für Verlauf und Druckreihe stehen oben im jeweiligen Reiter. Ändern sich danach die Eingaben, warnt der
+Reiter, dass das Ergebnis veraltet ist.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{uebersicht.jpg}
@@ -132,14 +179,16 @@ Eine Rechnung mit allen Messungen dauert etwa 5–20\,s, mit Verlauf etwas läng
 \label{abb:kennzahlen}
 \end{figure}
 
-\begin{figure}[h]\centering
-\includegraphics[width=\linewidth]{topographie_cxl.jpg}
-\caption{Topographie bei Keratokonus vor und nach ELZA-PACE-Crosslinking, Differenzkarte, Pachymetrie,
-Faserdehnung relativ zum gesunden Auge und CXL-Faktor.}
-\end{figure}
-
 % =====================================================================================
 \chapter{Modell}\label{kap:modell}
+
+Abbildung~\ref{abb:ablauf} zeigt, was bei \ui{Simulieren} nacheinander geschieht.
+
+\begin{figure}[htbp]\centering
+\resizebox{\linewidth}{!}{\input{schemata/ablauf}}
+\caption{Ablauf einer Simulation. Schritt 5 entfällt ohne Eingriff; dann zeigen die Ergebnisse nur den Ausgangszustand.}
+\label{abb:ablauf}
+\end{figure}
 
 \section{Geometrie}
 Die Vorderfläche ist ein torischer Kegelschnitt (mittlere Keratometrie $K$, Zylinder, Achse, Asphärizität $Q$,
@@ -149,314 +198,82 @@ tangentiale Kmax dem Zielwert entspricht. Das Polargitter (Standard 20 Ringe × 
 dichter) trägt die Mittelfläche; Vorder- und Rückfläche ergeben sich über die Dicke entlang der Normalen.
 
 \section{Material}
-Jedes Dreieck hat zwölf Schichten über die Dicke. Matrix: inkompressibles Neo-Hooke-Material
-($\mu=\SI{0,10}{MPa}$). Kollagen: Faserfamilien nach Holzapfel-Gasser-Ogden,
-$W_f = \frac{k_1}{2k_2}\bigl(e^{k_2 E^2}-1\bigr)$ mit $E = I_4-1$, nur unter Zug (mit glattem Übergang),
-$k_1 = \SI{0,70}{MPa}$, $k_2 = 1000$. Zentral liegen die Fasern nasal-temporal und superior-inferior,
-zum Limbus hin zunehmend zirkulär. $k_1$ nimmt von vorn nach hinten auf 38\,\% ab (Nambiar et al.\ 2023,
-wie bei Frigelli et al.\ 2026). Das Epithel trägt keinen Zug. Das Kollagen versteift mit dem Alter
-(Faktor $1+0{,}012\,(\text{Alter}-40)$, Modellannahme nach der Größenordnung von Elsheikh et al.\ 2007).
+Jedes Dreieck hat zwölf Schichten über die Dicke (Abbildung~\ref{abb:schichten}).
+\begin{itemize}
+  \item \textbf{Grundsubstanz:} inkompressibles Neo-Hooke-Material, $\mu=\SI{0,10}{MPa}$.
+  \item \textbf{Kollagenfasern} nach Holzapfel-Gasser-Ogden,
+        $W_f = \frac{k_1}{2k_2}\bigl(e^{k_2 E^2}-1\bigr)$ mit $E = I_4-1$, $k_1 = \SI{0,70}{MPa}$, $k_2 = 1000$. Sie tragen nur
+        unter Zug und werden mit der Dehnung rasch steifer.
+  \item \textbf{Richtung:} im Zentrum nasal-temporal und superior-inferior, zum Limbus hin zunehmend zirkulär.
+  \item \textbf{Tiefe:} $k_1$ nimmt von vorn nach hinten auf 38\,\% ab (Nambiar et al.\ 2023, wie bei Frigelli et al.\ 2026).
+  \item \textbf{Epithel:} keine Fasern, Grundsubstanz mit 20\,\% der Steifigkeit.
+  \item \textbf{Alter:} Faktor $1+0{,}012\,(\text{Alter}-40)$ auf $k_1$, begrenzt auf 0,7 bis 1,6 (Modellannahme nach der Größenordnung
+        von Elsheikh et al.\ 2007). Der \ui{Steifigkeitsfaktor} multipliziert zusätzlich.
+\end{itemize}
 
-\section{Schale und Löser}
-Membran: Dreiecke mit konstanter Dehnung (total Lagrange) mit den über die Dicke integrierten Steifigkeiten.
-Biegung: diskrete Schale (Diederwinkel je Innenkante), Biegesteifigkeit aus den Schichten; Fasern und Matrix tragen
-je nur 30\,\% zur Biegesteifigkeit bei, weil Lamellen unter Druck kaum Last aufnehmen und gegeneinander gleiten
-(Modellannahme). \textbf{Lamellenkopplung:} Weil die Lamellen nur teilweise schubfest verbunden sind, wächst die
-Biegesteifigkeit nicht mit der dritten Potenz der Dicke, sondern wird mit $(t/0{,}545\,\text{mm})^{-2}$ gewichtet –
-sie wächst also etwa linear mit der Zahl der Lamellen (Modellannahme). Mit voller Kopplung hing die Goldmann-Messung
-um 0,49\,mmHg je 10\,µm von der Dicke ab, die Corvis-IOP um 6,4\,mmHg je 100\,µm; gegen den intrakameral gemessenen
-Druck fanden Feltgen et al.\ 2001 aber nur 0,04\,mmHg je 10\,µm (95-\%-KI $-0{,}16$ bis $+0{,}24$; 73 Augen, 448–713\,µm),
-und klinisch liegt die Corvis-IOP bei 3,06\,mmHg je 100\,µm (Joda 2016). Mit der Gewichtung sind es 0,17\,mmHg je 10\,µm
-und 2,4\,mmHg je 100\,µm (\texttt{TestGATHornhautdicke}, \texttt{TestGATFeltgen}, \texttt{TestCorvisHornhautdicke}) – ein
-einziger Parameter bringt beide Messverfahren in den Bereich der Literatur. Gilt auch für das Ödem: Die zusätzliche
-Dicke macht die Hornhaut für die Applanation kaum steifer. Last: Augeninnendruck als Folgelast. \textbf{Limbus:} Standard ist eine gleitende Lagerung wie bei
-Frigelli et al.\ (IOVS 2025): Die Randknoten dürfen sich nur in Richtung zum Mittelpunkt der Bezugssphäre
-(Radius $337{,}5/K$) bewegen, quer dazu hält sie eine steife Feder ($\SI{100}{N/mm}$). Unter \ui{Numerik} lässt sich die
-feste Einspannung wählen. Gleichgewicht mit einem Newton-Verfahren (Tangente elementweise numerisch,
-Bandmatrix nach Umnummerierung der Meridiane, Faktorisierung wird wiederverwendet), Druck-Volumen-Kopplung als
-Rang-1-Anteil.
+\begin{figure}[htbp]\centering
+\input{schemata/schichten}
+\caption{Schichtaufbau und Fasersteifigkeit über die Tiefe bei 545\,µm Hornhautdicke, unbehandelt und in der Mitte der Zone nach
+Dresden-Crosslinking (Kapitel~\ref{kap:eingriffe}).}
+\label{abb:schichten}
+\end{figure}
 
-\textbf{Vorspannung:} Gemessen wird die Hornhaut unter Druck. Das Programm sucht deshalb die spannungsfreie Form, die
-beim eingestellten IOP genau die vorgegebene Geometrie ergibt (Fixpunktiteration wie bei Studer et al.).
+\section{Schale und Gleichgewicht}\label{sec:schale}
+Die Hornhaut wird als dünne Schale gerechnet. Dehnt sie sich in der Fläche, wirken die über die Dicke summierten
+Steifigkeiten der Schichten; wird sie gebogen, wirken Drehfedern an den Kanten zwischen den Dreiecken.
+
+\textbf{Biegung und Lamellenkopplung.} Lamellen nehmen unter Druck kaum Last auf und gleiten gegeneinander. Fasern und
+Grundsubstanz tragen deshalb nur 30\,\% zur Biegesteifigkeit bei, und diese wächst nicht mit der dritten Potenz der Dicke,
+sondern etwa linear (Gewicht $(t/0{,}545\,\text{mm})^{-2}$; Modellannahmen). Dieser eine Parameter bringt beide Messverfahren in den
+Bereich der Literatur (\texttt{TestGATHornhautdicke}, \texttt{TestGATFeltgen}, \texttt{TestCorvisHornhautdicke}):
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+Einfluss der Hornhautdicke & volle Kopplung & Zwilling & Literatur \\
+\midrule
+Goldmann (mmHg je 10\,µm) & 0,49 & 0,17 & 0,04 ($-0{,}16$ bis $+0{,}24$; Feltgen 2001) \\
+Corvis-IOP (mmHg je 100\,µm) & 6,4 & 2,4 & 3,06 (Joda 2016) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Limbus.} Standard ist eine gleitende Lagerung wie bei Frigelli et al.\ (IOVS 2025): Die Randknoten bewegen sich nur in
+Richtung zum Mittelpunkt der Bezugssphäre (Radius $337{,}5/K$), quer dazu hält sie eine steife Feder ($\SI{100}{N/mm}$). Unter
+\ui{Numerik} lässt sich die feste Einspannung wählen.
+
+\textbf{Gleichgewicht.} Der Augeninnendruck steht immer senkrecht auf der Fläche. Die Form, bei der sich alle Kräfte
+aufheben, sucht das Programm mit dem Newton-Verfahren: Es bestimmt, wie sich die Kräfte bei kleinen Verschiebungen ändern,
+verschiebt die Knoten entsprechend und wiederholt das, bis kein nennenswerter Rest bleibt. Ein davon unabhängiges Verfahren
+(FIRE) kommt in der Prüfung auf dieselbe Form (\texttt{TestNewtonMatchesFIRE}).
+
+\textbf{Vorspannung.} Gemessen wird die Hornhaut unter Druck. Das Programm sucht deshalb die spannungsfreie Form, die beim
+eingestellten IOP genau die vorgegebene Form ergibt (Fixpunktiteration wie bei Studer et al.).
 
 % =====================================================================================
 \chapter{Erkrankungen}
 
-\section{Keratokonus}
+\section{Keratokonus}\label{sec:kc}
 Das Stadium nach Amsler-Krumeich (1–4, stetig) setzt Kmax, die dünnste Stelle und die Schwächung
 $\alpha$; gemessene Werte überschreiben es. $\alpha$ ist das Dehnungsverhältnis Konus/übrige Hornhaut aus der
 in-vivo-OCE (Frigelli et al.\ 2026: 2,15–2,72). Im Konuszentrum wird $k_1$ durch $\alpha$ geteilt und fällt zum
 Rand stetig auf den Normalwert.
-
-\begin{figure}[htbp]\centering
-\includegraphics[width=\linewidth]{kc_topographie.jpg}
-\caption{Keratokonus Stadium 2 (Vorlage „unbehandelt“): inferiorer, leicht nach rechts dezentrierter Konus mit Kmax 50,3\,dpt (×) und dünnster Stelle 443\,µm ($\circ$). Rechts die Faserdehnung relativ zum gesunden Gegenstück: im Konus bis etwa 1,4-fach – der Antrieb der Progression.}
-\label{abb:kc}
-\end{figure}
-
-\section{Perforierende Keratoplastik}
-Im Transplantat gelten Dicke und Alter des Spenders, an der Wunde eine geschwächte Narbe. Mit „Restkeratokonus
-im Wirtsrand“ bleibt die Konusschwächung außerhalb des Transplantats erhalten. Legt man den Konus in den Wirtsrand
-(z.\,B. $y=-3{,}6$\,mm), entwickelt sich im Verlauf das typische Rezidiv am Transplantatrand
-(Abbildung~\ref{abb:pkp}).
-
-\subsection{Transplantatlage: horizontale Torsion}
-Seitz, Langenbucher und Naumann (2005) nennen neben Dezentrierung und „vertical tilt“ die „horizontale Torsion“ durch
-asymmetrisch gesetzte Kardinalnähte als Ursache für hohen und unregelmäßigen Astigmatismus nach PKP; Orientierungszähne
-bei der Excimer-Trepanation sollen sie verhindern. Entscheidend sei die zweite Situationsnaht: Liegt sie nicht genau
-180° gegenüber der ersten, verteilt sich das Spendergewebe ungleich im Bett. Der Zwilling bildet sie so ab: Die erste Kardinalnaht liegt richtig,
-die Nähte 2 (gegenüber), 3 (+90°) und 4 (+270°) können am Wirt um einige Grad versetzt sein; zwischen den
-Kardinalnähten verteilt die fortlaufende Naht das Gewebe gleichmäßig, der Versatz $\varphi(\theta)$ ist dort linear
-(Modellannahme). Spender und Wirt bleiben für sich spannungsfrei; nur im Nahtstreifen ($\pm 0{,}75$\,mm um den Wundrand,
-halbe Stichlänge, Modellannahme) ist der Spenderteil gegen den Wirt um $\varphi$ gedreht vernäht. Die Wirkung erscheint
-wie ein Eingriff als Vergleich vor/nach.
-
-Ergebnisse (\texttt{TestTransplantatTorsion}, Wirt ohne Konus, 15\,mmHg):
-\begin{itemize}
-  \item Eine \textbf{gleichmäßige Verdrehung} des ganzen Transplantats (0,2\,mm am Rand) erzeugt 0,02\,dpt –
-        ein gedrehter Kreis bleibt ein Kreis. Das Drehmoment einer einfachen fortlaufenden Naht macht also keinen Zylinder.
-  \item \textbf{Eine versetzte Kardinalnaht} (0,1\,mm) erzeugt 1,7\,dpt schrägen Zylinder (45° zu den Kardinalnähten).
-        Die Wirkung ist linear: Nähte 3 und 4 gleichsinnig versetzt (das zweite Nahtpaar gegen das erste verdreht) 3,3\,dpt,
-        gegensinnig 0,1\,dpt Zylinder, dafür ein unregelmäßiger Kmax am Rand. Narbensteifigkeit (0,1–1) und Stichlänge
-        (0,5–1\,mm) ändern das um weniger als 15\,\%, der Augendruck (10–25\,mmHg) um etwa 20\,\%.
-  \item \textbf{Durchmesser:} Bei gleichem Versatz in mm ist die Wirkung bei 6,5 und 8,5\,mm gleich (1,6 / 1,6\,dpt je 0,1\,mm).
-        Ist der Fehler ein Winkel (gleiche Gradzahl), wirkt er bei großen Transplantaten sogar stärker. Die Torsion erklärt
-        damit Streuung, aber keinen stärkeren Nettoastigmatismus kleiner Transplantate.
-  \item \textbf{Unregelmäßigkeit:} Bei gemischten Nahtfehlern (Naht 2: $+0{,}1$, Naht 3: $-0{,}1$, Naht 4: $+0{,}05$\,mm) ist
-        der Zylinder bei 6,5 und 8,5\,mm ähnlich (2,1 / 2,4\,dpt), die irreguläre Brechkraft in der 3-mm-Zone aber dreimal
-        so hoch (3,4 / 1,1\,dpt): Die Wunde liegt näher an der optischen Zone. Irreguläre Brechkraft heißt hier: RMS der
-        tangentialen Brechkraft je Ring nach Abzug des rotationssymmetrischen Anteils und des Zylinders (Fourier-Glieder
-        0 und 2; neue Kennzahl). Das entspricht dem Befund von Seitz et al.\ 2003 (8,0 / 7,5 / 7,0\,mm, wiedergegeben in
-        Seitz 2005): kein Unterschied im Nettoastigmatismus, aber höhere Irregularität und mehr nicht messbare
-        Keratometrie bei kleinen Transplantaten.
-\end{itemize}
-
-\subsection{Passung von Spender und Empfänger}
-Seitz 2005 nennt neben der Torsion Dezentrierung, „vertikale Verkippung“ durch inkongruente Schnittwinkel, nicht
-runde Empfängeröffnungen und übermäßige Über- oder Untergröße. Der Zwilling bildet sie so ab (Modellannahmen):
-\begin{itemize}
-  \item \textbf{Über-/Untergröße und ovale Öffnung:} Der Spender ist ein Einschluss mit gleichmäßiger Eigendehnung
-        (Eshelby): in Ruhe um den wirksamen Überstand größer und, für eine ovale Öffnung, entlang der langen Achse
-        gestreckt (gleichwertig zu rundem Spender in ovaler Öffnung, Näherung). Gemeint ist die \emph{wirksame}
-        Übergröße nach den Größenänderungen durch die Trepanation.
-  \item \textbf{Schnittwinkel:} Unterschiedliche Winkel von Spender und Empfänger ergeben einen Spalt, der über die
-        Dicke linear wächst. Sein Mittel wirkt wie eine Untergröße, sein linearer Teil als Knick in den Ruhewinkeln der
-        Biegegelenke im Nahtstreifen (Spalt hinten $\Rightarrow$ Wunde wird zum First, das Transplantat flacher).
-  \item \textbf{Verkippter Trepan:} Der Schnittwinkel des Empfängers ändert sich einmal um den Umfang; das verschiebt
-        die hintere Öffnung (starr) und erzeugt einen einseitigen Knick.
-\end{itemize}
-Ergebnisse (\texttt{TestTransplantatPassung}): Eine um 0,2\,mm ovale Öffnung erzeugt 4,2\,dpt Zylinder bei 6,5\,mm und
-1,8\,dpt bei 8,5\,mm – anders als die Torsion \emph{deutlich größenabhängig}. 0,25\,mm wirksame Übergröße steilt bei
-7,5\,mm um 2,4\,dpt auf, ebenso viel Untergröße flacht um 2,7\,dpt ab. Ein um 5° gekippter Trepan erzeugt keinen
-Zylinder (0,01\,dpt), nur eine einseitige Verkippung.
-
-\subsection{Femto-Trepanation mit Stufenprofil}
-Beim Femtosekundenlaser werden Spender und Empfänger mit demselben Profil geschnitten: Tophat (hinten weiter),
-Mushroom (vorn weiter) oder Zickzack. Der eingestellte Durchmesser des Transplantats ist der vordere; dort liegen
-die Nähte. Ein fehlerfreies Profil passt ohne Fehlpassung und erzeugt im Zwilling keinen Zylinder. Astigmatismus
-entsteht aus drei Fehlern, die der Zwilling getrennt abbildet (Modellannahmen):
-\begin{itemize}
-  \item \textbf{Andocken an eine torische Hornhaut:} Mit planer Kontaktfläche ist der Schnitt in der Ebene rund.
-        Nach dem Lösen liegt er im steileren Meridian auf einem längeren Bogen: bei senkrechter Projektion
-        $s(r)=R\arcsin(r/R)$, mit $R=337{,}5/K$ je Hauptmeridian. Die Empfängeröffnung wird dadurch oval, der lange
-        Durchmesser liegt im steilen Meridian. Wie weit die Hornhaut beim Andocken wirklich so verzerrt wird, ist
-        offen: Der Parameter \enquote{Verzerrung} reicht von 0\,\% (bogenlängentreu) bis 100\,\% (senkrechte
-        Projektion). Ein gekrümmtes Interface wirkt mit einem Viertel (Annahme).
-  \item \textbf{Ungleiche Stufe:} Ist die weite Stufe beim Empfänger weiter als beim Spender, entsteht dort ein Spalt.
-        Er wird wie ein unterschiedlicher Schnittwinkel behandelt: Spalt linear über die Dicke, Mittel als Untergröße,
-        linearer Teil als Knick.
-  \item \textbf{Von Hand nachgeschnittener Sektor:} War der Laserschnitt unvollständig und wurde mit der Schere
-        vollendet, ist die Öffnung in diesem Sektor weiter. Wie bei der ovalen Öffnung wird das als Eigendehnung des
-        Spenders angesetzt: Er verhält sich wie ein im Sektor kleinerer Einschluss (cos$^2$-Flanken über 10°). Ein
-        Spalt rundum entspricht damit der Untergröße um den doppelten Spalt (Prüfung im Test). Zusätzlich lässt sich
-        ein anderer Schnittwinkel im Sektor einstellen.
-  \item \textbf{Stufentiefe:} Liegt die Stufe des Spenders in anderer Tiefe als die des Empfängers (etwa weil der
-        organkultivierte Spender beim Schnitt gequollen war), sitzt der Transplantatrand vorn höher oder tiefer als der
-        Wirt, rundum oder in einem Sektor (\ui{Transplantatrand höher als der Wirt}). Für die Schale ist das eine
-        Stufe in Ruhe, linear über den Nahtstreifen verteilt: Knick als Mulde am inneren, als First am äußeren Rand.
-        Ein Versatz des ganzen Spenders ohne Knick wäre für die Schale nur eine starre Verschiebung.
-\end{itemize}
-Ergebnisse (\texttt{TestFemtoStufen}, 8,0\,mm, Tophat 8,0/9,0\,mm):
-\begin{itemize}
-  \item Profil ohne Fehler: $\Delta$SimK $+0{,}00$\,dpt, Zylinder 0,00\,dpt.
-  \item Andocken an 3\,dpt Astigmatismus, plan, 100\,\% Verzerrung: Ovalität 0,063\,mm (gekrümmt 0,016\,mm),
-        Zylinder 0,73\,dpt; mit 50\,\% die Hälfte. Bei 6\,dpt Astigmatismus etwa doppelt so viel.
-  \item Stufe 0,1\,mm ungleich: kein Zylinder, nur Abflachung ($-0{,}15$\,dpt Tophat, $-0{,}55$\,dpt Mushroom).
-  \item Zwei Uhrzeiten (60°) von Hand nachgeschnitten, Öffnung dort 0,1\,mm weiter: 5,5\,dpt Zylinder,
-        irreguläre Brechkraft 0,9\,dpt; bei 6,5\,mm 7,6\,dpt und 1,6\,dpt. Ein anderer Schnittwinkel allein
-        (20°) im selben Sektor ergibt nur 0,4\,dpt.
-  \item Spalt rundum 0,125\,mm: $\Delta$SimK $-2{,}44$\,dpt, Untergröße 0,25\,mm: $-2{,}65$\,dpt.
-  \item Stufentiefe 0,1\,mm (\texttt{TestStufentiefe}, doppelt fortlaufende Naht, nach Fadenzug): rundum kein Zylinder,
-        $\Delta$SimK $+0{,}19$\,dpt (vorstehend) bzw. $-0{,}20$\,dpt (versenkt); in zwei Uhrzeiten 0,06\,dpt
-        (vorstehend) bzw. 0,11\,dpt (versenkt), in drei Uhrzeiten 0,08\,dpt; mit Fäden ebenso klein. Eine Stufe in der
-        Tiefe erklärt also keinen Astigmatismus, anders als ein Spalt in der Ebene.
-\end{itemize}
-\paragraph{Applanation gerechnet.} Wie stark die plane Platte die Hornhaut verzerrt, rechnet der Test
-\texttt{TestFemto\-Applanation} direkt: Die Platte wird reibungsfrei auf die Hornhaut gedrückt (Limbus fest, Druck
-konstant), bis der Kontakt über den Schnittkreis reicht. Dann wird verfolgt, welche Gewebepunkte unter dem Kreis
-mit 4\,mm Radius liegen, und deren Bogenlänge vom Apex im entlasteten Auge gemessen. Spender und Empfänger werden
-mit derselben Platte gerechnet; ein Passungsfehler entsteht nur aus dem Unterschied der beiden Hornhäute. Zum
-Vergleich der senkrechte Schnitt (Excimer, GTS), in der Aufsicht rund:
-\begin{itemize}
-  \item Torischer Empfänger, 6\,dpt: senkrecht 0,137\,mm oval (analytisch 0,126\,mm), Femto 0,065\,mm, also
-        47\,\% bei 4,3\,mm Kontaktradius. Der Anteil wächst mit der Applanation (14\,\% bei 4,05\,mm, etwa
-        70\,\% bei 4,47\,mm); tiefer konvergiert die Schalenrechnung nicht. In der erreichbaren Spanne ist die
-        Ovalität beim Femto also nie größer als beim senkrechten Schnitt.
-  \item Keratokonus (Stadium 3) gegen normalen Spender: Die Öffnung ist 0,069\,mm (Femto) bzw. 0,067\,mm
-        (senkrecht) weiter, zum Konus hin um 0,010 bzw. 0,007\,mm verschoben, kaum oval. Der Konus erzeugt beim
-        Femto also keinen nennenswerten zusätzlichen Passungsfehler.
-\end{itemize}
-\paragraph{Dezentriertes Andocken.} Liegt der Schnittkreis beim Empfänger neben dem Scheitel (Spender zentriert), wird die
-Öffnung oval (\texttt{TestDezentriertesAndocken}, 8,0\,mm, plane Platte zentriert, Kontakt 4,3\,mm). Versatz 0,25 / 0,5 /
-1,0\,mm: Femto 0,008 / 0,029 / 0,117\,mm oval, das sind nach dem Fadenzug 0,1 / 0,3 / 1,3\,dpt (mit Fäden 0,05 / 0,2 /
-0,7\,dpt). Ein ebenso versetzter senkrechter Schnitt parallel zur Augenachse gibt mehr: 0,2 / 0,9 / 3,3\,dpt. Ein um 5°
-oder 10° gekippter Schnittwinkel ohne Versatz ändert den Zylinder um höchstens 0,02\,dpt. Ein Trepan, der sich senkrecht
-zur Oberfläche aufsetzt, schneidet auf einer Kugel dagegen auch außerhalb des Scheitels rund.
-
-Die Verzerrung von 50\,\% als Vorgabe liegt in dieser Spanne. Grenzen: reibungsfreie Platte (eine haftende Platte
-verschiebt weniger), Schale ohne Kompression in der Dicke, keine vollflächige Applanation.
-
-Damit ist der von Hand vollendete Sektor die wahrscheinlichste Erklärung für den hohen und unregelmäßigen
-Astigmatismus nach den frühen Femto-PKP; die Ovalität beim Andocken trägt bei stark torischen Hornhäuten
-(Keratokonus) einige Zehntel bis gut eine Dioptrie bei. Die Größe des Spalts im Handschnitt ist nicht gemessen.
-\textbf{Achtung:} Nur für Forschung und Lehre, nicht zur Planung einer Trepanation.
-
-\subsection{Transplantatnaht}
-Die Naht wird als einzelne Stiche mit fester Fadenspannung gerechnet (\ui{Transplantatnaht}): doppelt fortlaufender
-Kreuzstich nach Hoffmann (2 × 8 Stiche, gegensinnig geschrägt), einfach fortlaufend oder Einzelknüpfnähte (16).
-Modellannahmen: Fortlaufende Fäden gleiten, alle Stiche eines Fadens tragen dieselbe Spannung; Einzelknüpfnähte je eine
-eigene. Jeder Stich zieht zwischen Ein- und Ausstich; liegt der Stichkanal nicht in der Mitte der Dicke, entsteht ein
-Moment $T\cdot e$ an der Wunde. Der Faden auf der Oberfläche zwischen den Stichen fehlt. Die Spannung von 0,5\,g ist
-gewählt, nicht gemessen; die Wirkungen wachsen mit ihr.
-
-\paragraph{Prüfstand Fadenspannung (\texttt{TestPruefstandNaht}).} Bei 15\,mmHg beträgt die Wandspannung
-$p\,R/2 \approx 7{,}8$\,mN/mm; über den Umfang einer 8-mm-Wunde sind das etwa 20\,g, also 1,25\,g je Stich bei 16
-Stichen, solange die Wunde selbst nichts trägt. Die gewählten 0,5\,g liegen darunter. Der Zylinder aus der Naht hängt
-stark an der Spannung und vor allem daran, ob sie um den Umfang gleich ist (8\,mm, Kreuzstich):
 \begin{center}\small
-\begin{tabular}{lcc}
+\begin{tabular}{lcccc}
 \toprule
- & 0,5\,g & 1,25\,g \\
+Stadium & 1 & 2 & 3 & 4 \\
 \midrule
-ein Stich locker & 1,0\,dpt & 3,1\,dpt \\
-ein Stich doppelt so fest & 1,1\,dpt & 4,5\,dpt \\
-Spannung $\pm20$\,\% zwischen zwei Meridianen & 1,4\,dpt & 6,2\,dpt \\
-zufällig je Stich, SD 30\,\% (Mittel aus 6) & 1,0\,dpt & 4,3\,dpt \\
-Stichlage, -länge und -tiefe zufällig (Nahtstudie) & 0,6\,dpt & 1,9\,dpt \\
+Kmax (dpt) & 46,0 & 50,2 & 55,6 & 62,2 \\
+dünnste Stelle (µm) & 510 & 455 & 400 & 345 \\
+Schwächung $\alpha$ & 1,80 & 2,15 & 2,50 & 2,85 \\
 \bottomrule
 \end{tabular}
 \end{center}
-Bei 2,5\,g findet das Modell kein Gleichgewicht mehr. Die Annahme, dass ein fortlaufender Faden gleitet und überall
-gleich gespannt ist, unterschätzt den Nahtastigmatismus also deutlich; klinisch ändern das Nachspannen eines
-fortlaufenden Fadens und das Ziehen einzelner Fäden den Astigmatismus im Mittel um 6–7\,dpt (Vektor; Karabatsas 1998),
-ein einzelner fester Faden um bis zu 6,6\,dpt (Harris 1989). Die Zahlen der Nahtstudie gelten nur für gleichmäßige
-Spannung von 0,5\,g. Wird das Gewebe bis 1\,mm beidseits der Wunde in der Lage mit ungleich gespannten Fäden spannungsfrei
-umgebaut (Modellannahme: vollständiger Umbau von Dehnung und Biegung), bleiben nach dem Fadenzug etwa 30\,\% des
-Zylinders (1,7 von 6,2\,dpt); beim Umbau nur der Narbe ($\pm0{,}3$\,mm) etwa 10\,\%.
 
-Die Nahtstudie (\texttt{TestNahtstudie}, nur mit \texttt{HHZ\_NAHTSTUDIE=datei.csv}; 48 Meridiane, Wirt ohne Konus und
-Zylinder, Spannung 0,5\,g) rechnet Durchmesser 6,5/7,5/8,5\,mm × Abstand vom Wundrand 0,5/1,0/1,5\,mm je Seite ×
-Stichtiefe 50/70/90\,\% und je 10 Zufallsnähte mit kleinen Asymmetrien (Stichlage SD 2°, Abstand SD 0,1\,mm, Tiefe SD
-10\,\%-Punkte):
-\begin{itemize}
-  \item \textbf{Symmetrische Naht, Brechkraft:} Die Naht flacht kleine Transplantate stark ab: Kreuzstich 1\,mm,
-        70\,\%: $-6{,}1$ (6,5\,mm), $-1{,}3$ (7,5) und $+0{,}7$\,dpt (8,5). Längere und tiefere Stiche verstärken das bei
-        kleinen Transplantaten (0,5\,mm: $-1{,}1$\,dpt).
-  \item \textbf{Symmetrische Naht, Irregularität:} Das Stichmuster selbst (8-zählig beim Kreuzstich) reicht bei kleinen
-        Transplantaten in die optische Zone: 1,7 / 0,7 / 0,4\,dpt irreguläre Brechkraft (1\,mm, 70\,\%).
-  \item \textbf{Empfindlichkeit gegen Asymmetrien:} Mittlerer induzierter Zylinder 0,69 / 0,48 / 0,37\,dpt (1\,mm, 70\,\%;
-        90.\ Perzentil 0,97 / 0,79 / 0,64); mit 0,5\,mm Stichen 0,48 / 0,37 / 0,30\,dpt. Kleine Transplantate, lange und
-        tiefe Stiche sind empfindlicher.
-  \item \textbf{Welche Asymmetrie zählt} (1\,mm, 70\,\%, Zylinder im Mittel): beim Kreuzstich bei 6,5\,mm vor allem der
-        Abstand vom Rand (0,45\,dpt) und die Tiefe (0,34), kaum die Stichlage (0,20); bei Einzelknüpfnähten dominiert die
-        ungleiche Spannung (20\,\% SD: 0,56–0,66\,dpt, kaum größenabhängig). Die einfach fortlaufende Naht ist am
-        wenigsten empfindlich (0,10–0,26\,dpt), trägt aber nur halb so viel Spannung.
-  \item \textbf{Kreuzstich nach Hoffmann} (\texttt{TestKreuzstich}, 7,5\,mm, 1\,mm, 70\,\%): Die gegensinnig geschrägten
-        Fäden heben das Drehmoment auf (Drehung des Transplantats 0,02° gegenüber 0,26–0,42° bei einer einfach
-        fortlaufenden Naht mit 16 Stichen und 15° Schrägung). Weil jeder Faden für sich 8-zählig symmetrisch ist, erzeugt
-        ungleiche Spannung der beiden Fäden (50 / 150\,\%) keinen Zylinder, nur mehr oder weniger Abflachung; bei
-        Einzelknüpfnähten erzeugt ungleiche Spannung dagegen 0,56–0,66\,dpt. Bei gleicher Stichzahl und Spannung ist
-        der Kreuzstich gegen Stichfehler etwa gleich empfindlich wie die einfach fortlaufende Naht (6,5\,mm, Tiefe:
-        0,34 gegenüber 0,45\,dpt); sein 8-zähliges Muster macht die Mitte etwas unregelmäßiger (1,7 gegenüber 1,3\,dpt).
-        Eine stärkere Schrägung (30°) halbiert bei 6,5\,mm Abflachung und Irregularität, weil jeder Stich weniger
-        radial zieht. Fadenlockerung, die Seitz als Vorteil des Kreuzstichs nennt, rechnet der Zwilling nicht.
-  \item \textbf{Größenordnung:} Zufällige Stichfehler erzeugen einige Zehntel dpt, ein Versatz einer Kardinalnaht um
-        0,1\,mm 1,7\,dpt und eine um 0,2\,mm ovale Öffnung 1,8–4,2\,dpt.
-  \item Bei 1,5\,mm Stichen (Einstich bis 1,75\,mm an die Mitte bei 6,5\,mm) wird die Rechnung unplausibel
-        ($-23$\,dpt) bzw.\ instabil (8,5\,mm: irreguläre Brechkraft 10\,dpt bei Zufallsnähten); diese Zeilen gelten als
-        außerhalb des Gültigkeitsbereichs.
-\end{itemize}
-
-
-\subsection{Fadenzug und Narbe}
-Nach dem Fadenzug hält nur noch die Wundnarbe das Transplantat. \texttt{TestFadenzugNarbe} rechnet drei Passungsfehler
-(8,0\,mm, doppelt fortlaufende Naht) mit Fäden und nach dem Fadenzug, jeweils für eine frische Narbe (die Referenz
-des Narbenbands bleibt unverändert) und für eine umgebaute Narbe (das Narbenband wird in der Lage mit Fäden
-spannungsfrei; Modellannahme für eine Narbe, die unter den Fäden ausgeheilt ist). Die Narbensteifigkeit ($0{,}2$–$1$)
-ändert das Ergebnis jeweils um weniger als 0,2\,dpt.
-\begin{itemize}
-  \item Öffnung 0,2\,mm oval: mit Fäden 1,2\,dpt, nach Fadenzug 2,2\,dpt (frisch) bzw. 3,0\,dpt (umgebaut).
-  \item Zwei Uhrzeiten von Hand nachgeschnitten (0,1\,mm): 5,1 / 5,5 / 4,9\,dpt.
-  \item Kardinalnaht um 0,1\,mm versetzt: 1,4 / 1,7 / 1,4\,dpt.
-\end{itemize}
-Der Fadenzug und der Zustand der Narbe ändern den Zylinder also um höchstens etwa 1\,dpt. Ein früherer Fadenzug bei
-gleichem Passungsfehler erklärt mehrere Dioptrien nicht; dafür braucht es einen Fehler, der erst mit dem Fadenzug
-entsteht, etwa ein Auseinanderweichen der Wunde in einem Sektor (wirkt wie der nachgeschnittene Sektor). Grenzen:
-lineare Narbe ohne Kriechen und ohne Klaffen der Wunde.
-
-\textbf{Spender beim Schnitt noch gequollen} (\texttt{TestSpenderQuellung}, 8,0\,mm, doppelt fortlaufende Naht): Wird der
-organkultivierte Spender nicht vollständig entquollen geschnitten und quillt das Stroma dabei auch in der Fläche, ist er
-nach dem Entquellen kleiner (\ui{Spender beim Schnitt noch gequollen}). Modellannahme: Die Flächenquellung bleibt als
-Untergröße, $\Delta d = \varepsilon\,d$; ein stärker gequollener Sektor (Falten, Endothelschaden) wirkt wie ein dort weiter
-geschnittener Sektor. Wie stark das Stroma in der Fläche quillt, ist nicht gemessen; es quillt überwiegend in der Dicke.
-Ergebnisse: gleichmäßig 1\,\% kein Zylinder, $\Delta$SimK $-0{,}56$\,dpt; zwei Uhrzeiten 1\,\% stärker gequollen 2,0\,dpt mit
-und 2,1\,dpt nach dem Fadenzug, 2\,\% 4,1 bzw. 4,4\,dpt (drei Uhrzeiten 1\,\%: 1,8\,dpt; eine Hälfte 1\,\%: kein Zylinder,
-aber irregulär). Ein ungleich gequollener Spender erzeugt also schon mit Fäden Zylinder, der Fadenzug ändert daran wenig.
-
-\textbf{Ungleich gequollene Spenderhornhaut} (\texttt{TestQuellfeld}): Die Quellung wird hier als ortsabhängige
-Eigendehnung vorgegeben; jedes Element des Spenders schrumpft nach dem Entquellen um seinen eigenen Betrag. Das Feld
-stammt aus einer Diffusionsrechnung: Wasser dringt am skleralen Schnittrand ein (Radius 8\,mm) und verlässt die Hornhaut
-über die Flächen, Reichweite 1–4\,mm (Annahme). Bei 5\,\% lateraler Quellung am Schnittrand (Annahme, nicht gemessen)
-ergeben sich nach dem Fadenzug: Exzision 1\,mm dezentriert höchstens 0,1\,dpt; ein Scherenschnitt über 90°, dort 1,5\,mm
-schmaler, 0,3–0,6\,dpt; zwei gegenüberliegende über je 60° 0,5–1,2\,dpt. Mit Fäden ist der Zylinder fast gleich. Die
-Dezentrierung verschiebt die Quellung nur zu einer Seite ($\cos\theta$) und gibt deshalb kaum Zylinder. Quillt nur der
-Trepanationsrand in zwei Uhrzeiten (3\,\% lateral), so gibt der Tophat mit seiner doppelten Schnittfläche 0,9 statt
-0,5\,dpt (früh) bzw. 1,75 statt 1,2\,dpt (später).
-
-\textbf{Schnitt bei Descemet-Falten} (\texttt{TestFaltenSchnitt}): Falten entstehen, weil das Stroma in die Dicke quillt und
-die Hinterfläche kleiner wird (Abschnitt Descemet-Falten); würde es ebenso stark in der Fläche quellen, wäre die Membran
-gespannt. Sie sprechen damit gegen eine nennenswerte laterale Quellung; die Werte aus \texttt{TestSpenderQuellung} und
-\texttt{TestQuellfeld} sind als Obergrenze zu lesen. Der Schnitt wird trotzdem ungenau: Ist die Hinterfläche beim
-senkrechten Schnitt um $c$ gestaucht, ist der Spender nach dem Entquellen hinten um $c\,R$ weiter, vorn gleich (Mittel
-$c\,R/2$, Winkel $\arctan(c\,R/t)$). Rundum gleich ergibt das keinen Zylinder. Ist die Stauchung zwischen zwei
-Meridianen um 1 / 2 / 4\,\% verschieden, folgen nach dem Fadenzug 0,5 / 0,9 / 1,8\,dpt (mit Fäden 0,3 / 0,5 / 1,0\,dpt),
-in einem Sektor von zwei Uhrzeiten 1,1 / 2,1 / 4,1\,dpt. Ein Prozent Stauchung entspricht etwa 45\,µm Dickenquellung
-(1,6\,\% bei $+71$\,µm, \texttt{TestDescemetFalten}).
-
-\textbf{Astigmatismus des Spenders} (\texttt{TestSpenderAstigmatismus}, runder Wirt, senkrechter runder Schnitt): Etwa die
-Hälfte geht auf das Transplantat über: 1 / 2 / 3\,dpt im Spenderauge ergeben 0,5 / 1,0 / 1,4\,dpt mit Fäden und
-0,5 / 1,1 / 1,6\,dpt nach dem Fadenzug. Eine rundum gleich dicke Restquellung verstärkt das kaum: Der steile Meridian wird
-hinten nur wenig stärker gestaucht ($\Delta\cdot\kappa$); bei 300\,µm Restquellung sind es bei 3\,dpt 1,7 statt
-1,6\,dpt. Eine ungleiche Quellung addiert sich dagegen je nach Lage: 2\,\% Unterschied (etwa 90\,µm) allein gibt
-1,0\,dpt, mit einem 2-dpt-Spender 2,0\,dpt, wenn der steile Meridian stärker gequollen ist, und 0,1\,dpt, wenn es der
-flache ist.
-
-\textbf{Lamelläres Interface beim Tophat} (\texttt{TestInterfaceSektor}): Zwischen hinterem Flansch und Wirtsstufe
-(4,0–4,5\,mm Radius) liegt eine große lamelläre Fläche, die schlecht verheilen kann. Ungebundene Lamellen tragen Zug,
-aber kaum Biegung; im Modell wird nach dem Fadenzug die Biegesteifigkeit des Bands herabgesetzt (×0,25 rundum oder
-in zwei Uhrzeiten, kein Zylinder), im ungünstigsten Fall zusätzlich die Membransteifigkeit (Biegung ×0,05, Membran ×0,2
-über zwei bzw. vier Uhrzeiten: 0,20 bzw. 0,21\,dpt). Ein schlecht verheiltes Interface erklärt elastisch also keinen
-Astigmatismus; wie bei der weichen Narbe bliebe nur ein Kriechen, das mit den Jahren zunehmen müsste.
-
-\textbf{Weiche Narbe in einem Sektor} (\texttt{TestNarbeSektor}): Die Wunde bleibt dicht (kein Seidel), trägt aber über
-zwei Uhrzeiten bei 12 Uhr nur noch einen Bruchteil (Modellannahme: Steifigkeit des Narbenbands im Sektor mal
-$f$, über die ganze Dicke oder nur in der hinteren Hälfte). Nach dem Fadenzug flacht der Meridian durch den weichen
-Sektor ab; der Zylinder bleibt aber klein: 0,2 / 0,4 / 0,5\,dpt bei $f = 0{,}3$ / $0{,}1$ / $0{,}03$ über die ganze Dicke,
-0,1\,dpt bei $f = 0{,}03$ nur hinten (Sektor von 30° oder 90° ähnlich). Eine weiche, aber geschlossene Narbe erklärt elastisch
-also keine mehreren Dioptrien. Kriechen haben wir als wiederholten spannungsfreien Umbau des Sektors in der gedehnten
-Lage gerechnet: Der Zylinder wächst dann mit jedem Schritt um 0,3–0,6\,dpt weiter, auch bei normal steifer Narbe, ohne
-Grenzwert. Die Modellannahme ist dafür nicht kalibriert; sie sagt aber einen Zylinder voraus, der nach dem Fadenzug über
-die Jahre zunimmt.
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{kc_topographie}
+\caption{Keratokonus Stadium 2 (Vorlage „unbehandelt“): inferiorer, leicht nach rechts dezentrierter Konus mit Kmax 50,2\,dpt (×) und dünnster Stelle 444\,µm ($\circ$). Rechts die Faserdehnung relativ zum gesunden Gegenstück: im Konus bis etwa 1,4-fach – der Antrieb der Progression.}
+\label{abb:kc}
+\end{figure}
 
 \section{Hornhautödem}
 Bei Endothelinsuffizienz (Fuchs-Dystrophie, Dekompensation, nach Operation) quillt das Stroma. Unter
@@ -467,7 +284,7 @@ Bei Endothelinsuffizienz (Fuchs-Dystrophie, Dekompensation, nach Operation) quil
         Volumen sinken mit $1/s$, die Membransteifigkeit bleibt damit gleich. Gequollene Hornhäute sind im Zugversuch weicher,
         und das stärker als die Verdünnung allein (Hatami-Marbini \& Rahimi 2015).
   \item \textbf{Lamellenkopplung:} Wie bei jeder Hornhaut wächst die Biegesteifigkeit nur etwa linear mit der Dicke
-        (Kapitel Schale und Löser); mit der Verdünnung bleibt sie beim Ödem damit etwa gleich – die zusätzliche Dicke
+        (Abschnitt~\ref{sec:schale}); mit der Verdünnung bleibt sie beim Ödem damit etwa gleich – die zusätzliche Dicke
         macht die Hornhaut für die Applanation nicht steifer.
   \item \textbf{Nachgiebigkeit in der Dicke:} Unter der Goldmann-Platte gibt gequollenes Gewebe nach (Bettung zwischen
         Platte und tragender Schale). Weil der Quelldruck des Stromas mit der Hydratation steil fällt, sättigt die
@@ -488,9 +305,25 @@ Abgestimmt ist die Nachgiebigkeit an zwei Ex-vivo-Studien mit manometrisch einge
 \end{itemize}
 Bei +100\,µm und 15\,mmHg misst der Zwilling 10,0\,mmHg, mit Epithelödem 8,4\,mmHg (\texttt{TestGATOedem}). Ein
 Epithelödem führt klinisch zu deutlicher Unterschätzung (Whitacre \& Stein 1993); sein Wert ist eine Modellannahme.
-Die Vorlage „Hornhautödem: Goldmann-Druckreihe“ zeigt den mit dem Druck wachsenden Fehler.
+Die Vorlage „Hornhautödem: Goldmann-Druckreihe“ zeigt den mit dem Druck wachsenden Fehler (Abbildung~\ref{abb:oedemreihe}).
 
-\subsection*{Descemet-Falten}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{druckreihe_oedem}
+\caption{Goldmann-Messung beim Hornhautödem (Stroma +150\,µm, 70 Jahre) gegen den wahren Druck (gestrichelt): bei 10\,mmHg fehlen
+1,6\,mmHg, bei 40\,mmHg 16\,mmHg.}
+\label{abb:oedemreihe}
+\end{figure}
+
+\section{Descemet-Falten}\label{sec:falten}
+\begin{figure}[htbp]\centering
+\begin{minipage}[c]{0.60\linewidth}\centering\resizebox{\linewidth}{!}{\input{schemata/falten}}\end{minipage}\hfill
+\begin{minipage}[c]{0.36\linewidth}\centering\includegraphics[width=\linewidth]{oedem_falten}\end{minipage}
+\caption{Links: Das Stroma quillt nach innen, die Hinterfläche wird kleiner, die Descemet-Membran legt sich in Falten. Rechts:
+gerechnete Stauchung der Hinterfläche in der Organkultur (Vorlage „Organkultur“); ab 6,0\,\% bilden sich Falten. Der
+dunkle Fleck am Scheitel ist ein Artefakt des Gitters und geht nicht in die Kennzahlen ein.}
+\label{abb:falten}
+\end{figure}
+
 Quillt das Stroma, behalten die Lamellen ihre Länge in der Fläche: Die Vorderfläche bleibt, die Hinterfläche rückt
 nach innen und wird kleiner. Die Descemet-Membran darauf wird gestaucht und knickt wie ein dünner Film auf
 nachgiebiger Unterlage, sobald die Stauchung die kritische Dehnung
@@ -500,16 +333,16 @@ an Spenderaugen (58–96 Jahre) von Danielsen 2004: Steifigkeit 2,57\,MPa bei 10
 Unterlage ist das gequollene Stroma mit der Steifigkeit in der Dicke aus dem Ödem-Modell ($E_s$ = Stromadicke /
 Nachgiebigkeit, höchstens 1\,MPa). Bezug ist die gesunde Hornhaut bei 15\,mmHg, in der die Membran als spannungsfrei
 gilt (Modellannahme). Die Stauchung wird je Dreieck als kleinste Hauptstreckung der Hinterfläche gerechnet und als
-Karte gezeigt; die Kennzahlen nennen größte und kritische Stauchung, den Flächenanteil mit Falten in der
+Karte gezeigt; die Kennzahlen nennen größte und kritische Stauchung (ohne den Scheitel, wo das Gitter sie überzeichnet), den Flächenanteil mit Falten in der
 8-mm-Zone, den Faltenabstand und den Anteil radial verlaufender Falten. Mit \ui{ohne Augendruck (Organkultur)} wird
 die Hinterfläche ohne Druck ausgewertet.
 
 In der Organkultur quillt die Hornhaut auf etwa 1100–1200\,µm (Wolf et al.\ 2009: 1194\,µm; Schnitzler et al.\ 2016:
 1071\,µm) und wird vor der Transplantation in Dextran entquollen (Wolf 2009: 510\,µm nach 30\,h); mit dem
 Entquellen nehmen die Falten ab. Der Zwilling ergibt für 1194\,µm ohne Druck eine Stauchung der Hinterfläche bis
-15,5\,\% bei einer kritischen Stauchung von 6,0\,\%: Falten in der ganzen Zone, überwiegend radial, Abstand
-$\approx 130$\,µm. Ein mildes Ödem in vivo (+71\,µm) staucht um 1,6\,\% (kritisch 8,1\,\%), eine entquollene Hornhaut
-um 0,7\,\%: keine Falten (\texttt{TestDescemetFalten}). Die Falten setzen im Zwilling ohne Druck bei etwa +300\,µm
+11\,\% bei einer kritischen Stauchung von 6,0\,\%: Falten in der ganzen Zone, überwiegend radial, Abstand
+$\approx 130$\,µm. Ein mildes Ödem in vivo (+71\,µm) staucht um 1,1\,\% (kritisch 8,1\,\%), eine entquollene Hornhaut
+um 0,7\,\%: keine Falten (\texttt{TestDescemetFalten}). Die Falten setzen im Zwilling ohne Druck bei etwa +320\,µm
 Stroma ein. Ihre Richtung und ihr Abstand hängen an der unsicheren Steifigkeit der Membran bei Stauchung (gemessen
 ist nur Zug) und am Bezugszustand.
 
@@ -518,7 +351,285 @@ Die Ödem-Rechnung zeigt den Mechanismus der Fehlmessung; sie ist keine Korrektu
 \end{achtung}
 
 % =====================================================================================
-\chapter{Eingriffe}
+\chapter{Perforierende Keratoplastik}\label{kap:pkp}
+
+Eingestellt wird die Keratoplastik im Reiter \ui{Erkrankungen}. Im Transplantat gelten Dicke und Alter des Spenders, an
+der Wunde liegt eine geschwächte Narbe (Standard: halbe Steifigkeit). Passung, Trepanation und Naht erscheinen wie ein
+Eingriff als Vergleich vorher/nachher: „Vorher“ ist das spannungsfrei eingeheilte, passgenaue Transplantat.
+
+\section{Das Wichtigste vorab}
+Abbildung~\ref{abb:ursachen} stellt die gerechneten Ursachen eines Zylinders nebeneinander. Daraus folgt:
+\begin{itemize}
+  \item \textbf{Nur was um den Umfang ungleich ist, macht Zylinder.} Gleichmäßige Über- oder Untergröße, eine Verdrehung
+        des ganzen Transplantats, ein gekippter Trepan oder eine rundum gleiche Naht ändern höchstens die mittlere Brechkraft.
+  \item \textbf{Zehntelmillimeter zählen.} Eine Öffnung, die über zwei Uhrzeiten 0,1\,mm zu weit ist, erzeugt 5,5\,dpt.
+  \item \textbf{Mit liegenden Fäden dominiert die Fadenspannung,} sobald sie zwischen den Meridianen verschieden ist.
+  \item \textbf{Kleine Transplantate} reagieren auf eine ovale Öffnung mehr als doppelt so stark wie große, auf versetzte
+        Kardinalnähte gleich stark. Sie werden aber deutlich unregelmäßiger, weil die Wunde näher an der optischen Zone liegt.
+\end{itemize}
+
+\begin{figure}[htbp]\centering
+\resizebox{\linewidth}{!}{\input{schemata/ursachen}}
+\caption{Zylinder je Ursache bei einem 8-mm-Transplantat und 15\,mmHg; blau nach dem Fadenzug oder ohne Naht gerechnet,
+orange mit liegenden Fäden. Die Fehlergrößen sind gewählt und nicht am Auge gemessen; der Vergleich zeigt die
+Empfindlichkeit, nicht die Häufigkeit.}
+\label{abb:ursachen}
+\end{figure}
+
+\begin{achtung}[Wie genau sind diese Zahlen?]
+Gegen eine randomisierte Studie zur Übergröße ist der Zwilling etwa 2- bis 3-mal zu empfindlich; die Fadenspannung ist
+gewählt, nicht gemessen (Kapitel~\ref{kap:grenzen}). Belastbar sind Richtung und Reihenfolge, nicht die einzelne Dioptrie.
+Nicht zur Planung einer Trepanation oder Naht.
+\end{achtung}
+
+\section{Passung von Spender und Empfänger}\label{sec:passung}
+Seitz, Langenbucher und Naumann (2005) nennen als Ursachen von hohem und unregelmäßigem Astigmatismus Dezentrierung,
+„vertikale Verkippung“ durch inkongruente Schnittwinkel, „horizontale Torsion“ durch asymmetrische Kardinalnähte, nicht
+runde Empfängeröffnungen und übermäßige Über- oder Untergröße. Abbildung~\ref{abb:passung} zeigt, wie der Zwilling sie
+abbildet, Abbildung~\ref{abb:passungskarten} die Wirkung auf die Krümmung.
+
+\begin{figure}[htbp]\centering
+\input{schemata/passung}\\[4mm]
+\input{schemata/schnittwinkel}
+\caption{Fehler der Passung. Oben in der Aufsicht: durchgezogen die Empfängeröffnung, gestrichelt der Spender (Abweichungen
+stark übertrieben; Zylinder bei 8\,mm Durchmesser). Unten im Schnitt durch die Wunde.}
+\label{abb:passung}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\begin{minipage}[t]{0.325\linewidth}\centering\includegraphics[width=\linewidth]{pkp_oval}\\\footnotesize ovale Öffnung 0,2\,mm\\Zylinder 2,2\,dpt\end{minipage}\hfill
+\begin{minipage}[t]{0.325\linewidth}\centering\includegraphics[width=\linewidth]{pkp_torsion}\\\footnotesize Nähte 3 und 4 je 0,1\,mm versetzt\\Zylinder 3,3\,dpt, schräg\end{minipage}\hfill
+\begin{minipage}[t]{0.325\linewidth}\centering\includegraphics[width=\linewidth]{pkp_sektor}\\\footnotesize oben über 60° um 0,1\,mm weiter\\Zylinder 5,5\,dpt, irregulär 0,9\,dpt\end{minipage}
+\caption{Änderung der tangentialen Krümmung durch drei Passungsfehler (8-mm-Transplantat, Wirt ohne Konus und Zylinder,
+ohne Naht). Bei der Torsion hat die 3-mm-Zone das umgekehrte Vorzeichen der mittleren Peripherie: Die Sim-K-Achse und das Bild am
+Transplantatrand passen dann nicht zusammen.}
+\label{abb:passungskarten}
+\end{figure}
+
+\subsection{Über- und Untergröße, ovale Öffnung}
+Der Spender ist ein Einschluss mit gleichmäßiger Eigendehnung (Eshelby): in Ruhe um den wirksamen Überstand größer. Für
+eine ovale Öffnung wird er entlang der langen Achse gestreckt, was einem runden Spender in ovaler Öffnung nahekommt.
+Einzutragen ist die \emph{wirksame} Übergröße nach den Größenänderungen durch die Trepanation (Modellannahmen).
+Ergebnisse (\texttt{TestTransplantatPassung}):
+\begin{itemize}
+  \item 0,25\,mm Übergröße steilt bei 7,5\,mm um 2,4\,dpt auf, ebenso viel Untergröße flacht um 2,7\,dpt ab.
+  \item Eine um 0,2\,mm ovale Öffnung erzeugt 4,2\,dpt Zylinder bei 6,5\,mm, 2,2\,dpt bei 8,0\,mm und 1,8\,dpt bei 8,5\,mm.
+\end{itemize}
+
+\subsection{Schnittwinkel und gekippter Trepan}
+Unterschiedliche Winkel von Spender und Empfänger ergeben einen Spalt, der über die Dicke gleichmäßig wächst. Sein Mittel
+wirkt wie eine Untergröße, der Rest als Knick der Wunde: Klafft sie hinten, wird sie zum First und das Transplantat
+flacher. Kippt der Trepan, ändert sich der Winkel einmal um den Umfang. Das verschiebt die hintere Öffnung und knickt die
+Wunde einseitig; bei 5° entsteht kein Zylinder (0,01\,dpt).
+
+\subsection{Horizontale Torsion}
+Entscheidend ist nach Seitz die zweite Kardinalnaht: Liegt sie nicht genau gegenüber der ersten, verteilt sich das
+Spendergewebe ungleich. Im Zwilling liegt Naht 1 richtig; die Nähte 2 (gegenüber), 3 (+90°) und 4 (+270°) lassen sich am
+Wirt um einige Grad versetzen. Dazwischen verteilt die Naht das Gewebe gleichmäßig. Gedreht wird nur der Spenderteil im
+Nahtstreifen ($\pm0{,}75$\,mm um den Wundrand); Spender und Wirt bleiben für sich spannungsfrei (Modellannahmen).
+Ergebnisse (\texttt{TestTransplantatTorsion}):
+\begin{itemize}
+  \item \textbf{Verdrehung des ganzen Transplantats} (0,2\,mm am Rand): 0,02\,dpt. Ein gedrehter Kreis bleibt ein Kreis; das
+        Drehmoment einer einfach fortlaufenden Naht macht keinen Zylinder.
+  \item \textbf{Eine versetzte Kardinalnaht} (0,1\,mm): 1,7\,dpt, schräg zu den Kardinalnähten. Nähte 3 und 4 gleichsinnig:
+        3,3\,dpt; gegensinnig: 0,1\,dpt, dafür ein unregelmäßiger Rand.
+  \item \textbf{Durchmesser:} Bei gleichem Versatz in Millimetern ist der Zylinder bei 6,5 und 8,5\,mm gleich (1,6\,dpt).
+        Bei gemischten Nahtfehlern ist auch er ähnlich (2,1 und 2,4\,dpt), die irreguläre Brechkraft in der 3-mm-Zone bei
+        6,5\,mm aber dreimal so hoch (3,4 gegenüber 1,1\,dpt). Das passt zu Seitz et al.\ 2003 (wiedergegeben in Seitz
+        2005): gleicher Nettoastigmatismus, aber mehr Irregularität bei kleinen Transplantaten.
+\end{itemize}
+
+\begin{hinweis}[Irreguläre Brechkraft]
+Quadratischer Mittelwert der tangentialen Brechkraft je Ring in der 3-mm-Zone, nachdem der rotationssymmetrische Anteil
+und der Zylinder abgezogen sind (Fourier-Glieder 0 und 2). Das ist die Kennzahl \ui{Irreguläre Brechkraft}.
+\end{hinweis}
+
+\section{Femto-Trepanation mit Stufenprofil}\label{sec:femto}
+Beim Femtosekundenlaser werden Spender und Empfänger mit demselben Profil geschnitten (Abbildung~\ref{abb:femto}). Der
+eingestellte Durchmesser des Transplantats ist der vordere; dort liegen die Nähte. Ein fehlerfreies Profil passt genau und
+erzeugt im Zwilling keinen Zylinder. Das Profil selbst verändert die Rechnung nicht; auch der hintere Durchmesser dient nur
+der Beschreibung. Gerechnet werden die Fehler.
+
+\begin{figure}[htbp]\centering
+\input{schemata/femto}
+\caption{Stufenprofile im Schnitt (Höhe übertrieben).}
+\label{abb:femto}
+\end{figure}
+
+\begin{center}\small
+\begin{tabular}{L{4.0cm}L{6.4cm}L{4.4cm}}
+\toprule
+Fehler & Modellannahme & Ergebnis bei 8,0\,mm \\
+\midrule
+Andocken an eine torische Hornhaut & Ein in der Ebene runder Schnitt liegt nach dem Lösen im steilen Meridian auf einem längeren
+Bogen: $s(r)=R\arcsin(r/R)$. \ui{Verzerrung} 0\,\% (bogenlängentreu) bis 100\,\% (senkrechte Projektion), Standard 50\,\%;
+gekrümmte Kontaktfläche ein Viertel davon & 3\,dpt, plan, 100\,\%: 0,063\,mm oval, 0,7\,dpt \\ \addlinespace
+ungleiche Stufe & Spalt an der weiten Stufe, linear über die Dicke & 0,1\,mm: kein Zylinder, $-0{,}15$\,dpt (Tophat),
+$-0{,}55$\,dpt (Mushroom) \\ \addlinespace
+von Hand nachgeschnittener Sektor & Öffnung dort weiter; der Spender verhält sich wie ein im Sektor kleinerer Einschluss & 60°, 0,1\,mm:
+5,5\,dpt, irregulär 0,9\,dpt (6,5\,mm: 7,6 und 1,6\,dpt); nur Schnittwinkel 20°: 0,4\,dpt \\ \addlinespace
+Stufentiefe & Transplantatrand höher oder tiefer; Mulde und First über den Nahtstreifen & 0,1\,mm: höchstens 0,1\,dpt Zylinder,
+$\pm0{,}2$\,dpt mittlere Brechkraft \\
+\bottomrule
+\end{tabular}
+\end{center}
+Prüfungen: \texttt{TestFemtoStufen}, \texttt{TestStufentiefe}.
+
+\subsection{Verzieht die Applanation den Schnitt?}
+Der Test \texttt{TestFemtoApplanation} rechnet das direkt: Eine reibungsfreie, plane Platte wird auf die Hornhaut
+gedrückt, bis der Kontakt über den Schnittkreis reicht; dann werden die Punkte unter einem Kreis von 4\,mm Radius ins
+entlastete Auge zurückverfolgt. Ein Passungsfehler entsteht nur aus dem \emph{Unterschied} zwischen Spender und Empfänger.
+\begin{itemize}
+  \item \textbf{Empfänger mit 6\,dpt Astigmatismus:} 0,065\,mm oval, das sind 47\,\% der 0,137\,mm eines senkrechten Schnitts
+        (Excimer, GTS). Die Vorgabe von 50\,\% Verzerrung liegt also in der richtigen Größe.
+  \item \textbf{Keratokonus Stadium 3 gegen normalen Spender:} Die Öffnung ist 0,069\,mm weiter, beim senkrechten Schnitt
+        0,067\,mm, und kaum oval.
+  \item \textbf{Dezentriertes Andocken} (\texttt{TestDezentriertesAndocken}) um 0,25 / 0,5 / 1,0\,mm: nach dem Fadenzug 0,1 / 0,3 /
+        1,3\,dpt; ein ebenso versetzter senkrechter Schnitt ergibt 0,2 / 0,9 / 3,3\,dpt.
+\end{itemize}
+Grenzen: keine Reibung (eine haftende Platte verschiebt weniger), glatter Konus, keine Kompression in der Dicke, keine
+vollflächige Applanation.
+
+\subsection{Was erklärt den Astigmatismus nach früher Femto-PKP?}
+Der Zwilling grenzt die Möglichkeiten ein, entscheidet sie aber nicht. Weder Applanation noch Stufentiefe noch die lamelläre
+Fläche des Tophats erzeugen mehrere Dioptrien. Ein mit der Schere vollendeter Sektor könnte es, war in der eigenen Kohorte
+aber nur bei weniger als 5 von 62 Augen dokumentiert und erklärt den Unterschied der Gruppe deshalb nicht. Möglich bleiben
+eine ungleich gequollene Spenderhornhaut (Abschnitt~\ref{sec:spender}), ungleiche Fadenspannung und ein Nachgeben der Wunde
+nach dem Fadenzug. Keine dieser Größen ist an den Augen gemessen.
+
+\section{Transplantatnaht}\label{sec:naht}
+Die Naht besteht aus einzelnen Stichen mit fester Fadenspannung (Abbildung~\ref{abb:naht}). Dabei gelten diese Modellannahmen: Ein fortlaufender
+Faden gleitet, alle seine Stiche tragen dieselbe Spannung; Einzelknüpfnähte haben je eine eigene. Liegt der Stichkanal nicht
+in der Mitte der Dicke, entsteht zusätzlich ein Moment an der Wunde. Der Faden auf der Oberfläche und seine Reibung fehlen.
+
+\begin{figure}[htbp]\centering
+\input{schemata/naht}
+\caption{Nahtarten in der Aufsicht: durchgezogen die Stiche durch das Gewebe, gepunktet der Faden auf der Oberfläche (nicht
+gerechnet), blau der Wundrand. Beim Kreuzstich sind die beiden Fäden gegensinnig geschrägt; ihre Drehmomente heben sich auf.}
+\label{abb:naht}
+\end{figure}
+
+\subsection{Fadenspannung}
+Bei 15\,mmHg beträgt die Wandspannung $p\,R/2\approx7{,}8$\,mN/mm. Über den Umfang einer 8-mm-Wunde sind das etwa 20\,g, also
+1,25\,g je Stich bei 16 Stichen, solange die Wunde selbst nichts trägt. Die Vorgabe von 0,5\,g liegt darunter und ist
+gewählt, nicht gemessen. Zieht die Naht rundum gleich, entsteht kein Zylinder; zieht sie ungleich, hängt er stark an der
+Spannung (\texttt{TestPruefstandNaht}, 8\,mm, Kreuzstich):
+\begin{center}\small
+\begin{tabular}{lcc}
+\toprule
+ & 0,5\,g & 1,25\,g \\
+\midrule
+ein Stich locker & 1,0\,dpt & 3,1\,dpt \\
+ein Stich doppelt so fest & 1,1\,dpt & 4,5\,dpt \\
+Spannung $\pm20$\,\% zwischen zwei Meridianen & 1,4\,dpt & 6,2\,dpt \\
+zufällig je Stich, SD 30\,\% (Mittel aus 6) & 1,0\,dpt & 4,3\,dpt \\
+Stichlage, -länge und -tiefe zufällig & 0,6\,dpt & 1,9\,dpt \\
+\bottomrule
+\end{tabular}
+\end{center}
+Bei 2,5\,g findet das Modell kein Gleichgewicht mehr. Klinisch ändern das Nachspannen eines fortlaufenden Fadens und das
+Ziehen einzelner Fäden den Astigmatismus im Mittel um 6–7\,dpt (Vektor; Karabatsas 1998), ein einzelner fester Faden um bis
+zu 6,6\,dpt (Harris 1989). Die Annahme eines frei gleitenden Fadens unterschätzt den Nahtastigmatismus also vermutlich.
+
+\subsection{Stichlänge, Stichtiefe und Durchmesser}
+Die Nahtstudie (\texttt{TestNahtstudie}, Start mit \texttt{HHZ\_NAHTSTUDIE=datei.csv}) rechnet drei Durchmesser, drei Abstände
+vom Wundrand, drei Stichtiefen und je zehn Zufallsnähte (Streuung der Stichlage 2°, des Abstands 0,1\,mm, der Tiefe
+10~Prozentpunkte). Kreuzstich, 1\,mm Abstand, 70\,\% Tiefe, 0,5\,g:
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+ & 6,5\,mm & 7,5\,mm & 8,5\,mm \\
+\midrule
+Änderung der Sim-K, symmetrische Naht & $-6{,}1$\,dpt & $-1{,}3$\,dpt & $+0{,}7$\,dpt \\
+irreguläre Brechkraft, symmetrische Naht & 1,7\,dpt & 0,7\,dpt & 0,4\,dpt \\
+Zylinder aus Zufallsfehlern, Mittel & 0,69\,dpt & 0,48\,dpt & 0,37\,dpt \\
+Zylinder aus Zufallsfehlern, 90.\ Perzentil & 0,97\,dpt & 0,79\,dpt & 0,64\,dpt \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Lange und tiefe Stiche machen kleine Transplantate empfindlicher; mit 0,5\,mm Abstand sind es 0,48 / 0,37 /
+        0,30\,dpt.
+  \item Beim Kreuzstich zählen bei 6,5\,mm vor allem Abstand (0,45\,dpt) und Tiefe (0,34\,dpt), kaum die Lage (0,20\,dpt). Bei
+        Einzelknüpfnähten dominiert ungleiche Spannung (SD 20\,\%: 0,56–0,66\,dpt).
+  \item Der Kreuzstich hält das Transplantat gegen Verdrehung (0,02° gegenüber 0,33° bei einfach fortlaufender Naht). Sind seine beiden
+        Fäden verschieden fest, entsteht kein Zylinder, weil jeder für sich rundum gleich zieht (\texttt{TestKreuzstich}).
+  \item Stiche mit 1,5\,mm Abstand liegen außerhalb des Gültigkeitsbereichs: bei 6,5\,mm rechnet das Modell $-23$\,dpt, bei
+        8,5\,mm wird es instabil. Auch die Krümmung direkt an der Wunde (Kmax) ist bei liegender Naht nicht belastbar.
+\end{itemize}
+
+\section{Fadenzug und Narbe}\label{sec:fadenzug}
+Nach dem Fadenzug hält nur noch die Narbe. \texttt{TestFadenzugNarbe} rechnet drei Passungsfehler bei 8,0\,mm mit doppelt
+fortlaufender Naht. „Umgebaut“ heißt: Das Narbenband ist in der Lage mit Fäden spannungsfrei geworden (Modellannahme für eine
+unter den Fäden ausgeheilte Narbe).
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+ & mit Fäden & \multicolumn{2}{c}{nach Fadenzug, Narbe} \\ \cmidrule(l){3-4}
+ & & frisch & umgebaut \\
+\midrule
+Öffnung 0,2\,mm oval & 1,2\,dpt & 2,2\,dpt & 3,0\,dpt \\
+zwei Uhrzeiten 0,1\,mm weiter & 5,1\,dpt & 5,5\,dpt & 4,9\,dpt \\
+eine Kardinalnaht 0,1\,mm versetzt & 1,4\,dpt & 1,7\,dpt & 1,4\,dpt \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Fadenzug und Narbe ändern den Zylinder aus der Passung um höchstens 2\,dpt; die Narbensteifigkeit (0,2–1) macht weniger als
+        0,2\,dpt aus. Einen Zylinder von mehreren Dioptrien, der erst mit dem Fadenzug auftritt, erklärt das nicht.
+  \item \textbf{Zylinder aus ungleicher Fadenspannung} verschwindet nicht ganz: Baut sich das Gewebe bis 1\,mm beidseits der
+        Wunde unter den Fäden vollständig um, bleiben etwa 30\,\% (1,7 von 6,2\,dpt); baut sich nur die Narbe um, etwa 10\,\%.
+  \item \textbf{Weiche Narbe in einem Sektor} (\texttt{TestNarbeSektor}, 60°, Wunde dicht): 0,2 / 0,4 / 0,5\,dpt bei 30 / 10 / 3\,\%
+        der Steifigkeit. Kriechen könnte mehr, ließe den Zylinder aber über Jahre weiter zunehmen; dafür ist das Modell nicht
+        kalibriert.
+  \item \textbf{Schlecht verheiltes lamelläres Interface beim Tophat} (\texttt{TestInterfaceSektor}): höchstens 0,2\,dpt.
+\end{itemize}
+Nicht gerechnet: Kriechen der Narbe und Klaffen der Wunde.
+
+\section{Eigenschaften des Spenders}\label{sec:spender}
+\subsection{Beim Schnitt noch gequollen}
+Wird der organkultivierte Spender nicht vollständig entquollen geschnitten, ist das Transplantat später kleiner als
+geplant.
+\begin{itemize}
+  \item \textbf{Quellung in der Fläche} (\texttt{TestSpenderQuellung}; \ui{Spender beim Schnitt noch gequollen}): Die Flächenquellung
+        bleibt als Untergröße (Modellannahme). Rundum 1\,\%: kein Zylinder, $-0{,}6$\,dpt mittlere Brechkraft. Zwei Uhrzeiten um
+        1\,\% stärker gequollen: 2,0\,dpt mit und 2,1\,dpt ohne Fäden; um 2\,\%: 4,1 und 4,4\,dpt.
+  \item \textbf{Quellfeld aus einer Diffusionsrechnung} (\texttt{TestQuellfeld}): Wasser dringt am skleralen Schnittrand ein und verlässt die
+        Hornhaut über die Flächen. Bei 5\,\% Quellung am Rand (Annahme) macht eine um 1\,mm dezentrierte Exzision höchstens 0,1\,dpt, ein über 90°
+        um 1,5\,mm schmalerer Rand 0,3–0,6\,dpt, zwei gegenüberliegende über je 60° 0,5–1,2\,dpt. Quillt nur der
+        Trepanationsrand in zwei Uhrzeiten (3\,\%), ergibt der Tophat mit seiner doppelten Schnittfläche mehr als der gerade
+        Schnitt (0,9 gegenüber 0,5\,dpt früh, 1,75 gegenüber 1,2\,dpt später).
+  \item \textbf{Schnitt bei Descemet-Falten} (\texttt{TestFaltenSchnitt}): Falten zeigen, dass das Stroma in der Dicke und kaum in der
+        Fläche gequollen ist (Abschnitt~\ref{sec:falten}); die Werte oben sind daher Obergrenzen. Die Hinterfläche ist beim
+        Schnitt gestaucht, der Spender nach dem Entquellen hinten zu weit. Ist die Stauchung zwischen zwei Meridianen um
+        1 / 2 / 4\,\% verschieden, bleiben nach dem Fadenzug 0,5 / 0,9 / 1,8\,dpt, bei zwei Uhrzeiten 1,1 / 2,1 / 4,1\,dpt.
+        Ein Prozent Stauchung entspricht etwa 65\,µm Dickenquellung.
+\end{itemize}
+
+\subsection{Astigmatismus des Spenders}
+Etwa die Hälfte geht auf das Transplantat über (\texttt{TestSpenderAstigmatismus}, runder Wirt, senkrechter runder Schnitt):
+1 / 2 / 3\,dpt ergeben nach dem Fadenzug 0,5 / 1,1 / 1,6\,dpt. Eine rundum gleiche Restquellung verstärkt das kaum. Eine
+ungleiche addiert sich je nach Lage: 2\,\% Unterschied der Stauchung (etwa 130\,µm) machen aus 1,1\,dpt 2,0\,dpt, wenn der steile
+Meridian stärker gequollen ist, und 0,1\,dpt, wenn es der flache ist.
+
+\section{Rezidiv am Transplantatrand}
+Mit \ui{Restkeratokonus im Wirtsrand} bleibt die Schwächung des Konus außerhalb des Transplantats erhalten. Liegt der Konus im
+Wirtsrand (z.\,B. $y=-3{,}6$\,mm), dünnt dieser im Verlauf aus und steilt sich auf (Abbildung~\ref{abb:pkp}); im Test
+\texttt{TestRezidivTransplantatrand} steigt der Kmax am Rand in 8 Jahren von 47,2 auf 55,1\,dpt.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{pkp_rezidiv}
+\caption{PKP mit Restkonus im unteren Wirtsrand, Ausgangszustand (Vorlage „Rezidiv am Transplantatrand“). Die dünnste Stelle
+($\circ$, 444\,µm) liegt außerhalb des Transplantats, dort sind die Fasern am stärksten gedehnt. In 10 Jahren steigt der Kmax im
+Modell von 47,2 auf 54,9\,dpt, die dünnste Stelle sinkt auf 246\,µm.}
+\label{abb:pkp}
+\end{figure}
+
+% =====================================================================================
+\chapter{Eingriffe}\label{kap:eingriffe}
+
+Eingriffe lassen sich kombinieren. Das Programm wendet sie in dieser Reihenfolge an: Passung und Naht des Transplantats,
+refraktiver Eingriff, Relaxationsschnitte, Crosslinking, Kompressionsnähte.
 
 \section{Crosslinking}
 Nach Frigelli et al.\ 2026 multipliziert CXL das Faser-$k_1$ mit $K_\text{CXL}=16{,}3$ (Dresden). Der Faktor fällt
@@ -566,6 +677,13 @@ es fast gleich ($-1{,}8$\,\%); das hintere Stroma quoll in allen Fällen. Der Zw
 Die Verdichtung selbst wird nicht als Eigendehnung gerechnet: Gemessen ist nur die axiale Komponente (wenige µm),
 die Wirkung in der Fläche ist unbekannt (Kapitel~\ref{kap:grenzen}).
 
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{topographie_cxl}
+\caption{Keratokonus vor und nach ELZA-PACE (Vorlage „wie Frigelli 2026“): KmaxZonalMean3 sinkt um 1,1\,dpt. Unten rechts der über die Dicke
+gemittelte CXL-Faktor; daneben die Faserdehnung, die unter die des gesunden Auges fällt.}
+\label{abb:cxl}
+\end{figure}
+
 \begin{achtung}
 Die CXL-Rechnung zeigt Zusammenhänge; sie ist keine Planung einer individualisierten Behandlung.
 \end{achtung}
@@ -573,8 +691,14 @@ Die CXL-Rechnung zeigt Zusammenhänge; sie ist keine Planung einer individualisi
 \section{LASIK, PRK, SMILE}
 Myoper Abtrag mit der zentralen Krümmungsänderung nach Munnerlyn und glatter Übergangszone bis
 $1{,}3\times$ OZ/2. LASIK: Flap trägt kaum Zug (5\,\% von $k_1$), darunter wird abgetragen. PRK: Abtrag unter dem
-Epithel. SMILE: Kappe trägt weitgehend mit (80\,\%), Lentikel wird entfernt. Angezeigt werden Reststroma und
-PTA $=(\text{Flap}+\text{Abtrag})/\text{CCT}$; ab 40\,\% warnt das Programm (Santhiago et al.\ 2014).
+Epithel. SMILE: Kappe trägt weitgehend mit (80\,\%), Lentikel wird entfernt. Hyperope Korrekturen sind nicht modelliert. Angezeigt werden Reststroma und
+PTA $=(\text{Flap}+\text{Abtrag})/\text{CCT}$; ab 40\,\% (Santhiago et al.\ 2014) und bei weniger als 300\,µm Reststroma warnt das Programm.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.85\linewidth]{schnitt_lasik}
+\caption{Reiter \ui{Schnittbild} für LASIK $-6$\,dpt (Zone 6,5\,mm, Flap 110\,µm): 71\,µm Abtrag, 364\,µm Reststroma, PTA 33\,\%.}
+\label{abb:lasik}
+\end{figure}
 
 \section{Relaxationsschnitte und Kompressionsnähte}
 Schnitte entfernen im Schnittband die vorderen Schichten bis zur gewählten Tiefe. Nähte sind Zugfedern
@@ -582,7 +706,7 @@ Schnitte entfernen im Schnittband die vorderen Schichten bis zur gewählten Tief
 mittlere Nahtspannung steht unter Kennzahlen.
 
 % =====================================================================================
-\chapter{Virtuelle Messungen}
+\chapter{Virtuelle Messungen}\label{kap:messungen}
 
 \section{Goldmann-Applanation}
 Eine ebene Platte drückt auf die Vorderfläche (Kontakt mit Straffunktion), bis die Fläche, deren Spalt zur Platte
@@ -592,14 +716,20 @@ Modellannahme). Abgelesen wird (Plattenkraft $-$ Tränenfilm-Konstante)/Fläche.
 dass ein 40-jähriges Auge mit 520\,µm bei 15\,mmHg genau 15\,mmHg misst (Goldmanns Annahme).
 
 \begin{figure}[htbp]\centering
-\includegraphics[width=0.75\linewidth]{kc_tonometrie.jpg}
-\caption{Augendruckmessung beim Keratokonus Stadium 2 (zentral 459\,µm, weicheres Gewebe) bei wahren 15\,mmHg: Goldmann 13,4, Corvis IOPnct 12,3, bIOP 12,1\,mmHg. Alle Verfahren unterschätzen den Druck; bIOP korrigiert nur Dicke und Alter, nicht die Schwächung.}
+\input{schemata/goldmann}
+\caption{Goldmann-Applanation im Zwilling (nicht maßstäblich).}
+\label{abb:goldmann}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.75\linewidth]{kc_tonometrie}
+\caption{Augendruckmessung beim Keratokonus Stadium 2 (zentral 461\,µm, weicheres Gewebe) bei wahren 15\,mmHg: Goldmann, IOPnct und bIOP zeigen jeweils 13,9\,mmHg. Alle Verfahren unterschätzen den Druck; bIOP korrigiert nur Dicke und Alter, nicht die Schwächung.}
 \label{abb:kctono}
 \end{figure}
 
 \section{Corvis ST}
 Der Luftstoß ist ein räumlich und zeitlich gaußförmiger Druck (Spitze 63\,mmHg am Apex, $\sigma=1{,}3$\,mm,
-Maximum bei 12\,ms, $\sigma_t = 5$\,ms). Gerechnet wird implizit (Newmark, 0,2\,ms) mit Hornhautmasse, mitbewegtem
+Maximum bei 12\,ms, $\sigma_t = 5$\,ms). Gerechnet wird in Zeitschritten von 0,2\,ms (implizit nach Newmark) mit Hornhautmasse, mitbewegtem
 Kammerwasser, viskoser Dämpfung, Druck-Volumen-Kopplung und einer gedämpft federnden Augenbewegung. A1 und A2 sind
 die Zeitpunkte, an denen die zentrale Krümmung (Fit über ±1\,mm) das Vorzeichen wechselt. Die
 Luftstoßparameter wurden am gesunden 35-jährigen Standardauge auf die Normwerte von Li et al.\ 2022 abgestimmt
@@ -621,25 +751,25 @@ dynamische Steifigkeit des Zwillings (oder seine Augenlagerung) für den gemesse
 Gleichgewicht, an dem alle statischen Rechnungen kalibriert sind) kommt eine Nicht\-gleich\-gewichts\-spannung $Q$, die
 je Zeitschritt fortgeschrieben wird – für die Membranspannung jedes Dreiecks und das Biegemoment jeder Kante:
 \[ Q_{n+1} = e^{-\Delta t/\tau}\,Q_n + \beta\,e^{-\Delta t/2\tau}\,\bigl(S^\infty_{n+1}-S^\infty_n\bigr) \]
-(Schema mit inneren Variablen nach Holzapfel und Gasser, wie bei Whitford et al.\ 2018). Standard sind ein viskoser
+(Rechenschema mit inneren Variablen nach Holzapfel und Gasser, wie bei Whitford et al.\ 2018). Standard sind ein viskoser
 Anteil von 30\,\% an der Sofortsteifigkeit ($\beta = 0{,}3/0{,}7$) und $\tau = 10$\,ms – die Werte, die Kling et al.\ 2014
 aus Corvis-Messungen gesunder Augen in vivo zurückgerechnet haben. Unter \ui{Virtuelle Messungen} lassen sich beide
 ändern (0\,\% = elastisch). Gegenüber der elastischen Rechnung kommt A1 später (7,20 → 7,56\,ms), die Deformation ist
-kleiner (1,10 → 1,05\,mm), und am Ende der Aufnahme bleibt eine Restdeformation von 0,03\,mm
+kleiner (1,11 → 1,06\,mm), und am Ende der Aufnahme bleibt eine Restdeformation von 0,03\,mm
 (\texttt{TestCorvisViskositaet}; Kennzahl \ui{Corvis Restdeformation bei 32\,ms}). Spitzendruck des Luftstoßes und
-IOPnct/bIOP wurden danach neu kalibriert. Die Knotendämpfung bleibt (Kammerwasser, Modellannahme); eine langsame
-Relaxation im Sekundenbereich (Nanoindentation, Frigelli 2026: $g_1 = 3{,}89$, $\tau_1 = 29$\,s) ist noch nicht enthalten.
+IOPnct/bIOP wurden danach neu kalibriert. Dazu kommt eine Dämpfung der Knoten (Kammerwasser, Modellannahme). Eine langsame
+Relaxation über Sekunden bis Minuten spielt im Luftstoß keine Rolle; sie wirkt in der Nanoindentation und bei Druckrampen.
 
 \begin{figure}[htbp]\centering
-\includegraphics[width=0.85\linewidth]{kc_corvis.jpg}
-\caption{Corvis ST beim unbehandelten Keratokonus: Deformationsamplitude 1,09\,mm, A1 7,32\,ms, HC 15,6\,ms, A2 22,45\,ms; unten die Profile bei Start, A1, höchster Konkavität und A2.}
+\includegraphics[width=0.85\linewidth]{kc_corvis}
+\caption{Corvis ST beim unbehandelten Keratokonus: Deformationsamplitude 1,14\,mm, A1 7,44\,ms, HC 15,6\,ms, A2 22,4\,ms; unten die Profile bei Start, A1, höchster Konkavität und A2.}
 \label{abb:kccorvis}
 \end{figure}
 
 \begin{figure}[h]\centering
-\includegraphics[width=\linewidth]{corvis_cxl.jpg}
-\caption{Corvis ST bei Keratokonus vor (blau) und nach (orange) Crosslinking: A1 später, kleinere Deformation,
-größerer Radius in der höchsten Konkavität.}
+\includegraphics[width=\linewidth]{corvis_cxl}
+\caption{Corvis ST bei Keratokonus vor (blau) und nach (orange) ELZA-PACE: A1 kommt später (7,5 → 9,2\,ms), die Deformation
+ist kleiner (1,16 → 0,87\,mm), der Radius in der höchsten Konkavität größer (3,4 → 7,2\,mm).}
 \end{figure}
 
 \section{Nanoindentation}
@@ -663,18 +793,18 @@ etwa 26\,\%, nach CXL nicht weniger; sie gelten für ihr eigenes FE-Modell und w
 
 \textbf{Langsames Glied in der Schale:} Dasselbe Membranglied ($g = 1{,}19$, $\tau = 91$\,s) wirkt in quasistatischen
 Druckrampen (\texttt{InflationApex}). Von 15 auf 45\,mmHg hebt sich der Apex im Gleichgewicht um 61\,µm, bei
-3,75\,mmHg/min um 54\,µm und bei 37,5\,mmHg/min um 41\,µm: Die zehnfache Rate macht die Hornhaut 1,33-mal steifer
+3,75\,mmHg/min um 54\,µm und bei 37,5\,mmHg/min um 40\,µm: Die zehnfache Rate macht die Hornhaut 1,33-mal steifer
 (\texttt{TestInflationRate}). Whitford et al.\ 2018 fanden für die Tangentensteifigkeit etwa den Faktor 2 – der
 Zwilling bleibt darunter. Im Luftstoß ist dieses Glied eingefroren und steckt in der Kalibrierung des Luftstoßes.
 
 \begin{figure}[htbp]\centering
-\includegraphics[width=0.75\linewidth]{kc_nanoindentation.jpg}
+\includegraphics[width=0.75\linewidth]{kc_nanoindentation}
 \caption{Virtuelle Nanoindentation im Konus (Linie) gegenüber den Spenderhornhäuten von Lohmüller 2025 ($\circ$) und dem Flatmount (\textcolor{teal}{$\blacksquare$}): Der geschwächte Konus liegt unter den gesunden Spendern; das Kriechen nimmt mit dem Druck ab.}
 \label{abb:kcni}
 \end{figure}
 
 % =====================================================================================
-\chapter{Druckreihe}
+\chapter{Druckreihe}\label{kap:druckreihe}
 
 Die Druckreihe hat einen eigenen Ergebnis-Reiter \ui{Druckreihe}. Oben stehen ihre Einstellungen (Druck von, bis,
 Schritt, Art) und die Knöpfe \ui{Druckreihe rechnen} und \ui{Druckreihe als CSV speichern} (Semikolon, Dezimalkomma),
@@ -711,15 +841,15 @@ gleichem Druck (10–40\,mmHg, Geometrie festgehalten) und die Kurven vorher/nac
 \end{figure}
 
 \begin{figure}[htbp]\centering
-\includegraphics[width=\linewidth]{druckreihe_schnitte.jpg}
+\includegraphics[width=\linewidth]{druckreihe_schnitte}
 \caption{Druckreihe 10–40\,mmHg mit paarigen Relaxationsschnitten (Geometrie festgehalten). Oben die Wirkung bei gleichem
-Druck: Der Zylinder sinkt bei jedem Druck um etwa 0,7–0,8\,dpt. Darunter Zylinder, mittlere Sim-K, Apexhub und Kmax
+Druck: Der Zylinder sinkt bei 10\,mmHg um 0,87 und bei 40\,mmHg um 0,76\,dpt. Darunter Zylinder, mittlere Sim-K, Apexhub und Kmax
 vorher (blau) und nachher (orange).}
 \label{abb:druckreihe}
 \end{figure}
 
 % =====================================================================================
-\chapter{Verlauf}
+\chapter{Verlauf}\label{kap:verlauf}
 
 Zeitraum und Rechnen stehen oben im Ergebnis-Reiter \ui{Verlauf}: \ui{Jetzt rechnen} rechnet die Simulation einmal
 mit Verlauf; mit \ui{Bei jeder Simulation mitrechnen} läuft er bei jedem Neurechnen mit (langsamer). Die Vorlagen mit
@@ -727,24 +857,20 @@ mit Verlauf; mit \ui{Bei jeder Simulation mitrechnen} läuft er bei jedem Neurec
 
 Modellannahme (Rückkopplungshypothese der Ektasie): Wo die Faserdehnung die des gesunden Gegenstücks
 (gleiche Geometrie, gesundes Material, ohne Eingriff) um mehr als 25\,\% übersteigt, verliert das Gewebe
-Steifigkeit und Dicke (Rate 0,12/Jahr, Halbjahresschritte). Vernetztes Gewebe ist geschützt (Rate geteilt durch das
+Steifigkeit und Dicke. Mit dem Anteil $D$ der erhaltenen Steifigkeit gilt in Halbjahresschritten
+\[ \frac{\mathrm dD}{\mathrm dt} = -0{,}12\,\text{/Jahr}\cdot D\cdot\frac{\varepsilon/\varepsilon_\text{gesund}-1{,}25}{0{,}25}, \]
+innerhalb von 5\,mm um den Scheitel und nicht unter 15\,\%. Vernetztes Gewebe ist geschützt (Rate geteilt durch das
 Quadrat des mittleren CXL-Faktors). Damit bleiben gesunde Augen und LASIK mit PTA 29\,\% stabil, während
-Keratokonus, LASIK mit PTA 42\,\% und ein Restkonus im Wirtsrand fortschreiten.
+Keratokonus, LASIK mit PTA 42\,\% und ein Restkonus im Wirtsrand (Abbildung~\ref{abb:pkp}) fortschreiten.
 
 \begin{figure}[htbp]\centering
-\includegraphics[width=0.75\linewidth]{kc_verlauf.jpg}
-\caption{Natürlicher Verlauf des Keratokonus Stadium 2 über 5 Jahre: Kmax steigt beschleunigt von 50,3 auf 53,5\,dpt, die dünnste Stelle sinkt von 443 auf etwa 345\,µm. Mit CXL bleiben beide Kurven flach (Vorlage „+ Dresden-CXL“).}
+\includegraphics[width=0.75\linewidth]{kc_verlauf}
+\caption{Natürlicher Verlauf des Keratokonus Stadium 2 über 5 Jahre: Kmax steigt beschleunigt von 50,2 auf 54,7\,dpt, die dünnste Stelle sinkt von 444 auf 335\,µm. Mit CXL bleiben beide Werte stabil (Vorlage „+ Dresden-CXL“).}
 \label{abb:kcverlauf}
 \end{figure}
 
-\begin{figure}[h]\centering
-\includegraphics[width=0.75\linewidth]{pkp_rezidiv.jpg}
-\caption{PKP mit Restkonus im unteren Wirtsrand: Kmax (×) am Transplantatrand, dünnste Stelle ($\circ$), Faserdehnung.}
-\label{abb:pkp}
-\end{figure}
-
 % =====================================================================================
-\chapter{Kalibrierung und Prüfung}
+\chapter{Kalibrierung und Prüfung}\label{kap:pruefung}
 
 Die Tests stehen in \texttt{sim/physics\_test.go}; \texttt{go test ./...} rechnet alle, mit \texttt{-short} werden die langen übersprungen. Die empirischen Konstanten lassen sich mit
 \texttt{HHZ\_KALIBRIERUNG=1 go test -run Kalibrierung -v ./sim} neu bestimmen (\texttt{calibration\_test.go}).
@@ -755,26 +881,26 @@ Die Tests stehen in \texttt{sim/physics\_test.go}; \texttt{go test ./...} rechne
 Prüfung (Test) & Modell & Referenz \\
 \midrule
 \endhead
-CXL ELZA-PACE am Keratokonus\newline{\scriptsize\texttt{TestCXLFrigelli}} & ΔKmaxZonalMean3 $-1{,}14$\,dpt & klinisch $-1{,}50$ bis $-1{,}76$, FEM $-1{,}57$ bis $-1{,}91$ (Frigelli 2026) \\
+CXL ELZA-PACE am Keratokonus\newline{\scriptsize\texttt{TestCXLFrigelli}} & $\Delta$KmaxZonalMean3 $-1{,}14$\,dpt & klinisch $-1{,}50$ bis $-1{,}76$, FEM $-1{,}57$ bis $-1{,}91$ (Frigelli 2026) \\
 Standard gegen ELZA\newline{\scriptsize\texttt{TestCXLStandardVs\-Individualisiert}} & $-0{,}79$ / $-1{,}50$\,dpt; außerhalb des Konus $-0{,}65$ / $-0{,}05$\,dpt; ELZA 13/20\,mmHg $-1{,}38$/$-1{,}72$ & FEM $-0{,}56$ / $-1{,}51$; $-0{,}71$ / $+1{,}18$; $-1{,}72$/$-2{,}12$ (IOVS 2025) \\
 Protokolle\newline{\scriptsize\texttt{TestCXLProtokolle}} & Steifigkeit ×9,4 / ×6,5 / ×3,3; ΔZM3 $-1{,}06$ / $-1{,}09$ / $-0{,}85$\,dpt (Dextran/Dresden/30\,mW) & Reihenfolge wie ΔE$_\text{HZ}$ (Lohmüller 2025) \\
 Ödem und Goldmann\newline{\scriptsize\texttt{TestGATOedem}} & Stroma +370\,µm: 17/33/50 → 8,1/14,6/19,7\,mmHg; +100\,µm: 15 → 10,0 (Epithelödem 8,4) & 7,7/14,6/17,4\,mmHg (Kontadakis 2020) \\
-Descemet-Falten\newline{\scriptsize\texttt{TestDescemetFalten}} & 1194\,µm ohne Druck: Stauchung 15,5\,\% > 6,0\,\%, Falten 100\,\%; +71\,µm: 1,6\,\% < 8,1\,\%; 510\,µm: 0,7\,\% & Falten in Organkultur, keine nach Entquellung (Wolf 2009, Zhao 2008) \\
+Descemet-Falten\newline{\scriptsize\texttt{TestDescemetFalten}} & 1194\,µm ohne Druck: Stauchung 10,9\,\% > 6,0\,\%, Falten 100\,\%; +71\,µm: 1,1\,\% < 8,1\,\%; 510\,µm: 0,7\,\% & Falten in Organkultur, keine nach Entquellung (Wolf 2009, Zhao 2008) \\
 Ödem, Spenderhornhäute\newline{\scriptsize\texttt{TestGATNeuburger}} & 10–50\,mmHg → 10,8 / 17,5 / 23,7 / 29,4 / 34,7\,mmHg & 10,4 / 16,5 / 21,9 / 29,8 / 35,1 (Neuburger 2013) \\
 Hydratation\newline{\scriptsize\texttt{TestCXLHydratation}} & 470\,µm CCT: Warnung bei Dextran (×0,77), nicht bei HPMC & Lohmüller 2025 Tab.~4 \\
 Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 13,8; 650: 17,2\,mmHg (0,17\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
 Transplantatlage\newline{\scriptsize\texttt{TestTransplantatTorsion}} & Verdrehung 0,02\,dpt; eine Kardinalnaht 0,1\,mm: 1,7\,dpt; Paar 3,3; Ø 6,5/8,5: 1,6/1,6\,dpt; irregulär 3,4/1,1\,dpt & horizontale Torsion als Astigmatismusursache (Seitz 2005) \\
 Passung\newline{\scriptsize\texttt{TestTransplantatPassung}} & oval 0,2\,mm: 4,2 / 1,8\,dpt (6,5 / 8,5\,mm); Über-/Untergröße 0,25\,mm: $+2{,}4$ / $-2{,}7$\,dpt; Trepan gekippt: 0,01\,dpt & Abflachung bei Untergröße, Astigmatismus bei nicht runder Öffnung (Seitz 2005) \\
-Femto-Stufen\newline{\scriptsize\texttt{TestFemtoStufen}} & Profil allein 0,00\,dpt; Andocken 3\,dpt: Oval 0,063\,mm, 0,73\,dpt; 2 Uhrzeiten von Hand, 0,1\,mm: 5,5 / 7,6\,dpt (8,0 / 6,5\,mm); Spalt rundum wie Untergröße ($-2{,}44$ / $-2{,}65$\,dpt); Applanation gerechnet (\texttt{TestFemtoApplanation}): Oval 47\,\% des senkrechten Schnitts, Keratokonus $+0{,}002$\,mm & hoher, irregulärer Astigmatismus nach frühen Femto-PKP (eigene Kohorte) \\
+Femto-Stufen\newline{\scriptsize\texttt{TestFemtoStufen}} & Profil allein 0,00\,dpt; Andocken 3\,dpt: Oval 0,063\,mm, 0,73\,dpt; 2 Uhrzeiten von Hand, 0,1\,mm: 5,5 / 7,6\,dpt (8,0 / 6,5\,mm); Spalt rundum wie Untergröße ($-2{,}44$ / $-2{,}65$\,dpt); Applanation gerechnet (\texttt{TestFemtoApplanation}): Oval 47\,\% des senkrechten Schnitts, Keratokonus $+0{,}002$\,mm & passgenaues Profil ohne Zylinder; sonst keine Messwerte \\
 Kreuzstich\newline{\scriptsize\texttt{TestKreuzstich}} & Drehung 0,02° (einfach fortlaufend 0,33°); ungleiche Fadenspannung: 0,00\,dpt Zylinder & Kreuzstich hebt das Drehmoment auf (Hoffmann) \\
 Transplantatnaht\newline{\scriptsize\texttt{TestTransplantatNaht}} & symmetrisch 0\,dpt Zylinder; $\Delta$SimK $-7{,}3$ / $+1{,}1$\,dpt (6,5 / 8,5\,mm); Asymmetrien (7,5): 0,6\,dpt & „Cornea plana“ bei hoher Fadenspannung (Seitz 2005) \\
 Goldmann gegen intrakameral\newline{\scriptsize\texttt{TestGATFeltgen}} & 450–710\,µm, 19,5\,mmHg: Fehler $-0{,}9$ … $+3{,}3$\,mmHg, Steigung 16\,mmHg/mm & 3,8\,mmHg/mm, KI $-16$ … $+24$ (Feltgen 2001) \\
-Corvis Normalauge\newline{\scriptsize\texttt{TestCorvisVorNachCXL}} & A1 7,56\,ms, A2 21,7\,ms, DA 1,05\,mm & 7,44 / 21,76\,ms, 1,03\,mm (Li 2022) \\
+Corvis Normalauge\newline{\scriptsize\texttt{TestCorvisVorNachCXL}} & A1 7,56\,ms, A2 21,8\,ms, DA 1,06\,mm & 7,44 / 21,76\,ms, 1,03\,mm (Li 2022) \\
 Corvis vor/nach CXL & A1 7,44 → 8,69\,ms, DA 1,14 → 0,91\,mm, Radius 3,6 → 5,9\,mm & steifere Antwort \\
-Corvis viskoelastisch\newline{\scriptsize\texttt{TestCorvisViskositaet}} & A1 7,20 → 7,56\,ms, DA 1,10 → 1,05\,mm, Rest 0,00 → 0,03\,mm & Anteil 0,3, $\tau$ 10\,ms (Kling 2014) \\
+Corvis viskoelastisch\newline{\scriptsize\texttt{TestCorvisViskositaet}} & A1 7,20 → 7,56\,ms, DA 1,11 → 1,06\,mm, Rest 0,00 → 0,03\,mm & Anteil 0,3, $\tau$ 10\,ms (Kling 2014) \\
 Corvis und Dicke\newline{\scriptsize\texttt{TestCorvisHornhautdicke}} & IOPnct 13,3 → 16,5, bIOP 15,0 → 14,9\,mmHg (480 → 610\,µm) & IOPnct 3,1\,mmHg/100\,µm (Joda 2016) \\
-Nanoindentation\newline{\scriptsize\texttt{TestNanoindentation}} & 144 → 169\,kPa, $C_\text{IT}$ 14,96 → 13,98\,\% (20\,mmHg, Dresden); 10/40\,mmHg 111/190\,kPa, 16,7/13,3\,\%; Flatmount 31,6\,kPa / 38,2\,\% & 147,9\,kPa, 14,84\,\%; +23,8\,kPa, $-1{,}75$; 107/186\,kPa, 17,2/13,5\,\%; 32,7\,kPa / 38,2\,\% (Lohmüller 2025) \\
-Ratenabhängigkeit\newline{\scriptsize\texttt{TestInflationRate}} & Apexhub 15 → 45\,mmHg: 54 / 41\,µm bei 3,75 / 37,5\,mmHg/min (×1,33) & etwa ×2 (Whitford 2018) \\
+Nanoindentation\newline{\scriptsize\texttt{TestNanoindentation}} & 144 → 169\,kPa, $C_\text{IT}$ 14,94 → 13,98\,\% (20\,mmHg, Dresden); 10/40\,mmHg 111/190\,kPa, 16,7/13,3\,\%; Flatmount 31,6\,kPa / 38,2\,\% & 147,9\,kPa, 14,84\,\%; +23,8\,kPa, $-1{,}75$; 107/186\,kPa, 17,2/13,5\,\%; 32,7\,kPa / 38,2\,\% (Lohmüller 2025) \\
+Ratenabhängigkeit\newline{\scriptsize\texttt{TestInflationRate}} & Apexhub 15 → 45\,mmHg: 54 / 40\,µm bei 3,75 / 37,5\,mmHg/min (×1,33) & etwa ×2 (Whitford 2018) \\
 Schnitte/Nähte\newline{\scriptsize\texttt{TestSchnitteUndNaehte}} & Zylinder 2,49 → 1,63 bzw.\ 1,25\,dpt & Richtung \\
 Druckreihe\newline{\scriptsize\texttt{TestDruckreihe}} & Schnitte: Δ Zylinder $-0{,}87$ / $-0{,}84$ / $-0{,}80$\,dpt bei 10/20/30\,mmHg & Richtung \\
 Verlauf\newline{\scriptsize\texttt{TestVerlauf}} & KC Kmax 50,2 → 54,7\,dpt/5\,J., mit CXL 0; LASIK PTA 29\,\% stabil, PTA 42\,\% 416 → 298\,µm & Richtung \\
@@ -792,7 +918,7 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
 
 % =====================================================================================
 \chapter{Grenzen}\label{kap:grenzen}
-\section*{Prüfstand: Wie belastbar sind die Zahlen zur Transplantatpassung?}
+\section{Prüfstand: Wie belastbar sind die Zahlen zur Transplantatpassung?}
 \begin{itemize}
   \item \textbf{Netz und Material} (\texttt{TestPruefstandFehlpassung}, 8\,mm): Mit dem feineren Netz 30×60 statt 20×40
         ändern sich die Zylinder aus ovaler Öffnung, versetzter Kardinalnaht und weiterem Sektor um höchstens 6\,\%
@@ -805,27 +931,28 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
         gibt für 0,25\,mm $+1{,}6$\,dpt bei 8,0\,mm ($+1{,}2$ bis $+2{,}0$ je nach Steifigkeit) und $+2{,}4$\,dpt bei
         7,5\,mm. Er ist damit vermutlich um den Faktor 2 bis 3 zu empfindlich; die Toleranzen, die er für einen gegebenen
         Zylinder nennt, wären dann entsprechend größer.
-  \item \textbf{Naht:} siehe Prüfstand Fadenspannung im Abschnitt Transplantatnaht; die Nahtwirkungen sind nur der
+  \item \textbf{Naht:} siehe Abschnitt~\ref{sec:naht}; die Nahtwirkungen sind nur der
         Richtung nach belastbar.
   \item \textbf{Spenderastigmatismus:} Der Zwilling überträgt etwa die Hälfte. Klinisch ist das uneinheitlich: Die
         Ausrichtung der Spenderachse änderte den Astigmatismus (2,1 gegen 5,8\,dpt; Grütters 2001), in einer anderen
         Serie hing er nicht mit dem des Spenders zusammen (Hjortdal 1997).
 \end{itemize}
-\section*{Modellgrenzen}
+\section{Modellgrenzen}
 \begin{itemize}[leftmargin=*]
   \item Kalibriert an wenigen Literaturdaten: drei Patienten (Frigelli 2026), 40 Patienten nur als Mittelwerte
         (Frigelli IOVS 2025), Spenderhornhäute von 75–83-Jährigen (Lohmüller 2025), Normwerte aus einer Kohorte (Li 2022).
-  \item Das Verhältnis Standard-CXL/ELZA-PACE ist mit 0,51 größer als im FEM-Paper (0,37), das Aufsteilen außerhalb des
+  \item Das Verhältnis Standard-CXL/ELZA-PACE ist mit 0,53 größer als im FEM-Paper (0,37), das Aufsteilen außerhalb des
         Konus nach ELZA schwächer. Der Preis der Abstimmung auf die 40 IOVS-Patienten: Den Fall aus Frigelli 2026
         trifft der Zwilling jetzt mit $-1{,}14$ statt klinisch $-1{,}50$ bis $-1{,}76$\,dpt. Die epi-on-Außenzone von ELZA wird wie Standard-CXL gerechnet (wie im Paper).
   \item Die CXL-bedingte Verdichtung des vorderen Stromas (Sci Rep 2024) und die Quellung durch die Lösungen gehen
         nicht in die Mechanik ein; die Dickenfaktoren stammen von Schweinehornhäuten bzw.\ Spenderhornhäuten ohne
         Endothelfunktion und überschätzen die Änderung in vivo. Der klinische Dickenverlust nach CXL (Epithel, PTK)
         ist damit nicht erklärt.
-  \item Goldmann reagiert im Modell etwa doppelt so stark auf die Hornhautdicke wie in Metaanalysen gesunder Augen;
-        IOPnct ebenfalls stärker als bei Joda 2016. Nach CXL steigen GAT, IOPnct und bIOP deutlich
-        (Beispiel ELZA: +6 bzw.\ +8\,mmHg) – stärker als klinisch berichtet. bIOP korrigiert Dicke und Alter,
-        nicht aber eine Versteifung.
+  \item Goldmann hängt im Modell mit 0,17\,mmHg je 10\,µm ähnlich stark von der Hornhautdicke ab wie in der Metaanalyse von Doughty und
+        Zaman 2000 (etwa 0,2), aber stärker als gegen den intrakameral gemessenen Druck (Feltgen 2001: 0,04). IOPnct reagiert mit
+        2,4\,mmHg je 100\,µm etwas schwächer als klinisch (3,06; Joda 2016). Nach CXL steigen die Messwerte im Modell deutlich,
+        im Fall aus Abbildung~\ref{abb:cxl} Goldmann um 7,9 und IOPnct und bIOP um gut 14\,mmHg, mehr als klinisch berichtet. bIOP
+        korrigiert Dicke und Alter, nicht aber eine Versteifung.
   \item Der HC-Radius (3–5\,mm) und das DA-Verhältnis (2,3–2,7) liegen unter den Normwerten (7,1\,mm; 4,2):
         Die eingedellte Hornhaut ist im Modell zu spitz. Der Luftstoß ist idealisiert.
   \item Relaxationsschnitte wirken schwächer als klinisch (Bandbreite eines Gitterelements); Kompressionsnähte
@@ -839,14 +966,21 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
   \item Transplantatnaht: feste Fadenspannung (0,5\,g gewählt), kein Faden auf der Oberfläche, keine Reibung; sehr lange
         Stiche (1,5\,mm) außerhalb des Gültigkeitsbereichs. Ovale Öffnung als gestreckter Spender genähert.
   \item Transplantatlage: nur vier Kardinalnähte mit linearer Gewebeverteilung dazwischen; Fehler einzelner Stiche der
-        fortlaufenden Naht, Nahtlockerung und Umbau der Narbe fehlen. Die Größe der Nahtfehler in mm ist nicht gemessen.
+        fortlaufenden Naht, Nahtlockerung und Umbau der Narbe über die Zeit fehlen. Die Größe der Nahtfehler in mm ist nicht gemessen.
   \item Die Lamellenkopplung ($D \propto t$) ist eine Modell\-annahme, abgestimmt an der Dicken\-abhängigkeit der
         Tonometrie (Feltgen 2001, Joda 2016), nicht an einer direkten Messung der Biegesteifigkeit.
-  \item Ödem: Nachgiebigkeit in der Dicke sind Modellannahmen, abgestimmt an zwei
+  \item Ödem: Die Nachgiebigkeit in der Dicke ist eine Modellannahme, abgestimmt an zwei
         Ex-vivo-Studien (Spenderhornhäute, Schweineaugen); die Ausgangsdicke vor dem Ödem ist dort nicht gemessen; die Nachgiebigkeit wirkt nur in der Goldmann-Applanation, nicht im Luftstoß
         und nicht in der Nanoindentation. Ein Ödem nimmt der Zwilling als gleichmäßig über die Hornhaut an.
   \item Kein Epithelremodelling, keine Hydratation (außer dem Ödem), keine Sklera (Limbus gleitend gelagert statt Sklera).
 \end{itemize}
+
+% =====================================================================================
+\appendix
+\chapter{Alle Eingaben}\label{anh:eingaben}
+Die Tabelle wird aus der Oberfläche und den Standardwerten des Programms erzeugt (\texttt{docs/eingaben.py}). Werte außerhalb des
+Bereichs setzt die Oberfläche auf die Grenze und meldet das in der Statuszeile.
+\input{eingaben}
 
 % =====================================================================================
 \chapter*{Literatur}\addcontentsline{toc}{chapter}{Literatur}

@@ -1354,7 +1354,7 @@ func TestSpenderAstigmatismus(t *testing.T) {
 		}
 		p0, p1 := run(c, q)
 		n0, n1 := run(c, -q)
-		t.Logf("   + ungleiche Quellung 2 %% (≈ 90 µm): steil stärker %.2f / %.2f, flach stärker %.2f / %.2f", p0, p1, n0, n1)
+		t.Logf("   + ungleiche Quellung 2 %% (≈ 130 µm): steil stärker %.2f / %.2f, flach stärker %.2f / %.2f", p0, p1, n0, n1)
 		if c > 0 && !(p1 > a1 && n1 < p1) {
 			t.Fatalf("Spender %.0f dpt: gleichsinnig %.2f, gegensinnig %.2f", c, p1, n1)
 		}

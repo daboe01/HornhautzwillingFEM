@@ -78,7 +78,7 @@ Beides kann zugleich stimmen, wenn das langsame Glied bei 30 s im Luftstoß scho
    - langsam: τ = 29 s, g₁ = 3,89 nach Frigelli 2026; für Nanoindentation, Applanationsdauer und Inflation. Prüfstein: die etwa doppelte Steifigkeit bei 5 statt 0,5 %/min nach Whitford 2018. Die Relaxationszeiten dort (τ₁ 58–155 s, τ₂ 1,6–3,3 s) setzen den Rahmen; ein Altersgang wie bei Whitford (τ wächst mit dem Alter) ist möglich.
    - Beide sind Modellannahmen und einstellbar.
 3. **CXL.** Im vernetzten Gewebe g₁ ×1,76 und τ₁ ×0,35 (Frigelli 2026, Tab. 1); das schnelle Glied als Annahme nach Kling 2014 (vernetzt: kürzer, höherer Anteil).
-4. **Löser.** Im impliziten Newmark-Schritt wird die Fasertangente mit (1 + β·e^(−Δt/2τ)) skaliert; die numerische Tangente erfasst das automatisch. Q wird nach jedem konvergierten Schritt fortgeschrieben. Die heutige pauschale Knotendämpfung (DampNsMm3) wird auf die Orbita-Dämpfung reduziert.
+4. **Gleichgewichtsrechnung.** Im impliziten Newmark-Schritt wird die Fasertangente mit (1 + β·e^(−Δt/2τ)) skaliert; die numerische Tangente erfasst das automatisch. Q wird nach jedem konvergierten Schritt fortgeschrieben. Die heutige pauschale Knotendämpfung (DampNsMm3) wird auf die Orbita-Dämpfung reduziert.
 5. **Neue Prüfungen.**
    - Corvis: A2-Zeit, Rückfederung und Restdeformation nach dem Stoß.
    - Nanoindentation: Kriechen C_IT aus dem Modell statt aus der Ersatzformel, vor und nach CXL.

@@ -1,0 +1,16 @@
+% Copyright © 2026 Prof. Dr. Daniel Böhringer, Klinik für Augenheilkunde, Universitätsklinikum Freiburg.
+% Alle Rechte vorbehalten. Nur für Forschung sowie Aus- und Weiterbildung, kein Medizinprodukt.
+\begin{tikzpicture}[font=\footnotesize,>=Stealth,node distance=5mm,
+  s/.style={draw=azblau,fill=azhell,rounded corners=1mm,align=center,text width=2.95cm,minimum height=17mm},
+  w/.style={s,draw=azwarnrand,fill=azwarn}]
+\node[s] (a) {\textbf{1. Form}\\Vorderfläche und Dicke aus den Eingaben und dem Stadium};
+\node[s,right=of a] (b) {\textbf{2. Material}\\zwölf Schichten je Dreieck, Fasern und Grundsubstanz};
+\node[s,right=of b] (c) {\textbf{3. Vorspannung}\\Form ohne Druck, die beim IOP die Messform ergibt};
+\node[s,right=of c] (d) {\textbf{4. Ausgangszustand}\\Gleichgewicht beim IOP = „vorher“};
+\node[w,below=9mm of d] (e) {\textbf{5. Eingriffe}\\nacheinander, danach neues Gleichgewicht = „nachher“};
+\node[s,left=of e] (f) {\textbf{6. Messungen}\\Topographie, Goldmann, Corvis, Nanoindentation};
+\node[s,left=of f] (g) {\textbf{7. Verlauf}\\(wahlweise) in Halbjahresschritten};
+\node[s,left=of g] (h) {\textbf{8. Ausgabe}\\Karten, Kennzahlen, Hinweise};
+\draw[->,thick] (a)--(b); \draw[->,thick] (b)--(c); \draw[->,thick] (c)--(d);
+\draw[->,thick] (d)--(e); \draw[->,thick] (e)--(f); \draw[->,thick] (f)--(g); \draw[->,thick] (g)--(h);
+\end{tikzpicture}

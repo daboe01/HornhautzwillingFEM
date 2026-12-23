@@ -26,13 +26,14 @@ var (
 	DMEsMaxMPa = 1.0 // Obergrenze für das kaum gequollene Stroma (Modellannahme)
 	DMRefMmHg  = 15.0
 	DMRadiusMm = 4.0 // Auswertezone
+	DMApexMm   = 0.5 // Scheitel ausgenommen: Am Pol des Gitters sind die Dreiecke spitz und überzeichnen die Stauchung um etwa die Hälfte
 )
 
 // DMResult: Descemet-Stauchung und Falten.
 type DMResult struct {
 	Compr      []float64 // Stauchung je Dreieck (%, positiv = gestaucht)
 	Fold       []bool
-	MaxCompr   float64 // %
+	MaxCompr   float64 // % (Auswertezone ohne Scheitel)
 	CritPct    float64 // kritische Stauchung (%)
 	FoldFrac   float64 // Flächenanteil mit Falten in der Auswertezone
 	WaveUm     float64 // Faltenabstand
@@ -93,7 +94,7 @@ func DescemetFolds(m *cornea.Model, x []fem.Vec) (*DMResult, error) {
 		comp := 100 * (1 - lmin)
 		r.Compr[t] = comp
 		cx, cy := m.Centroid(t)
-		if math.Hypot(cx, cy) > DMRadiusMm {
+		if rc := math.Hypot(cx, cy); rc > DMRadiusMm || rc < DMApexMm {
 			continue
 		}
 		area := 0.5 * math.Sqrt(det)

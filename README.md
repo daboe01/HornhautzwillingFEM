@@ -16,7 +16,7 @@ Ein nichtlineares Schalenmodell der Hornhaut (Kollagenfasern nach Holzapfel-Gass
 spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begleiter des
 [Digitalen Augenzwillings](https://github.com/daboe01/EyeTwin) – gleiche Architektur und Bedienung.
 
-- **Backend:** Go ohne externe Abhängigkeiten, eigener FEM-Kern (Newton im Band, implizite Dynamik)
+- **Backend:** Go ohne externe Abhängigkeiten, eigener FEM-Kern (Newton-Verfahren mit Bandmatrix, implizite Dynamik)
 - **Frontend:** Cappuccino-SPA (Objective-J, Frameworks liegen bei)
 - **Handbuch:** [`docs/Hornhautzwilling-Handbuch.pdf`](docs/Hornhautzwilling-Handbuch.pdf)
 
@@ -56,7 +56,7 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
 - **Corvis ST vor/nach CXL:** dynamische Luftstoßrechnung mit A1/A2, höchster Konkavität, Peak Distance,
   DA-Verhältnis, integriertem inversem Radius, SP-A1. Nach CXL: A1 später, Deformationsamplitude kleiner,
   Radius größer.
-- **Hornhautödem und Goldmann:** gequollenes Stroma (verdünnt, Lamellen entkoppelt) und optional Epithelödem;
+- **Hornhautödem und Goldmann:** gequollenes Stroma (Kollagen und Matrix verdünnt) und optional Epithelödem;
   unter der Platte gibt das Gewebe in der Dicke nach. Goldmann misst trotz dickerer Hornhaut zu wenig, der Fehler
   wächst mit dem Druck (abgestimmt an Neuburger et al. 2013 und Kontadakis et al. 2020); Vorlage mit Goldmann-Druckreihe.
 - **Descemet-Falten:** Quillt das Stroma, wird die Hinterfläche kleiner und die Descemet-Membran gestaucht; über der
@@ -87,12 +87,12 @@ Ist Go installiert, wird gebaut und `http://127.0.0.1:8081/` im Browser geöffne
 ## Aufbau
 
 ```
-cmd/server/   HTTP-Server, /api/defaults, /api/simulate, /api/schematic
+cmd/server/   HTTP-Server, /api/defaults, /api/simulate, /api/series, /api/schematic
 cornea/       Konfiguration, Geometrie, Material (Schichten), Erkrankungen, Eingriffe, Vorspannung
-fem/          Schalenelemente, Biegung, Newton-Löser im Band, Newmark-Dynamik
+fem/          Schalenelemente, Biegung, Newton-Verfahren mit Bandmatrix, Newmark-Dynamik
 sim/          Topographie, Goldmann, Corvis ST, Nanoindentation, Verlauf, Karten und Diagramme
 web/          Cappuccino-Oberfläche (FormSpec.j, Presets.j, AppController.j)
-docs/         Handbuch (XeLaTeX)
+docs/         Handbuch (XeLaTeX); eingaben.py und abbildungen/erzeugen.py erneuern Tabelle und Ergebnisbilder aus dem laufenden Programm
 ```
 
 ## Quellen

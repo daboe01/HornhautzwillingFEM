@@ -1,0 +1,150 @@
+% Erzeugt von eingaben.py aus web/FormSpec.j und /api/defaults – nicht von Hand ändern.
+{\small
+\begin{longtable}{L{8.3cm}L{3.6cm}L{2.7cm}}
+\toprule
+Eingabe & Standard & Bereich \\
+\midrule
+\endhead
+\multicolumn{3}{l}{\rule{0pt}{4ex}\large\bfseries Reiter Auge} \\
+\addlinespace \multicolumn{3}{l}{\bfseries Grundform der Hornhaut (Ausgangszustand)} \\*
+Mittlere Keratometrie K (dpt) & 43,5 & 36 bis 52 \\
+Hornhautastigmatismus (dpt) & 0,5 & 0 bis 8 \\
+Steiler Meridian (°, TABO) & 90 & 0 bis 180 \\
+Asphärizität Q & $-$0,2 & $-$1 bis 0,5 \\
+Zentrale Dicke inkl. Epithel (µm) & 545 & 380 bis 700 \\
+Dickenzunahme bis Limbus (µm) & 110 & 0 bis 250 \\
+Epitheldicke (µm) & 50 & 30 bis 80 \\
+Hornhautdurchmesser (mm) & 11,7 & 10,5 bis 13 \\
+\addlinespace \multicolumn{3}{l}{\bfseries Augendruck und Gewebe} \\*
+Wahrer Augeninnendruck (mmHg) & 15 & 5 bis 45 \\
+Alter (Jahre) & 35 & 5 bis 95 \\
+Steifigkeitsfaktor (1 = Mittel) & 1 & 0,4 bis 2,5 \\
+\addlinespace \multicolumn{3}{l}{\bfseries Virtuelle Messungen} \\*
+Goldmann-Applanationstonometrie & an & an/aus \\
+Corvis ST (Luftstoß, dynamisch) & an & an/aus \\
+Nanoindentation unter Vorspannung & an & an/aus \\
+Retrokornealer Druck für die Indentation (mmHg, 0 = IOP) & 0 & 0 bis 45 \\
+Corvis: viskoser Anteil (\%, 0 = elastisch) & 30 & 0 bis 80 \\
+Corvis: Relaxationszeit (ms) & 10 & 1 bis 100 \\
+\addlinespace \multicolumn{3}{l}{\bfseries Numerik} \\*
+Ringe des Gitters (Anzahl) & 20 & 10 bis 30 \\
+Meridiane des Gitters (Anzahl) & 40 & 24 bis 64 \\
+Lagerung am Limbus & gleitend (radial zur Bezugssphäre, Standard) & Auswahl \\
+\multicolumn{3}{l}{\rule{0pt}{4ex}\large\bfseries Reiter Erkrankungen} \\
+\addlinespace \multicolumn{3}{l}{\bfseries Keratokonus} \\*
+aktiv & aus & an/aus \\
+Stadium nach Amsler-Krumeich (1–4) & 2 & 1 bis 4 \\
+\addlinespace \multicolumn{3}{l}{\itshape Details: Befund und Konuslage} \\*
+Kmax gemessen (dpt, 0 = Stadium) & 0 & 0 bis 80 \\
+Dünnste Stelle gemessen (µm, 0 = Stadium) & 0 & 0 bis 600 \\
+Schwächung $\alpha$ (OCE-Dehnungsverhältnis, 0 = Stadium) & 0 & 0 bis 5 \\
+Konuslage x (mm, + = rechts) & 0,4 & $-$4 bis 4 \\
+Konuslage y (mm, + = oben) & $-$1 & $-$4 bis 4 \\
+Konusbreite $\sigma$ (mm) & 1,3 & 0,5 bis 3 \\
+\addlinespace \multicolumn{3}{l}{\bfseries Perforierende Keratoplastik (PKP)} \\*
+aktiv & aus & an/aus \\
+Transplantatdurchmesser (mm) & 7,5 & 6 bis 9 \\
+Spenderalter (Jahre) & 65 & 10 bis 95 \\
+Dicke des Transplantats (µm) & 540 & 400 bis 700 \\
+Steifigkeit der Narbe (relativ, 0–1) & 0,5 & 0,1 bis 1 \\
+Restkeratokonus im Wirtsrand (Konuseinstellungen) & an & an/aus \\
+\addlinespace \multicolumn{3}{l}{\itshape Transplantatlage (Kardinalnähte)} \\*
+Lage der 1. Kardinalnaht (°, 90 = 12 Uhr) & 90 & 0 bis 180 \\
+Versatz Naht 2, gegenüber (°) & 0 & $-$10 bis 10 \\
+Versatz Naht 3, +90° (°) & 0 & $-$10 bis 10 \\
+Versatz Naht 4, +270° (°) & 0 & $-$10 bis 10 \\
+gleichmäßige Verdrehung (°) & 0 & $-$10 bis 10 \\
+\addlinespace \multicolumn{3}{l}{\itshape Passung Spender/Empfänger} \\*
+Übergröße des Spenders (mm, wirksam) & 0 & $-$0,5 bis 0,5 \\
+Empfängeröffnung oval (mm, lang $-$ kurz) & 0 & 0 bis 0,5 \\
+Achse des langen Durchmessers (°) & 0 & 0 bis 180 \\
+Schnittwinkel Spender (°, + = hinten weiter) & 0 & $-$20 bis 20 \\
+Schnittwinkel Empfänger (°, + = hinten weiter) & 0 & $-$20 bis 20 \\
+Trepan beim Empfänger gekippt (°) & 0 & 0 bis 15 \\
+Kipprichtung (°) & 0 & 0 bis 360 \\
+\addlinespace \multicolumn{3}{l}{\itshape Spender beim Schnitt noch gequollen} \\*
+Quellung in der Fläche (\%) & 0 & 0 bis 5 \\
+Sektor zusätzlich gequollen (\%) & 0 & 0 bis 5 \\
+Breite des Sektors (°) & 0 & 0 bis 360 \\
+Mitte des Sektors (°) & 0 & 0 bis 360 \\
+\addlinespace \multicolumn{3}{l}{\itshape Femto-Trepanation (Stufenprofil)} \\*
+Profil & kein Femto (mechanisch) & Auswahl \\
+hinterer Durchmesser (mm) & 9 & 5 bis 11 \\
+Kontaktfläche beim Andocken & plan (Applanation) & Auswahl \\
+Hornhautastigmatismus beim Andocken (dpt) & 0 & 0 bis 12 \\
+steile Achse beim Andocken (°) & 0 & 0 bis 180 \\
+Verzerrung durch das Andocken (\%, 100 = senkrechte Projektion) & 50 & 0 bis 100 \\
+Stufe beim Empfänger weiter als beim Spender (mm) & 0 & $-$0,3 bis 0,3 \\
+von Hand nachgeschnittener Sektor (°, 30° = 1 Uhrzeit) & 0 & 0 bis 360 \\
+Mitte des Sektors (°) & 90 & 0 bis 360 \\
+Öffnung im Sektor weiter (mm radial) & 0 & 0 bis 0,3 \\
+Schnittwinkel im Sektor gegen das Profil (°) & 0 & $-$30 bis 30 \\
+Transplantatrand höher als der Wirt (mm, $-$ = tiefer) & 0 & $-$0,2 bis 0,2 \\
+Sektor des Höhenversatzes (°, 0 = rundum) & 0 & 0 bis 360 \\
+Mitte des Sektors (°) & 0 & 0 bis 360 \\
+\addlinespace \multicolumn{3}{l}{\itshape Transplantatnaht} \\*
+Nahtart & ohne & Auswahl \\
+Stiche je Faden & 8 & 4 bis 24 \\
+Einstich im Spender: Abstand vom Rand (mm) & 1 & 0,3 bis 2 \\
+Ausstich im Wirt: Abstand vom Rand (mm) & 1 & 0,3 bis 2 \\
+Stichtiefe (\% der Dicke) & 80 & 20 bis 98 \\
+Fadenspannung (g) & 0,5 & 0 bis 1,5 \\
+Schrägung je Stich (°) & 15 & 0 bis 30 \\
+Kreuzstich: Spannung Faden 2 (\% von Faden 1, 0 = gleich) & 0 & 0 bis 200 \\
+Streuung Stichlage (°) & 0 & 0 bis 10 \\
+Streuung Abstand vom Rand (mm) & 0 & 0 bis 0,5 \\
+Streuung Stichtiefe (\%-Punkte) & 0 & 0 bis 30 \\
+Streuung Spannung (\%, Einzelknüpfnähte) & 0 & 0 bis 50 \\
+Zufallszahl (0 = jedes Mal neu) & 1 & 0 bis 9999 \\
+\addlinespace \multicolumn{3}{l}{\bfseries Hornhautödem} \\*
+aktiv & aus & an/aus \\
+Zunahme der Stromadicke (µm) & 100 & 0 bis 900 \\
+Epithelödem (Mikrozysten) & aus & an/aus \\
+ohne Augendruck (Organkultur) – für Descemet-Falten & aus & an/aus \\
+\multicolumn{3}{l}{\rule{0pt}{4ex}\large\bfseries Reiter Eingriffe} \\
+\addlinespace \multicolumn{3}{l}{\bfseries Corneales Crosslinking (CXL)} \\*
+aktiv & aus & an/aus \\
+Protokoll & Dresden & Auswahl \\
+Behandlungszone Ø (mm) & 9 & 4 bis 11 \\
+auf den Konus zentrieren & an & an/aus \\
+\addlinespace \multicolumn{3}{l}{\itshape Details} \\*
+Zentrum x (mm, ohne Konus) & 0 & $-$3 bis 3 \\
+Zentrum y (mm, ohne Konus) & 0 & $-$3 bis 3 \\
+Demarkationstiefe (µm, 0 = Protokoll) & 0 & 0 bis 450 \\
+\addlinespace \multicolumn{3}{l}{\bfseries Refraktive Chirurgie (LASIK / PRK / SMILE)} \\*
+aktiv & aus & an/aus \\
+Verfahren & LASIK & Auswahl \\
+Korrigierte Refraktion (dpt, myop) & $-$6 & $-$14 bis 0 \\
+Optische Zone (mm) & 6,5 & 5 bis 8 \\
+\addlinespace \multicolumn{3}{l}{\itshape Details: Flap und Kappe} \\*
+Flapdicke LASIK (µm) & 110 & 80 bis 180 \\
+Flapdurchmesser (mm) & 9 & 7,5 bis 10 \\
+Kappendicke SMILE (µm) & 120 & 100 bis 160 \\
+\addlinespace \multicolumn{3}{l}{\bfseries Relaxationsschnitte (AK / LRI)} \\*
+aktiv & aus & an/aus \\
+Radius der Schnitte (mm) & 3,75 & 2,5 bis 5,5 \\
+Tiefe (\% der Dicke) & 85 & 30 bis 95 \\
+Bogenlänge (°) & 60 & 10 bis 120 \\
+Achse = steiler Meridian (°) & 90 & 0 bis 180 \\
+paarig (gegenüberliegend) & an & an/aus \\
+\addlinespace \multicolumn{3}{l}{\bfseries Aufsteilende Kompressionsnähte} \\*
+aktiv & aus & an/aus \\
+Meridian, der aufgesteilt wird (°) & 0 & 0 bis 180 \\
+Nähte je Seite (Anzahl) & 2 & 1 bis 6 \\
+Abstand der Nähte (°) & 20 & 5 bis 40 \\
+Einstich innen (mm) & 3 & 2 bis 5 \\
+Ausstich außen (mm) & 4,5 & 3 bis 5,7 \\
+Verkürzung beim Knüpfen (µm) & 20 & 0 bis 120 \\
+paarig (gegenüberliegend) & an & an/aus \\
+\multicolumn{3}{l}{\rule{0pt}{4ex}\large\bfseries Ergebnis-Reiter Druckreihe und Verlauf} \\
+\addlinespace \multicolumn{3}{l}{\bfseries Druckreihe: Einstellungen} \\*
+Wahrer IOP von (mmHg) & 10 & 3 bis 60 \\
+Wahrer IOP bis (mmHg) & 30 & 3 bis 60 \\
+Schritt (mmHg) & 5 & 1 bis 20 \\
+Art der Reihe & Auge je Druck neu ansetzen & Auswahl \\
+\addlinespace \multicolumn{3}{l}{\bfseries Verlauf über Jahre: Einstellungen} \\*
+Zeitraum (Jahre) & 5 & 1 bis 20 \\
+Bei jeder Simulation mitrechnen & aus & an/aus \\
+\bottomrule
+\end{longtable}
+}

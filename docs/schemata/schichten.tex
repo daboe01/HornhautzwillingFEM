@@ -1,0 +1,27 @@
+% Copyright © 2026 Prof. Dr. Daniel Böhringer, Klinik für Augenheilkunde, Universitätsklinikum Freiburg.
+% Alle Rechte vorbehalten. Nur für Forschung sowie Aus- und Weiterbildung, kein Medizinprodukt.
+\begin{tikzpicture}[font=\footnotesize,>=Stealth]
+% Schichten eines Dreiecks
+\foreach \i in {0,...,11}{
+  \pgfmathsetmacro{\f}{100-\i*6}
+  \filldraw[fill=azblau!\f!white,draw=white,line width=0.4pt] (0,-0.36*\i) rectangle (2.6,-0.36*\i-0.36);}
+\filldraw[fill=azwarn,draw=white,line width=0.4pt] (0,0) rectangle (2.6,-0.36);
+\node[anchor=west] at (2.7,-0.18) {Epithel: ohne Fasern};
+\node[anchor=west,text width=3.2cm] at (2.7,-1.4) {vorderes Stroma:\\Fasern am steifsten};
+\node[anchor=west,text width=3.2cm] at (2.7,-3.9) {hinteres Stroma:\\38\,\% der Steifigkeit};
+\node[anchor=south] at (1.3,0.05) {\textbf{zwölf Schichten}};
+% Diagramm
+\begin{scope}[shift={(7.6,-4.32)}]
+\draw[->] (0,0) -- (6.2,0) node[below left,yshift=-4mm]{Tiefe im Stroma (µm)};
+\draw[->] (0,0) -- (0,4.3);
+\node[anchor=south west] at (-0.6,4.3) {\textbf{Fasersteifigkeit $k_1$ (vorn = 1)}};
+\foreach \x/\l in {0/0,1.1/100,2.2/200,3.3/300,4.4/400,5.445/495}{\draw (\x,0)--(\x,-0.08) node[below]{\l};}
+\foreach \y/\l in {0/0,1/5,2/10,3/15}{\draw (0,\y)--(-0.08,\y) node[left]{\l};}
+\draw[azblau,very thick] (0,0.2) -- (5.445,0.076);
+\draw[azwarnrand,very thick,domain=0:3.3,samples=40] plot (\x,{0.2*(1-0.62*\x/5.445)*(1+15.3*(1-\x/3.3))});
+\draw[azwarnrand,very thick] (3.3,0.125) -- (5.445,0.076);
+\draw[densely dashed,gray] (3.3,0)--(3.3,2.0) node[above,text=black]{Demarkationslinie};
+\node[azwarnrand!80!black,anchor=west] at (1.25,2.95) {nach Dresden-CXL};
+\node[azblau,anchor=west] at (3.6,0.42) {unbehandelt};
+\end{scope}
+\end{tikzpicture}

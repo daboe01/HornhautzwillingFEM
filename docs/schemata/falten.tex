@@ -1,0 +1,17 @@
+% Copyright © 2026 Prof. Dr. Daniel Böhringer, Klinik für Augenheilkunde, Universitätsklinikum Freiburg.
+% Alle Rechte vorbehalten. Nur für Forschung sowie Aus- und Weiterbildung, kein Medizinprodukt.
+\begin{tikzpicture}[font=\footnotesize,>=Stealth]
+\begin{scope}
+\fill[azhell] (40:3.0) arc (40:140:3.0) -- (140:2.55) arc (140:40:2.55) -- cycle;
+\draw[azblau,thick] (40:3.0) arc (40:140:3.0); \draw[azwarnrand,very thick] (40:2.55) arc (40:140:2.55);
+\node[anchor=north,align=center] at (0,1.75) {\textbf{gesund}\\Descemet-Membran glatt};
+\end{scope}
+\draw[->,very thick,gray] (2.75,2.6) -- node[above,text=black]{Quellung} (4.6,2.6);
+\begin{scope}[shift={(7.4,0)}]
+\fill[azhell] (40:3.0) arc (40:140:3.0) -- (140:2.05) arc (140:40:2.05) -- cycle;
+\draw[azblau,thick] (40:3.0) arc (40:140:3.0);
+\draw[azwarnrand,very thick,domain=40:140,samples=240,smooth] plot ({(2.05+0.05*sin(\x*36))*cos(\x)},{(2.05+0.05*sin(\x*36))*sin(\x)});
+\draw[<->] (90:2.13)--(90:2.98) node[midway,right]{dicker};
+\node[anchor=north,align=center] at (0,1.25) {\textbf{Ödem}\\Hinterfläche kleiner,\\Membran zu lang: Falten};
+\end{scope}
+\end{tikzpicture}

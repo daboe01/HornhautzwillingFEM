@@ -1,0 +1,23 @@
+% Copyright © 2026 Prof. Dr. Daniel Böhringer, Klinik für Augenheilkunde, Universitätsklinikum Freiburg.
+% Alle Rechte vorbehalten. Nur für Forschung sowie Aus- und Weiterbildung, kein Medizinprodukt.
+\begin{tikzpicture}[font=\footnotesize]
+\newcommand{\Nring}[2]{\draw[gray] (0,0) circle (1.75); \draw[azblau,very thick] (0,0) circle (1.2);
+\node[align=center,anchor=north] at (0,-1.85) {\textbf{#1}\\#2};}
+\begin{scope}
+\Nring{Kreuzstich (Hoffmann)}{zwei Fäden, 2 × 8 Stiche}
+\foreach \k in {0,...,7}{
+ \draw[azwarnrand,very thick] ({\k*45-7.5}:0.9)--({\k*45+7.5}:1.5);
+ \draw[azwarnrand,densely dotted,thick] ({\k*45+7.5}:1.5)--({\k*45+37.5}:0.9);
+ \draw[teal,very thick] ({\k*45+22.5+7.5}:0.9)--({\k*45+22.5-7.5}:1.5);
+ \draw[teal,densely dotted,thick] ({\k*45+22.5-7.5}:1.5)--({\k*45+22.5-37.5}:0.9);}
+\end{scope}
+\begin{scope}[shift={(5,0)}]
+\Nring{einfach fortlaufend}{ein Faden, z.\,B. 16 Stiche}
+\foreach \k in {0,...,15}{\draw[azwarnrand,very thick] ({\k*22.5-5}:0.9)--({\k*22.5+5}:1.5);
+ \draw[azwarnrand,densely dotted,thick] ({\k*22.5+5}:1.5)--({\k*22.5+17.5}:0.9);}
+\end{scope}
+\begin{scope}[shift={(10,0)}]
+\Nring{Einzelknüpfnähte}{jeder Stich mit eigener Spannung}
+\foreach \k in {0,...,15}{\draw[azwarnrand,very thick] ({\k*22.5}:0.9)--({\k*22.5}:1.5);}
+\end{scope}
+\end{tikzpicture}

@@ -117,12 +117,13 @@ function AZFormTabs()
         ["num", "Schnittwinkel Empfänger (°, + = hinten weiter)", "graft.hostCutDeg", [-20, 20]],
         ["num", "Trepan beim Empfänger gekippt (°)", "graft.hostTiltDeg", [0, 15]],
         ["num", "Kipprichtung (°)", "graft.hostTiltAxDeg", [0, 360]],
+        ["note", "Wirksame Übergröße nach den Größenänderungen durch die Trepanation (Stanzen von endothelial macht den Spender kleiner, mechanische Trepane die Öffnung größer). Unterschiedliche Schnittwinkel ergeben einen Spalt über die Dicke, der als Knick an der Wunde aufgenommen wird."],
         ["sub", "Spender beim Schnitt noch gequollen"],
         ["num", "Quellung in der Fläche (%)", "graft.donorSwellPct", [0, 5]],
         ["num", "Sektor zusätzlich gequollen (%)", "graft.donorSwellSecPct", [0, 5]],
         ["num", "Breite des Sektors (°)", "graft.donorSwellSecDeg", [0, 360]],
         ["num", "Mitte des Sektors (°)", "graft.donorSwellSecPosDeg", [0, 360]],
-        ["note", "Wirksame Übergröße nach den Größenänderungen durch die Trepanation (Stanzen von endothelial macht den Spender kleiner, mechanische Trepane die Öffnung größer). Unterschiedliche Schnittwinkel ergeben einen Spalt über die Dicke, der als Knick an der Wunde aufgenommen wird."],
+        ["note", "War die Spenderhornhaut beim Schnitt auch in der Fläche gequollen, ist das Transplantat nach dem Entquellen kleiner. Rundum gleich wirkt das wie Untergröße, ein stärker gequollener Sektor erzeugt Zylinder. Die Hornhaut quillt vor allem in der Dicke; Werte über 1–2 % sind eine Obergrenze (Modellannahme)."],
         ["sub", "Femto-Trepanation (Stufenprofil)"],
         ["pop", "Profil", "graft.femto.profile", [["", "kein Femto (mechanisch)"], ["tophat", "Tophat (hinten weiter)"], ["mushroom", "Mushroom (vorn weiter)"], ["zigzag", "Zickzack"]]],
         ["num", "hinterer Durchmesser (mm)", "graft.femto.postMm", [5, 11]],
@@ -138,7 +139,7 @@ function AZFormTabs()
         ["num", "Transplantatrand höher als der Wirt (mm, − = tiefer)", "graft.femto.seatMm", [-0.2, 0.2]],
         ["num", "Sektor des Höhenversatzes (°, 0 = rundum)", "graft.femto.seatDeg", [0, 360]],
         ["num", "Mitte des Sektors (°)", "graft.femto.seatPosDeg", [0, 360]],
-        ["note", "Spender und Empfänger mit demselben Profil geschnitten passen ohne Fehlpassung; der Durchmesser oben ist der vordere. Zylinder entsteht beim Andocken an eine torische Hornhaut (ein runder Schnitt wird nach dem Lösen oval), durch ungleiche Stufen und vor allem durch Sektoren, in denen der unvollständige Laserschnitt mit der Schere vollendet wurde."],
+        ["note", "Spender und Empfänger mit demselben Profil geschnitten passen ohne Fehlpassung; der Durchmesser oben ist der vordere. Der hintere Durchmesser dient der Beschreibung und ändert die Rechnung nicht. Zylinder entsteht beim Andocken an eine torische Hornhaut (ein runder Schnitt wird nach dem Lösen oval), durch ungleiche Stufen und vor allem durch Sektoren, in denen der unvollständige Laserschnitt mit der Schere vollendet wurde."],
         ["sub", "Transplantatnaht"],
         ["pop", "Nahtart", "graft.suture.kind", [["", "ohne"], ["double", "doppelt fortlaufend (Kreuzstich nach Hoffmann)"], ["running", "einfach fortlaufend"], ["interrupted", "Einzelknüpfnähte"]]],
         ["num", "Stiche je Faden", "graft.suture.bites", [4, 24]],
@@ -159,7 +160,7 @@ function AZFormTabs()
         ["num", "Zunahme der Stromadicke (µm)", "edema.stromaUm", [0, 900]],
         ["chk", "Epithelödem (Mikrozysten)", "edema.epithelial"],
         ["chk", "ohne Augendruck (Organkultur) – für Descemet-Falten", "edema.organCulture"],
-        ["note", "Das Stroma quillt, Kollagen und Matrix bleiben erhalten (verdünnt), die Lamellen verlieren Kopplung. Die Hinterfläche wird dabei kleiner, die Descemet-Membran gestaucht; über der kritischen Stauchung bilden sich Falten (Karte und Kennzahlen). Unter der Goldmann-Platte gibt das gequollene Gewebe in der Dicke nach: Goldmann misst trotz dickerer Hornhaut zu wenig, um so mehr, je höher der Druck (Modellannahme, abgestimmt an Neuburger 2013 und Kontadakis 2020). Die zentrale Dicke im Reiter Auge ist die Dicke vor dem Ödem."]
+        ["note", "Das Stroma quillt, Kollagen und Matrix bleiben erhalten (verdünnt): die Hornhaut wird dicker, aber kaum steifer. Die Hinterfläche wird dabei kleiner, die Descemet-Membran gestaucht; über der kritischen Stauchung bilden sich Falten (Karte und Kennzahlen). Unter der Goldmann-Platte gibt das gequollene Gewebe in der Dicke nach: Goldmann misst trotz dickerer Hornhaut zu wenig, um so mehr, je höher der Druck (Modellannahme, abgestimmt an Neuburger 2013 und Kontadakis 2020). Die zentrale Dicke im Reiter Auge ist die Dicke vor dem Ödem."]
     ]]);
 
     tabs.push(["Eingriffe", [

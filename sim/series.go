@@ -278,6 +278,11 @@ func seriesSVG(pts []SeriesPoint, post, load bool) string {
 			return ""
 		}
 		lo, hi := rng(a, b)
+		// Mindestspanne: Unterschiede unter der Anzeigegenauigkeit nicht aufblasen
+		if w := 10 * math.Pow(10, -float64(d)); hi-lo < w {
+			mid := (lo + hi) / 2
+			lo, hi = mid-w/2, mid+w/2
+		}
 		c := newChart(560, 250, x0, x1, lo, hi)
 		c.axes(ticks(x0, x1, 5), ticks(lo, hi, 5), fmtv(0), fmtv(d), "wahrer Augeninnendruck (mmHg)", ylab, title)
 		c.line(x, a, cS1, "", 2)
@@ -303,6 +308,9 @@ func seriesSVG(pts []SeriesPoint, post, load bool) string {
 			col  string
 			name string
 		}{{g, cS1, "Goldmann"}, {n, cS3, "Corvis IOPnct"}, {bi, cS4, "Corvis bIOP"}} {
+			if allNaN(s.y) {
+				continue
+			}
 			c.line(x, s.y, s.col, "", 2)
 			marks(c, x, s.y, s.col)
 			leg = append(leg, [3]string{s.name + (map[bool]string{true: " vorher", false: ""}[post]), s.col, ""})
@@ -313,6 +321,9 @@ func seriesSVG(pts []SeriesPoint, post, load bool) string {
 				col  string
 				name string
 			}{{g2, cS1, "Goldmann"}, {n2, cS3, "Corvis IOPnct"}, {b2, cS4, "Corvis bIOP"}} {
+				if allNaN(s.y) {
+					continue
+				}
 				c.line(x, s.y, s.col, "6 4", 2)
 				leg = append(leg, [3]string{s.name + " nachher", s.col, "6 4"})
 			}

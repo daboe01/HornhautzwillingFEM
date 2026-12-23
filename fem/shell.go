@@ -8,8 +8,9 @@
 // (Exponentialgesetz, nur unter Zug). Über die Dicke integriert (Schichten werden im Paket
 // cornea zu Membran- und Biegesteifigkeit verdichtet). Biegung: diskrete Schalen
 // (Diederwinkel je Innenkante, Grinspun et al. 2003). Last: Augeninnendruck als
-// Folgelast, optional äußerer Druck (Luftstoß), Kontaktplatte (Applanation), Federn (Nähte).
-// Lösung statisch mit FIRE (Bitzek et al. 2006), dynamisch explizit.
+// Folgelast, optional äußerer Druck (Luftstoß), Kontaktplatte (Applanation), Federn und Fadenzug (Nähte).
+// Gleichgewicht mit dem Newton-Verfahren (newton.go), Dynamik implizit nach Newmark; die Relaxation nach FIRE
+// (Bitzek et al. 2006) dient nur noch als unabhängige Kontrolle in den Tests.
 // Einheiten: mm, N, MPa (= N/mm²), s.
 package fem
 
@@ -530,7 +531,7 @@ func Dihedral(x1, x2, x3, x4 Vec) float64 { return dihedral(x1, x2, x3, x4) }
 // DihedralGrad exportiert für Tests.
 func DihedralGrad(x1, x2, x3, x4 Vec) (Vec, Vec, Vec, Vec) { return dihedralGrad(x1, x2, x3, x4) }
 
-// prepMass: Vorkonditionierung des Relaxationslösers (Steifigkeitsschätzung je Knoten).
+// prepMass: Vorkonditionierung der Relaxation (FIRE) (Steifigkeitsschätzung je Knoten).
 func (md *Model) prepMass() {
 	m := make([]float64, md.M.N)
 	for t, tr := range md.M.Tris {

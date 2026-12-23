@@ -138,7 +138,7 @@ func interp(xs, ys []float64, x float64) float64 {
 	return math.NaN()
 }
 
-// Corvis simuliert die Luftstoß-Tonometrie (Corvis ST) explizit dynamisch am Zustand x0.
+// Corvis simuliert die Luftstoß-Tonometrie (Corvis ST) dynamisch (implizit, Newmark) am Zustand x0.
 func Corvis(m *cornea.Model, x0 []fem.Vec) *CorvisResult {
 	mc := m.Clone()
 	md := mc.Md

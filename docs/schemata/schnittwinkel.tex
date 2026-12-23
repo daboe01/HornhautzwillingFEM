@@ -1,0 +1,25 @@
+% Copyright © 2026 Prof. Dr. Daniel Böhringer, Klinik für Augenheilkunde, Universitätsklinikum Freiburg.
+% Alle Rechte vorbehalten. Nur für Forschung sowie Aus- und Weiterbildung, kein Medizinprodukt.
+\begin{tikzpicture}[font=\footnotesize,>=Stealth]
+% a) Winkel verschieden
+\begin{scope}
+\filldraw[fill=azhell,draw=azblau,thick] (0,0)--(1.5,0)--(1.8,-1)--(0,-1)--cycle;
+\filldraw[fill=azwarn,draw=azwarnrand,thick] (1.55,0)--(3.2,0)--(3.2,-1)--(2.35,-1)--cycle;
+\node at (0.75,-0.5){Spender}; \node at (2.65,-0.35){Wirt};
+\node[align=center,anchor=north] at (1.6,-1.15){\textbf{ungleicher Schnittwinkel}\\Spalt hinten, Wunde wird zum First};
+\end{scope}
+\begin{scope}[shift={(5.1,0)}]
+\filldraw[fill=azhell,draw=azblau,thick] (0,0.16)--(1.5,0.16)--(1.5,-0.84)--(0,-0.84)--cycle;
+\filldraw[fill=azwarn,draw=azwarnrand,thick] (1.55,0)--(3.2,0)--(3.2,-1)--(1.55,-1)--cycle;
+\node at (0.75,-0.35){Spender}; \node at (2.4,-0.5){Wirt};
+\node[align=center,anchor=north] at (1.6,-1.15){\textbf{Rand steht vor}\\kaum Zylinder ($\leq 0{,}1$\,dpt)};
+\end{scope}
+\begin{scope}[shift={(10.2,0)}]
+\filldraw[fill=azhell,draw=azblau,thick] (0,0)--(1.5,0)--(1.5,-1)--(0,-1)--cycle;
+\filldraw[fill=azwarn,draw=azwarnrand,thick] (1.55,0)--(3.2,0)--(3.2,-1)--(1.55,-1)--cycle;
+\node at (0.6,-0.72){Spender}; \node at (2.6,-0.72){Wirt};
+\draw[very thick] (0.7,0) .. controls (0.9,-0.95) and (2.2,-0.95) .. (2.4,0);
+\draw[->,thick] (0.95,-0.35)--(1.35,-0.35); \draw[->,thick] (2.15,-0.35)--(1.75,-0.35);
+\node[align=center,anchor=north] at (1.6,-1.15){\textbf{Stich}\\Zug mit fester Fadenspannung};
+\end{scope}
+\end{tikzpicture}

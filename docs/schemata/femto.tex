@@ -1,0 +1,13 @@
+% Copyright © 2026 Prof. Dr. Daniel Böhringer, Klinik für Augenheilkunde, Universitätsklinikum Freiburg.
+% Alle Rechte vorbehalten. Nur für Forschung sowie Aus- und Weiterbildung, kein Medizinprodukt.
+\begin{tikzpicture}[font=\footnotesize,>=Stealth]
+\newcommand{\Fprof}[3]{% x, Pfad des Schnittes rechts (gespiegelt links), Text
+\begin{scope}[shift={(#1,0)}]
+\filldraw[fill=azwarn,draw=azwarnrand] (-2.1,0) rectangle (2.1,-1.1);
+#2
+\node[align=center,anchor=north] at (0,-1.2) {#3};
+\end{scope}}
+\Fprof{0}{\filldraw[fill=azhell,draw=azblau,very thick] (-1.2,0)--(1.2,0)--(1.2,-0.55)--(1.6,-0.55)--(1.6,-1.1)--(-1.6,-1.1)--(-1.6,-0.55)--(-1.2,-0.55)--cycle; \node at (0,-0.55){Spender};}{\textbf{Tophat}\\hinten weiter}
+\Fprof{4.9}{\filldraw[fill=azhell,draw=azblau,very thick] (-1.6,0)--(1.6,0)--(1.6,-0.55)--(1.2,-0.55)--(1.2,-1.1)--(-1.2,-1.1)--(-1.2,-0.55)--(-1.6,-0.55)--cycle; \node at (0,-0.55){Spender};}{\textbf{Mushroom}\\vorn weiter}
+\Fprof{9.8}{\filldraw[fill=azhell,draw=azblau,very thick] (-1.2,0)--(1.2,0)--(1.6,-0.45)--(1.25,-0.45)--(1.45,-1.1)--(-1.45,-1.1)--(-1.25,-0.45)--(-1.6,-0.45)--cycle; \node at (0,-0.55){Spender};}{\textbf{Zickzack}\\Stufe in der Mitte}
+\end{tikzpicture}
