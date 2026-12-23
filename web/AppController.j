@@ -602,13 +602,18 @@ var AZLabelFont = nil;
         var r = rows[i], type = r[0], n0 = [[doc subviews] count], y0 = y;
         if (type === "sub")
         {
-            // Unterabschnitt (z. B. Details): nur ein feiner Trenner, immer sichtbar
+            // Unterabschnitt (z. B. Details): feiner Trenner mit Titel, immer sichtbar
             y += 4;
             var dl = [[CPBox alloc] initWithFrame:CGRectMake(lx + 6, y + 2, 378, 1)];
             [dl setBoxType:CPBoxSeparator];
             [dl setAlphaValue:0.5];
             [doc addSubview:dl];
-            y += 10;
+            var st = [CPTextField labelWithTitle:r[1]];
+            [st setFont:[CPFont boldSystemFontOfSize:12.0]];
+            [st setTextColor:[CPColor colorWithHexString:@"4a6785"]];
+            [st setFrame:CGRectMake(lx, y + 7, 380, 18)];
+            [doc addSubview:st];
+            y += 30;
             var srow = { kind: "row", sec: sec, sub: -1, h: y - y0 };
             srow.views = [doc subviews].slice(n0);
             tree.items.push(srow);
