@@ -1288,3 +1288,75 @@ func TestDezentriertesAndocken(t *testing.T) {
 		t.Logf("Schnitt um %.0f° gekippt: Zylinder mit Fäden %.2f, nach Fadenzug %.2f", a, s, c)
 	}
 }
+
+// Torischer Spender in rundem Wirt: Die Ruhelage (Elemente, Gelenke) des Spenders stammt aus einem Auge mit Zylinder.
+// Gleiche Maschen im Grundriss = senkrecht rund geschnitten, der Bogen ist im steilen Meridian also länger. Dazu ein Schnitt
+// im gequollenen Zustand: Hinterfläche je Meridian um Δ·κ(θ) gestaucht (nur Krümmungsunterschied) oder zusätzlich ungleiche
+// Quellung parallel bzw. quer zum steilen Meridian (90°), als affine Streckung ±k wie in applyGraftFit.
+func TestSpenderAstigmatismus(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	_, mp := build(t, func(c *cornea.Config) {
+		c.Graft.Enable, c.Graft.HostKC, c.Graft.DiamMm, c.Eye.CylD = true, false, 8, 0
+		c.Graft.Suture.Kind = "double"
+	})
+	own := 0.0
+	run := func(cyl, k float64) (float64, float64) {
+		d, _ := build(t, func(c *cornea.Config) { c.Graft.Enable = false; c.Eye.CylD, c.Eye.CylAxisDeg = cyl, 90 })
+		own = Topography(d, d.X).Cyl
+		m := mp.Clone()
+		md := m.Md
+		in := func(n int) bool { return math.Hypot(m.Ref[n][0], m.Ref[n][1]) < 4-1e-6 }
+		x := fem.Copy(mp.X)
+		th0 := append([]float64(nil), md.Theta0...)
+		pos := func(n int, f float64) fem.Vec {
+			p := fem.Add(fem.Scale(m.Ref[n], 1-f), fem.Scale(d.Ref[n], f))
+			return fem.Vec{p[0] * (1 - f*k), p[1] * (1 + f*k), p[2]}
+		}
+		for st := 1; st <= 3; st++ {
+			f := float64(st) / 3
+			for e, tr := range md.M.Tris {
+				if cx, cy := m.Centroid(e); math.Hypot(cx, cy) < 4 {
+					md.ElemRef(e, pos(tr[0], f), pos(tr[1], f), pos(tr[2], f), md.El[e].FibG)
+				}
+			}
+			for h, hg := range m.Mesh.Hinges {
+				if in(hg.E0) && in(hg.E1) && in(hg.O0) && in(hg.O1) {
+					md.Theta0[h] = th0[h] + f*(d.Md.Theta0[h]-th0[h])
+				}
+			}
+			md.UpdateBending()
+			md.Solve(x, 80, 1e-6)
+		}
+		B := Topography(m, x)
+		md.Tendons = nil
+		md.Solve(x, 80, 1e-6)
+		return B.Cyl, Topography(m, x).Cyl
+	}
+	z0, z1 := run(0, 0)
+	if z0 > 0.05 || z1 > 0.05 {
+		t.Fatalf("runder Spender: Zylinder %.2f/%.2f – erwartet 0", z0, z1)
+	}
+	const q = 0.005 // 2 % Unterschied der hinteren Stauchung: ±0,02 mm Radius bei 4 mm
+	for _, c := range []float64{0, 1, 2, 3} {
+		a0, a1 := run(c, 0)
+		t.Logf("Spender %.0f dpt (im eigenen Auge %.2f): mit Fäden %.2f, nach Fadenzug %.2f", c, own, a0, a1)
+		if c > 0 && (a1 < 0.3*c || a1 > 2*c) {
+			t.Fatalf("Spender %.0f dpt: nach Fadenzug %.2f dpt", c, a1)
+		}
+		for _, du := range []float64{0.1, 0.3} {
+			b0, b1 := run(c, du*c/337.5*4/2/2/4) // Δ·Δκ·R / 2 (Mittel über die Dicke) / 2 (Amplitude) / R
+			t.Logf("   + Restquellung %.0f µm, rundum gleich dick: %.2f / %.2f", du*1000, b0, b1)
+			if math.Abs(b1-a1) > 0.3 {
+				t.Fatalf("Krümmungsunterschied allein ändert den Zylinder um %.2f dpt", b1-a1)
+			}
+		}
+		p0, p1 := run(c, q)
+		n0, n1 := run(c, -q)
+		t.Logf("   + ungleiche Quellung 2 %% (≈ 90 µm): steil stärker %.2f / %.2f, flach stärker %.2f / %.2f", p0, p1, n0, n1)
+		if c > 0 && !(p1 > a1 && n1 < p1) {
+			t.Fatalf("Spender %.0f dpt: gleichsinnig %.2f, gegensinnig %.2f", c, p1, n1)
+		}
+	}
+}
