@@ -31,6 +31,9 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
 - **Hydratation während CXL** (Frigelli et al., Sci Rep 2024; Lohmüller 2025): geschätzte Stromadicke unter der
   Riboflavinlösung mit Warnung, wenn Dextran sie unter 400 µm drückt; Hinweis auf die erst nach ≈ 10 min einsetzende
   Verdichtung bei sehr kurzen Protokollen.
+- **Prüfstand Transplantatpassung:** Netz und Steifigkeit ändern die Zylinder aus Fehlpassung um höchstens 15 %; gegen eine
+  randomisierte Studie zur Übergröße ist der Zwilling etwa 2- bis 3-mal zu empfindlich. Ungleiche Fadenspannung erzeugt
+  je nach Spannung 1 bis 6 dpt Zylinder (Handbuch, Kapitel Grenzen).
 - **Transplantatlage nach PKP:** Versatz einzelner Kardinalnähte („horizontale Torsion“): 0,1 mm erzeugen etwa
   1,7 dpt schrägen Zylinder, unabhängig vom Durchmesser; eine gleichmäßige Verdrehung des ganzen Transplantats
   erzeugt keinen Zylinder. Kleine Transplantate werden dabei nicht astigmatischer, aber deutlich unregelmäßiger

@@ -1360,3 +1360,117 @@ func TestSpenderAstigmatismus(t *testing.T) {
 		}
 	}
 }
+
+// Prüfstand 1: Wie stark hängen die Empfindlichkeiten der Fehlpassung (8 mm, ohne Naht) am Netz und an der Steifigkeit?
+// Ovale Öffnung 0,2 mm, eine Kardinalnaht um 0,1 mm versetzt, Sektor von 2 Uhrzeiten 0,04 mm weiter, Übergröße 0,25 mm.
+func TestPruefstandFehlpassung(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	run := func(name string, v func(c *cornea.Config)) [4]float64 {
+		one := func(f func(g *cornea.Graft)) (float64, float64) {
+			m, mp := build(t, func(c *cornea.Config) {
+				c.Graft.Enable, c.Graft.HostKC, c.Graft.DiamMm, c.Eye.CylD = true, false, 8, 0
+				v(c)
+				f(&c.Graft)
+			})
+			A, B := Topography(m, m.X), Topography(mp, mp.X)
+			return (B.Ks + B.Kf - A.Ks - A.Kf) / 2, B.Cyl
+		}
+		var r [4]float64
+		_, r[0] = one(func(g *cornea.Graft) { g.HostOvalMm = 0.2 })
+		_, r[1] = one(func(g *cornea.Graft) { g.Card2Deg = 0.1 / 4 * 180 / math.Pi })
+		_, r[2] = one(func(g *cornea.Graft) {
+			g.Femto.Profile, g.Femto.PostMm, g.Femto.ManualPosDeg, g.Femto.ManualDeg, g.Femto.ManualGapMm = "tophat", 9, 90, 60, 0.04
+		})
+		r[3], _ = one(func(g *cornea.Graft) { g.OversizeMm = 0.25 })
+		t.Logf("%-18s oval %.2f | Kardinalnaht %.2f | Sektor %.2f | Übergröße ΔSimK %+.2f", name, r[0], r[1], r[2], r[3])
+		return r
+	}
+	s := run("Netz 20×40", func(c *cornea.Config) {})
+	f := run("Netz 30×60", func(c *cornea.Config) { c.Numerics.Rings, c.Numerics.Meridians = 30, 60 })
+	w := run("Steifigkeit ×0,5", func(c *cornea.Config) { c.Eye.Stiffness = 0.5 })
+	h := run("Steifigkeit ×2", func(c *cornea.Config) { c.Eye.Stiffness = 2 })
+	for i := 0; i < 3; i++ {
+		if math.Abs(f[i]/s[i]-1) > 0.15 {
+			t.Fatalf("Netz: Größe %d ändert sich um %.0f %% (%.2f → %.2f)", i, 100*(f[i]/s[i]-1), s[i], f[i])
+		}
+		if math.Abs(w[i]/s[i]-1) > 0.3 || math.Abs(h[i]/s[i]-1) > 0.3 {
+			t.Fatalf("Steifigkeit: Größe %d %.2f / %.2f / %.2f", i, w[i], s[i], h[i])
+		}
+	}
+	// Übergröße: Randomisierte Studie (Shoja 2007, Keratokonus): 0,25 mm mehr Übergröße = 0,7 dpt steilere Keratometrie.
+	// Der Zwilling liegt beim 1,5- bis 3-Fachen; hier nur als Spanne festgehalten.
+	if s[3] < 0.7 || s[3] > 2.5 {
+		t.Fatalf("Übergröße 0,25 mm: ΔSimK %+.2f dpt – erwartet 0,7 bis 2,5", s[3])
+	}
+}
+
+// Prüfstand 2: Fadenspannung. Der Zylinder aus der Naht hängt stark an der Spannung und daran, ob sie um den Umfang gleich
+// ist. 1,25 g je Stich trägt bei 16 Stichen gerade die Wandspannung (p·R/2 · Umfang ≈ 20 g bei 15 mmHg).
+// Danach: Wie viel bleibt nach dem Fadenzug, wenn das Gewebe um die Wunde in der Lage mit Fäden spannungsfrei umgebaut ist?
+func TestPruefstandNaht(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
+	res := map[float64][3]float64{}
+	for _, g := range []float64{0.5, 1.25} {
+		_, mp := build(t, func(c *cornea.Config) {
+			c.Graft.Enable, c.Graft.HostKC, c.Graft.DiamMm, c.Eye.CylD = true, false, 8, 0
+			c.Numerics.Meridians = 48
+			c.Graft.Suture.Kind, c.Graft.Suture.TensionG = "double", g
+		})
+		set := func(f func(i int, th float64) float64) (*cornea.Model, []fem.Vec, float64) {
+			m := mp.Clone()
+			for i := range m.Md.Tendons {
+				td := &m.Md.Tendons[i]
+				p := m.X[m.Md.M.Tris[td.TA][0]]
+				td.T *= f(i, math.Atan2(p[1], p[0]))
+			}
+			x := fem.Copy(mp.X)
+			m.Md.Solve(x, 120, 1e-6)
+			return m, x, Topography(m, x).Cyl
+		}
+		_, _, loose := set(func(i int, th float64) float64 {
+			if i == 0 {
+				return 0
+			}
+			return 1
+		})
+		_, _, tight := set(func(i int, th float64) float64 {
+			if i == 0 {
+				return 2
+			}
+			return 1
+		})
+		m, xs, un := set(func(i int, th float64) float64 { return 1 + 0.2*math.Cos(2*th) })
+		// Umbau: Elemente und Gelenke bis 1 mm beidseits der Wunde spannungsfrei in der Lage mit Fäden, dann Fadenzug
+		md := m.Md
+		in := func(p fem.Vec) bool { return math.Abs(math.Hypot(p[0], p[1])-4) < 1 }
+		for e, tr := range md.M.Tris {
+			if in(fem.Scale(fem.Add(fem.Add(xs[tr[0]], xs[tr[1]]), xs[tr[2]]), 1.0/3)) {
+				md.ElemRef(e, xs[tr[0]], xs[tr[1]], xs[tr[2]], md.El[e].FibG)
+			}
+		}
+		for h, hg := range md.M.Hinges {
+			if in(fem.Scale(fem.Add(xs[hg.E0], xs[hg.E1]), 0.5)) {
+				md.Theta0[h] = fem.Dihedral(xs[hg.O0], xs[hg.O1], xs[hg.E0], xs[hg.E1])
+			}
+		}
+		md.UpdateBending()
+		md.Tendons = nil
+		x := fem.Copy(xs)
+		md.Solve(x, 120, 1e-6)
+		rest := Topography(m, x).Cyl
+		t.Logf("Spannung %.2f g: ein Stich locker %.2f, ein Stich doppelt %.2f, ±20 %% zwischen zwei Meridianen %.2f dpt; nach Umbau und Fadenzug %.2f dpt (%.0f %%)",
+			g, loose, tight, un, rest, 100*rest/un)
+		res[g] = [3]float64{loose, un, rest / un}
+	}
+	lo, hi := res[0.5], res[1.25]
+	if lo[1] < 0.8 || hi[1] < 3*lo[1] || hi[0] < 2 {
+		t.Fatalf("ungleiche Spannung: %.2f dpt bei 0,5 g, %.2f bei 1,25 g; lockerer Stich %.2f – erwartet deutlich und überproportional", lo[1], hi[1], hi[0])
+	}
+	if hi[2] < 0.1 || hi[2] > 0.6 {
+		t.Fatalf("nach Umbau bleiben %.0f %% – erwartet ein Teil (10 bis 60 %%)", 100*hi[2])
+	}
+}

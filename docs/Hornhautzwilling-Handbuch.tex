@@ -329,6 +329,31 @@ eigene. Jeder Stich zieht zwischen Ein- und Ausstich; liegt der Stichkanal nicht
 Moment $T\cdot e$ an der Wunde. Der Faden auf der Oberfläche zwischen den Stichen fehlt. Die Spannung von 0,5\,g ist
 gewählt, nicht gemessen; die Wirkungen wachsen mit ihr.
 
+\paragraph{Prüfstand Fadenspannung (\texttt{TestPruefstandNaht}).} Bei 15\,mmHg beträgt die Wandspannung
+$p\,R/2 \approx 7{,}8$\,mN/mm; über den Umfang einer 8-mm-Wunde sind das etwa 20\,g, also 1,25\,g je Stich bei 16
+Stichen, solange die Wunde selbst nichts trägt. Die gewählten 0,5\,g liegen darunter. Der Zylinder aus der Naht hängt
+stark an der Spannung und vor allem daran, ob sie um den Umfang gleich ist (8\,mm, Kreuzstich):
+\begin{center}\small
+\begin{tabular}{lcc}
+\toprule
+ & 0,5\,g & 1,25\,g \\
+\midrule
+ein Stich locker & 1,0\,dpt & 3,1\,dpt \\
+ein Stich doppelt so fest & 1,1\,dpt & 4,5\,dpt \\
+Spannung $\pm20$\,\% zwischen zwei Meridianen & 1,4\,dpt & 6,2\,dpt \\
+zufällig je Stich, SD 30\,\% (Mittel aus 6) & 1,0\,dpt & 4,3\,dpt \\
+Stichlage, -länge und -tiefe zufällig (Nahtstudie) & 0,6\,dpt & 1,9\,dpt \\
+\bottomrule
+\end{tabular}
+\end{center}
+Bei 2,5\,g findet das Modell kein Gleichgewicht mehr. Die Annahme, dass ein fortlaufender Faden gleitet und überall
+gleich gespannt ist, unterschätzt den Nahtastigmatismus also deutlich; klinisch ändern das Nachspannen eines
+fortlaufenden Fadens und das Ziehen einzelner Fäden den Astigmatismus im Mittel um 6–7\,dpt (Vektor; Karabatsas 1998),
+ein einzelner fester Faden um bis zu 6,6\,dpt (Harris 1989). Die Zahlen der Nahtstudie gelten nur für gleichmäßige
+Spannung von 0,5\,g. Wird das Gewebe bis 1\,mm beidseits der Wunde in der Lage mit ungleich gespannten Fäden spannungsfrei
+umgebaut (Modellannahme: vollständiger Umbau von Dehnung und Biegung), bleiben nach dem Fadenzug etwa 30\,\% des
+Zylinders (1,7 von 6,2\,dpt); beim Umbau nur der Narbe ($\pm0{,}3$\,mm) etwa 10\,\%.
+
 Die Nahtstudie (\texttt{TestNahtstudie}, nur mit \texttt{HHZ\_NAHTSTUDIE=datei.csv}; 48 Meridiane, Wirt ohne Konus und
 Zylinder, Spannung 0,5\,g) rechnet Durchmesser 6,5/7,5/8,5\,mm × Abstand vom Wundrand 0,5/1,0/1,5\,mm je Seite ×
 Stichtiefe 50/70/90\,\% und je 10 Zufallsnähte mit kleinen Asymmetrien (Stichlage SD 2°, Abstand SD 0,1\,mm, Tiefe SD
@@ -767,6 +792,26 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
 
 % =====================================================================================
 \chapter{Grenzen}\label{kap:grenzen}
+\section*{Prüfstand: Wie belastbar sind die Zahlen zur Transplantatpassung?}
+\begin{itemize}
+  \item \textbf{Netz und Material} (\texttt{TestPruefstandFehlpassung}, 8\,mm): Mit dem feineren Netz 30×60 statt 20×40
+        ändern sich die Zylinder aus ovaler Öffnung, versetzter Kardinalnaht und weiterem Sektor um höchstens 6\,\%
+        (2,17 / 1,65 / 2,13 gegen 2,29 / 1,69 / 2,12\,dpt; Übergröße $-12$\,\%), mit halber oder doppelter Steifigkeit um höchstens 15\,\%;
+        Augendruck 10–25\,mmHg, Narbensteifigkeit 0,2–1 und fester Limbus ändern sie um höchstens 21\,\%. Das Netz
+        40×80 findet den Vorspannungszustand nicht. Die Fehlpassung wirkt vor allem geometrisch.
+  \item \textbf{Absolute Größe:} Eine nicht dehnbare Kappe gäbe rund 110\,dpt je mm Radiusänderung; der Zwilling liegt bei
+        gut einem Zehntel davon (12–14\,\%). Gegen Messungen ist nur die Übergröße prüfbar: In einer randomisierten Studie an 40 Augen mit
+        Keratokonus war die Keratometrie mit 0,5 statt 0,25\,mm Übergröße um 0,7\,dpt steiler (Shoja 2007); der Zwilling
+        gibt für 0,25\,mm $+1{,}6$\,dpt bei 8,0\,mm ($+1{,}2$ bis $+2{,}0$ je nach Steifigkeit) und $+2{,}4$\,dpt bei
+        7,5\,mm. Er ist damit vermutlich um den Faktor 2 bis 3 zu empfindlich; die Toleranzen, die er für einen gegebenen
+        Zylinder nennt, wären dann entsprechend größer.
+  \item \textbf{Naht:} siehe Prüfstand Fadenspannung im Abschnitt Transplantatnaht; die Nahtwirkungen sind nur der
+        Richtung nach belastbar.
+  \item \textbf{Spenderastigmatismus:} Der Zwilling überträgt etwa die Hälfte. Klinisch ist das uneinheitlich: Die
+        Ausrichtung der Spenderachse änderte den Astigmatismus (2,1 gegen 5,8\,dpt; Grütters 2001), in einer anderen
+        Serie hing er nicht mit dem des Spenders zusammen (Hjortdal 1997).
+\end{itemize}
+\section*{Modellgrenzen}
 \begin{itemize}[leftmargin=*]
   \item Kalibriert an wenigen Literaturdaten: drei Patienten (Frigelli 2026), 40 Patienten nur als Mittelwerte
         (Frigelli IOVS 2025), Spenderhornhäute von 75–83-Jährigen (Lohmüller 2025), Normwerte aus einer Kohorte (Li 2022).
@@ -823,6 +868,11 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
 \item Hatami-Marbini H, Rahimi A. Evaluation of hydration effects on tensile properties of bovine corneas. J Cataract Refract Surg 2015;41:644--651. doi:10.1016/j.jcrs.2014.07.029
 \item Danielsen CC. Tensile mechanical and creep properties of Descemet's membrane and lens capsule. Exp Eye Res 2004;79:343--350. doi:10.1016/j.exer.2004.05.014
 \item Cerda E, Mahadevan L. Geometry and physics of wrinkling. Phys Rev Lett 2003;90:074302. doi:10.1103/PhysRevLett.90.074302
+\item Shoja MR, Besharati MR. A comparison of the effect of donor-recipient trephine size disparity on refractive error in keratoconus. Saudi Med J 2007;28:1389--1392. PMID 17768466 (nur Zusammenfassung gelesen)
+\item Karabatsas CH, Cook SD, Figueiredo FC, Diamond JP, Easty DL. Combined interrupted and continuous versus single continuous adjustable suturing in penetrating keratoplasty. Ophthalmology 1998;105:1991--1998. doi:10.1016/S0161-6420(98)91114-9 (nur Zusammenfassung gelesen)
+\item Harris DJ, Waring GO, Burk LL. Keratography as a guide to selective suture removal for the reduction of astigmatism after penetrating keratoplasty. Ophthalmology 1989;96:1597--1607. doi:10.1016/s0161-6420(89)32679-0 (nur Zusammenfassung gelesen)
+\item Grütters G, Reichelt JA, Nölle B. Astigmatismusorientierte perforierende Keratoplastik. Ophthalmologe 2001;98:397--401. doi:10.1007/s003470170148 (nur Zusammenfassung gelesen)
+\item Hjortdal JO, Ehlers N, Erdmann L. Topography of corneal grafts before and after penetrating keratoplasty. Acta Ophthalmol Scand 1997;75:645--648. doi:10.1111/j.1600-0420.1997.tb00622.x (nur Zusammenfassung gelesen)
 \item Wolf AH, Welge-Lüßen UC, Priglinger S, et al. Optimizing the deswelling process of organ-cultured corneas. Cornea 2009;28:524--529. doi:10.1097/ICO.0b013e3181901dde
 \item Schnitzler AC, Salla S, Hamsley N, et al. Role of the endothelial layer in the deswelling process of organ-cultured human corneas before transplantation. Cornea 2016;35:1216--1221. doi:10.1097/ICO.0000000000000937
 \item Zhao M, Thuret G, Piselli S, et al. Use of poloxamers for deswelling of organ-cultured corneas. Invest Ophthalmol Vis Sci 2008;49:550--559. doi:10.1167/iovs.07-1037
