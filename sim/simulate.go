@@ -28,6 +28,7 @@ type Result struct {
 	TonometrySVG string   `json:"tonometrySvg"`
 	NISVG        string   `json:"niSvg"`
 	ProgressSVG  string   `json:"progressSvg"`
+	CultureSVG   string   `json:"cultureSvg"`
 	Metrics      []KV     `json:"metrics"`
 	Notes        []string `json:"notes"`
 	Warnings     []string `json:"warnings"`
@@ -339,6 +340,18 @@ func Simulate(cfg cornea.Config) (*Result, error) {
 	}
 	if c.Measure.NI {
 		res.NISVG = niSVG(pre, map[bool]*state{true: post, false: nil}[P])
+	}
+
+	// Organkultur
+	if c.Culture.Enable {
+		cu, err := RunCulture(cfg)
+		if err != nil {
+			return nil, err
+		}
+		res.CultureSVG = cultureSVG(c.Culture, cu)
+		res.Metrics = append(res.Metrics, cu.metrics(c.Culture)...)
+		res.Notes = append(res.Notes, cu.Notes...)
+		res.Warnings = append(res.Warnings, cu.Warnings...)
 	}
 
 	// Verlauf

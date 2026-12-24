@@ -1235,7 +1235,7 @@ var AZLabelFont = nil;
     var b = [rightTabs bounds],
         W = CGRectGetWidth(b), H = CGRectGetHeight(b) - 30;
     var names = [["Topographie", "maps"], ["Schnittbild", "schematic"], ["Corvis ST", "corvis"], ["Tonometrie", "tonometry"],
-                 ["Nanoindentation", "ni"]];
+                 ["Nanoindentation", "ni"], ["Organkultur", "culture"]];
     for (var i = 0; i < names.length; i++)
         [self _tab:names[i][0] view:[self _imageScroll:names[i][1] frame:CGRectMake(0, 0, W, H)]];
 
@@ -1341,6 +1341,7 @@ var AZLabelFont = nil;
     [self _showSVG:"corvis" svg:r.corvisSvg];
     [self _showSVG:"tonometry" svg:r.tonometrySvg];
     [self _showSVG:"ni" svg:r.niSvg];
+    [self _showSVG:"culture" svg:r.cultureSvg || '<svg xmlns="http://www.w3.org/2000/svg" width="760" height="70"><text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#666666"><tspan x="12" y="30">Organkultur nicht aktiv – im Reiter „Erkrankungen“ den Abschnitt „Organkultur (Hornhautbank)“ einschalten.</tspan></text></svg>'];
     if (r.progressSvg)
     {
         lastProgressSvg = r.progressSvg;

@@ -37,6 +37,7 @@ type DMResult struct {
 	CritPct    float64 // kritische Stauchung (%)
 	FoldFrac   float64 // Flächenanteil mit Falten in der Auswertezone
 	WaveUm     float64 // Faltenabstand
+	AreaRatio  float64 // Fläche der Hinterfläche gegenüber dem Bezug (Auswertezone ohne Scheitel)
 	RadialFrac float64 // Anteil der Falten, die radial verlaufen (Stauchung zirkulär)
 }
 
@@ -72,7 +73,7 @@ func DescemetFolds(m *cornea.Model, x []fem.Vec) (*DMResult, error) {
 	nt := len(m.Mesh.Tris)
 	r.Compr = make([]float64, nt)
 	r.Fold = make([]bool, nt)
-	var aAll, aFold, aRad float64
+	var aAll, aFold, aRad, aCur float64
 	for t, tr := range m.Mesh.Tris {
 		e := func(p []fem.Vec) (fem.Vec, fem.Vec) { return fem.Sub(p[tr[1]], p[tr[0]]), fem.Sub(p[tr[2]], p[tr[0]]) }
 		r1, r2 := e(pr)
@@ -99,6 +100,7 @@ func DescemetFolds(m *cornea.Model, x []fem.Vec) (*DMResult, error) {
 		}
 		area := 0.5 * math.Sqrt(det)
 		aAll += area
+		aCur += 0.5 * math.Sqrt(math.Max(h11*h22-h12*h12, 0))
 		if comp > r.MaxCompr {
 			r.MaxCompr = comp
 		}
@@ -124,6 +126,7 @@ func DescemetFolds(m *cornea.Model, x []fem.Vec) (*DMResult, error) {
 	}
 	if aAll > 0 {
 		r.FoldFrac = aFold / aAll
+		r.AreaRatio = aCur / aAll
 	}
 	if aFold > 0 {
 		r.RadialFrac = aRad / aFold

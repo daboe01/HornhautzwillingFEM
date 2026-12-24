@@ -158,6 +158,7 @@ Reiter & Inhalt \\
 \ui{Corvis ST} & Verlagerung über der Zeit und Profile (Kapitel~\ref{kap:messungen}) \\
 \ui{Tonometrie} & Goldmann, IOPnct und bIOP gegen den wahren Druck \\
 \ui{Nanoindentation} & Eindrückmodul und Kriechen \\
+\ui{Organkultur} & Quellen und Entquellen in der Hornhautbank, gezählte Zelldichte (Abschnitt~\ref{sec:organkultur}) \\
 \ui{Verlauf} & rechnet auf Knopfdruck (\ui{Jetzt rechnen}) oder bei jeder Simulation (Kapitel~\ref{kap:verlauf}) \\
 \ui{Druckreihe} & rechnet auf Knopfdruck (Kapitel~\ref{kap:druckreihe}) \\
 \ui{Kennzahlen} & alle Werte als „vorher $\rightarrow$ nachher (Differenz)“, darunter Warnungen und die gesetzten Modellwerte \\
@@ -348,6 +349,66 @@ ist nur Zug) und am Bezugszustand.
 
 \begin{achtung}
 Die Ödem-Rechnung zeigt den Mechanismus der Fehlmessung; sie ist keine Korrekturformel für den gemessenen Augendruck.
+\end{achtung}
+
+% =====================================================================================
+\section{Organkultur: Quellen und Entquellen}\label{sec:organkultur}
+Der Abschnitt \ui{Organkultur (Hornhautbank)} rechnet, wie eine Spenderhornhaut in Medium~I quillt und in Medium~II
+(Dextran) entquillt, wann die Descemet-Falten verschwinden und wie sich die gezählte Endothelzelldichte allein durch die
+Formänderung verschiebt. Das Ergebnis steht im Reiter \ui{Organkultur} und unter \ui{Kennzahlen}; das Auge in den
+anderen Reitern bleibt unverändert.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.8\linewidth]{organkultur}
+\caption{Vorlage „Quellen und Entquellen nach Wolf 2009“: Pumpe ausgefallen, Umsetzen in Medium~II bei 1194\,µm. Punkte:
+Messwerte von Wolf 2009. Die Entquellkurve ist an die beiden Mittelwerte nach 22 und 44\,h angepasst, die Quellkurve und die
+Zelldichte sind Vorhersagen.}
+\label{abb:organkultur}
+\end{figure}
+
+\paragraph{Wassertransport.} Das Stroma saugt Wasser mit dem Quelldruck $SP=\gamma\,e^{-H}$ an ($H$ = Gramm Wasser je
+Gramm Trockenmasse, $\gamma = 241$\,kPa). In der Flasche fehlt der Augendruck, der Druck der Flüssigkeit im Stroma ist
+daher $p=-SP$. Über die Dicke strömt das Wasser nach Darcy, durch Endothel und Epithel mit deren
+Wasserdurchlässigkeit $L_p$:
+\[ J=-\frac{K}{\mu}\,\frac{\partial p}{\partial x},\qquad \frac{K}{\mu}=8{,}63\cdot10^{-18}\,H^4\,\tfrac{\mathrm{m}^4}{\mathrm{N\,s}},\qquad
+J_\text{Endothel}=L_p\,\bigl(p+\Pi_\text{Pumpe}+\Pi_\text{Dextran}\,e^{-J\delta/D}\bigr). \]
+$L_p$ beträgt $4{,}2\cdot10^{-12}$ (Endothel) und $0{,}6\cdot10^{-12}$\,m/(s\,Pa) (Epithel). Die Stoffwerte gehen auf
+Klyce und Russell 1979 (Kaninchen) zurück und sind nach Leung 2011 und Li und Tighe 2006 übernommen. Das Epithel zählt als
+dicht wie in vivo. Der letzte Faktor beschreibt die Verdünnung: Austretendes Wasser verdünnt das Dextran in einer ruhenden Schicht der
+Dicke $\delta$ an der Hornhaut ($D = 2\cdot10^{-11}$\,m²/s, Modellannahme).
+
+\paragraph{Was angepasst ist und was nicht.} Ohne ruhende Schicht wäre die Hornhaut nach 6\,h schon bei 532\,µm, viel
+schneller als gemessen. Zwei Größen sind deshalb an die beiden Mittelwerte der Entquellung von Wolf 2009 angepasst: der
+Kolloiddruck des Dextranmediums (10,2\,kPa) und die ruhende Schicht (5,6\,mm). Alles andere ist Vorhersage (\texttt{TestOrgankulturWolf}):
+\begin{center}\small
+\begin{tabular}{L{7.6cm}L{2.6cm}L{4.2cm}}
+\toprule
+Größe & Zwilling & Wolf 2009 \\
+\midrule
+Entquellung nach 22 / 44\,h (angepasst) & 600 / 513\,µm & 601\,$\pm$\,99 / 513\,$\pm$\,49\,µm \\
+Quellung nach 19 Tagen, Pumpe ausgefallen & 1289\,µm & 1194\,$\pm$\,227\,µm \\
+Streuung nach 22\,h aus der Streuung beim Umsetzen & $\pm$\,90\,µm & $\pm$\,99\,µm \\
+Streuung nach 44\,h & $\pm$\,4\,µm & $\pm$\,49\,µm \\
+Abnahme der Zelldichte nach 24 / 30\,h & 9,7 / 10,8\,\% & 7,0 / 7,4\,\% (gezählt) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Endothelpumpe.} Arbeitet das Endothel, quillt die Hornhaut viel weniger: Mit einer Pumpwirkung von 4,9\,kPa stellt
+sich nach 7 Tagen eine Dicke von 621\,µm ein (zweite Vorlage), mit 2\,kPa 726\,µm, ohne Pumpe 1168\,µm. Die Pumpwirkung ist die
+Größe, die eine gemessene Dicke in Medium~I am stärksten bestimmt; enthält das Medium selbst ein Kolloid (\ui{Medium I: Kolloiddruck}),
+wirkt es in dieselbe Richtung und lässt sich allein aus der Dicke nicht von der Pumpe trennen.
+
+\paragraph{Falten und gezählte Zelldichte.} Aus der Dicke folgt mit dem Schalenmodell die Stauchung der Hinterfläche
+(Abschnitt~\ref{sec:falten}). Bei Wolf verschwinden die Falten im Zwilling nach etwa 11\,h, sobald die Hornhaut dünner als
+855\,µm ist. Dieselben Zellen sitzen auf der gequollenen Hornhaut auf kleinerer Fläche und liegen dichter; beim
+Entquellen sinkt die gezählte Dichte, ohne dass eine Zelle stirbt (\texttt{TestOrgankulturZelldichte}). Gezählt wird
+im Modell auf ebenen Stellen zwischen den Falten; dort bleibt die Stauchung nach der Theorie dünner Filme bei der
+kritischen (Modellannahme). Deshalb ändert sich die Zelldichte in den ersten Stunden kaum.
+
+\begin{achtung}
+Dass die Formänderung die gemessene Abnahme der Größe nach erklären kann, beweist nicht, dass keine Zellen
+verloren gehen. Der Abschnitt dient der Forschung, nicht der Freigabe von Transplantaten.
 \end{achtung}
 
 % =====================================================================================
@@ -886,6 +947,8 @@ Standard gegen ELZA\newline{\scriptsize\texttt{TestCXLStandardVs\-Individualisie
 Protokolle\newline{\scriptsize\texttt{TestCXLProtokolle}} & Steifigkeit ×9,4 / ×6,5 / ×3,3; ΔZM3 $-1{,}06$ / $-1{,}09$ / $-0{,}85$\,dpt (Dextran/Dresden/30\,mW) & Reihenfolge wie ΔE$_\text{HZ}$ (Lohmüller 2025) \\
 Ödem und Goldmann\newline{\scriptsize\texttt{TestGATOedem}} & Stroma +370\,µm: 17/33/50 → 8,1/14,6/19,7\,mmHg; +100\,µm: 15 → 10,0 (Epithelödem 8,4) & 7,7/14,6/17,4\,mmHg (Kontadakis 2020) \\
 Descemet-Falten\newline{\scriptsize\texttt{TestDescemetFalten}} & 1194\,µm ohne Druck: Stauchung 10,9\,\% > 6,0\,\%, Falten 100\,\%; +71\,µm: 1,1\,\% < 8,1\,\%; 510\,µm: 0,7\,\% & Falten in Organkultur, keine nach Entquellung (Wolf 2009, Zhao 2008) \\
+Organkultur, Dicke\newline{\scriptsize\texttt{TestOrgankulturWolf}} & 19 Tage 1289\,µm; Entquellung 22/44\,h 600/513\,µm & 1194\,$\pm$\,227; 601/513\,µm (Wolf 2009; Entquellung angepasst) \\
+Organkultur, Zelldichte\newline{\scriptsize\texttt{TestOrgankultur\-Zelldichte}} & nach 24/30\,h $-9{,}7$/$-10{,}8$\,\% & $-7{,}0$/$-7{,}4$\,\% (Wolf 2009) \\
 Ödem, Spenderhornhäute\newline{\scriptsize\texttt{TestGATNeuburger}} & 10–50\,mmHg → 10,8 / 17,5 / 23,7 / 29,4 / 34,7\,mmHg & 10,4 / 16,5 / 21,9 / 29,8 / 35,1 (Neuburger 2013) \\
 Hydratation\newline{\scriptsize\texttt{TestCXLHydratation}} & 470\,µm CCT: Warnung bei Dextran (×0,77), nicht bei HPMC & Lohmüller 2025 Tab.~4 \\
 Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 13,8; 650: 17,2\,mmHg (0,17\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
@@ -972,7 +1035,11 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
   \item Ödem: Die Nachgiebigkeit in der Dicke ist eine Modellannahme, abgestimmt an zwei
         Ex-vivo-Studien (Spenderhornhäute, Schweineaugen); die Ausgangsdicke vor dem Ödem ist dort nicht gemessen; die Nachgiebigkeit wirkt nur in der Goldmann-Applanation, nicht im Luftstoß
         und nicht in der Nanoindentation. Ein Ödem nimmt der Zwilling als gleichmäßig über die Hornhaut an.
-  \item Kein Epithelremodelling, keine Hydratation (außer dem Ödem), keine Sklera (Limbus gleitend gelagert statt Sklera).
+  \item Organkultur: Stoffwerte vom Kaninchen, Wassertransport nur über die Dicke (kein Rand, keine Sklera, keine
+        Strömung im Medium), Salze und Stoffwechsel fehlen. Die ruhende Schicht ist erschlossen, nicht gemessen; sie kann auch für
+        eine andere Bremse stehen. Die Streuung nach 44\,h ist im Zwilling viel zu klein, weil alle Hornhäute dieselbe
+        Ausgangsdicke und dasselbe Endothel haben. Die reine Formänderung sagt mehr Abnahme der Zelldichte voraus, als Wolf gezählt hat (10 statt 7\,\%).
+  \item Kein Epithelremodelling, keine Hydratation (außer Ödem und Organkultur), keine Sklera (Limbus gleitend gelagert statt Sklera).
 \end{itemize}
 
 % =====================================================================================
@@ -1009,6 +1076,9 @@ Bereichs setzt die Oberfläche auf die Grenze und meldet das in der Statuszeile.
 \item Hjortdal JO, Ehlers N, Erdmann L. Topography of corneal grafts before and after penetrating keratoplasty. Acta Ophthalmol Scand 1997;75:645--648. doi:10.1111/j.1600-0420.1997.tb00622.x (nur Zusammenfassung gelesen)
 \item Wolf AH, Welge-Lüßen UC, Priglinger S, et al. Optimizing the deswelling process of organ-cultured corneas. Cornea 2009;28:524--529. doi:10.1097/ICO.0b013e3181901dde
 \item Schnitzler AC, Salla S, Hamsley N, et al. Role of the endothelial layer in the deswelling process of organ-cultured human corneas before transplantation. Cornea 2016;35:1216--1221. doi:10.1097/ICO.0000000000000937
+\item Klyce SD, Russell SR. Numerical solution of coupled transport equations applied to corneal hydration dynamics. J Physiol 1979;292:107--134. doi:10.1113/jphysiol.1979.sp012841 (zitiert nach Leung 2011 und Li \& Tighe 2006)
+\item Leung BK, Bonanno JA, Radke CJ. Oxygen-deficient metabolism and corneal edema. Prog Retin Eye Res 2011;30:471--492. doi:10.1016/j.preteyeres.2011.07.001
+\item Li L, Tighe B. Numerical simulation of corneal transport processes. J R Soc Interface 2006;3:303--310. doi:10.1098/rsif.2005.0085
 \item Zhao M, Thuret G, Piselli S, et al. Use of poloxamers for deswelling of organ-cultured corneas. Invest Ophthalmol Vis Sci 2008;49:550--559. doi:10.1167/iovs.07-1037
 \item Feltgen N, Leifert D, Funk J. Correlation between central corneal thickness, applanation tonometry, and direct intracameral IOP readings. Br J Ophthalmol 2001;85:85--87. doi:10.1136/bjo.85.1.85
 \item Nambiar MH, Seiler TG, Senti S, et al. Depth-dependent mechanical properties of the human cornea by uniaxial extension. Exp Eye Res 2023;237:109718. doi:10.1016/j.exer.2023.109718

@@ -12,6 +12,7 @@ type Config struct {
 	Keratoconus Keratoconus `json:"keratoconus"`
 	Graft       Graft       `json:"graft"`
 	Edema       Edema       `json:"edema"`
+	Culture     Culture     `json:"culture"`
 	CXL         CXL         `json:"cxl"`
 	Refractive  Refractive  `json:"refractive"`
 	Incisions   Incisions   `json:"incisions"`
@@ -64,6 +65,22 @@ type Edema struct {
 	swell float64 // Quellfaktor des Stromas (abgeleitet)
 }
 
+// Culture: Organkultur der Spenderhornhaut in der Hornhautbank. Quellung im Kulturmedium (Medium I) und Entquellung im
+// Dextran-Medium (Medium II) als Wassertransport durch Endothel, Stroma und Epithel (sim/culture.go). Ausgangsdicke ist
+// die zentrale Dicke des Auges. Verändert das übrige Auge nicht.
+type Culture struct {
+	Enable     bool    `json:"enable"`
+	DaysI      float64 `json:"daysI"`        // Tage im Medium I
+	HoursII    float64 `json:"hoursII"`      // Stunden im Medium II
+	StartIIUm  float64 `json:"startIIUm"`    // Dicke beim Umsetzen in Medium II (µm); 0 = aus Medium I gerechnet
+	PumpKPa    float64 `json:"pumpKPa"`      // Wirkung der Endothelpumpe als Druck (kPa); 0 = ausgefallen
+	ColloidI   float64 `json:"colloidIKPa"`  // kolloidosmotischer Druck von Medium I (kPa); 0 = ohne Dextran
+	ColloidII  float64 `json:"colloidIIKPa"` // kolloidosmotischer Druck von Medium II (kPa)
+	LayerMm    float64 `json:"layerMm"`      // ruhende Flüssigkeitsschicht, in der austretendes Wasser das Dextran verdünnt (mm)
+	EndoLeak   float64 `json:"endoLeakPct"`  // Wasserdurchlässigkeit des Endothels (% des Literaturwerts)
+	CellsPerMm float64 `json:"cellsPerMm2"`  // wirkliche Endothelzelldichte bei Ausgangsdicke (Zellen/mm²)
+}
+
 // Base liefert die Konfiguration ohne Ödem (Ausgangsdicke), für den Bezugszustand der Descemet-Membran.
 func (c Config) Base() Config {
 	b := c
@@ -72,6 +89,7 @@ func (c Config) Base() Config {
 		b.Eye.PeriphUm /= s
 	}
 	b.Edema = Edema{}
+	b.Culture = Culture{}
 	return b
 }
 
@@ -339,6 +357,7 @@ func Default() Config {
 			LimbusMm: 11.7, IOPMmHg: 15, AgeY: 35, Stiffness: 1},
 		Keratoconus: Keratoconus{Stage: 2, XMm: 0.4, YMm: -1.0, WidthMm: 1.3},
 		Edema:       Edema{StromaUm: 100},
+		Culture:     Culture{DaysI: 19, HoursII: 72, ColloidII: 10.2, LayerMm: 5.6, EndoLeak: 100, CellsPerMm: 2300},
 		Graft: Graft{DiamMm: 7.5, DonorAgeY: 65, DonorCCTUm: 540, ScarFactor: 0.5, HostKC: true, Card1AxisDeg: 90,
 			Suture: PKSuture{Bites: 8, DonorMm: 1.0, HostMm: 1.0, DepthPct: 80, TensionG: 0.5, ObliqueDeg: 15, Seed: 1},
 			Femto:  PKFemto{PostMm: 9.0, Applanation: "flat", DistortPct: 50, ManualPosDeg: 90}},

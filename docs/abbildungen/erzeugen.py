@@ -51,6 +51,8 @@ FAELLE = {
                      keratoconus__widthMm=1.2, progression__enable=True, progression__years=10, **OHNE), "simulate"),
     "falten": ({"mapsSvg": "oedem_falten#5,328,330,296"},
                dict(eye__ageY=75, edema__enable=True, edema__stromaUm=650, edema__organCulture=True, **OHNE), "simulate"),
+    "organkultur": ({"cultureSvg": "organkultur"},
+                    dict(eye__ageY=70, culture__enable=True, culture__startIIUm=1194, **OHNE), "simulate"),
     "lasik": ({"schematicSvg": "schnitt_lasik"}, dict(refractive__enable=True, refractive__corrD=-6, **OHNE), "simulate"),
     "schnitte": ({"svg": "druckreihe_schnitte"},
                  dict(eye__cylD=2.5, incisions__enable=True, series__fromMmHg=10, series__toMmHg=40, series__mode="load",

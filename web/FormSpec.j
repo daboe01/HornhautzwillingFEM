@@ -160,7 +160,20 @@ function AZFormTabs()
         ["num", "Zunahme der Stromadicke (µm)", "edema.stromaUm", [0, 900]],
         ["chk", "Epithelödem (Mikrozysten)", "edema.epithelial"],
         ["chk", "ohne Augendruck (Organkultur) – für Descemet-Falten", "edema.organCulture"],
-        ["note", "Das Stroma quillt, Kollagen und Matrix bleiben erhalten (verdünnt): die Hornhaut wird dicker, aber kaum steifer. Die Hinterfläche wird dabei kleiner, die Descemet-Membran gestaucht; über der kritischen Stauchung bilden sich Falten (Karte und Kennzahlen). Unter der Goldmann-Platte gibt das gequollene Gewebe in der Dicke nach: Goldmann misst trotz dickerer Hornhaut zu wenig, um so mehr, je höher der Druck (Modellannahme, abgestimmt an Neuburger 2013 und Kontadakis 2020). Die zentrale Dicke im Reiter Auge ist die Dicke vor dem Ödem."]
+        ["note", "Das Stroma quillt, Kollagen und Matrix bleiben erhalten (verdünnt): die Hornhaut wird dicker, aber kaum steifer. Die Hinterfläche wird dabei kleiner, die Descemet-Membran gestaucht; über der kritischen Stauchung bilden sich Falten (Karte und Kennzahlen). Unter der Goldmann-Platte gibt das gequollene Gewebe in der Dicke nach: Goldmann misst trotz dickerer Hornhaut zu wenig, um so mehr, je höher der Druck (Modellannahme, abgestimmt an Neuburger 2013 und Kontadakis 2020). Die zentrale Dicke im Reiter Auge ist die Dicke vor dem Ödem."],
+        ["sec", "Organkultur (Hornhautbank)"],
+        ["chk", "aktiv", "culture.enable"],
+        ["num", "Medium I: Dauer (Tage)", "culture.daysI", [0, 34]],
+        ["num", "Medium II (Dextran): Dauer (h)", "culture.hoursII", [1, 168]],
+        ["num", "Endothelpumpe (kPa, 0 = ausgefallen)", "culture.pumpKPa", [0, 12]],
+        ["num", "Dicke beim Umsetzen (µm, 0 = Modell)", "culture.startIIUm", [0, 1800]],
+        ["num", "Wirkliche Zelldichte (Zellen/mm²)", "culture.cellsPerMm2", [300, 4500]],
+        ["sub", "Details: Medien und Endothel"],
+        ["num", "Medium I: Kolloiddruck (kPa)", "culture.colloidIKPa", [0, 15]],
+        ["num", "Medium II: Kolloiddruck (kPa)", "culture.colloidIIKPa", [0, 20]],
+        ["num", "Ruhende Schicht (mm)", "culture.layerMm", [0, 15]],
+        ["num", "Durchlässigkeit Endothel (%)", "culture.endoLeakPct", [10, 1000]],
+        ["note", "Rechnet, wie die Hornhaut in Medium I quillt und in Medium II entquillt, wann Falten der Descemet-Membran verschwinden und wie sich die gezählte Zelldichte allein durch die Formänderung verschiebt (Ergebnis-Reiter Organkultur). Ausgangsdicke ist die zentrale Dicke im Reiter Auge. Dextran-Druck und ruhende Schicht sind an Wolf 2009 angepasst, die übrigen Stoffwerte stammen aus der Literatur. Das Auge in den anderen Reitern bleibt unverändert."]
     ]]);
 
     tabs.push(["Eingriffe", [

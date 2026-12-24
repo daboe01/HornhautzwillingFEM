@@ -62,6 +62,9 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
 - **Descemet-Falten:** Quillt das Stroma, wird die Hinterfläche kleiner und die Descemet-Membran gestaucht; über der
   kritischen Stauchung (dünner Film auf nachgiebiger Unterlage, Membrandaten nach Danielsen 2004) bilden sich Falten.
   Karte, Faltenabstand und Vorlage für die Organkultur (≈ 1190 µm ohne Augendruck).
+- **Organkultur in der Hornhautbank:** Quellen im Medium I und Entquellen in Dextran aus dem Wassertransport durch Endothel,
+  Stroma und Epithel, mit oder ohne Endothelpumpe; Zeitpunkt, zu dem die Descemet-Falten verschwinden, und die Änderung der
+  gezählten Zelldichte allein durch die Formänderung (Vergleich mit Wolf et al. 2009). Eigener Reiter und zwei Vorlagen.
 - **Keratektasie:** LASIK/PRK/SMILE mit PTA und Reststroma; im Verlauf bleibt PTA 29 % stabil, PTA 42 % dünnt aus.
 - **Relaxationsschnitte und aufsteilende Kompressionsnähte** ändern den Astigmatismus in der erwarteten Richtung.
 - **Keratokonus und Rezidiv am Transplantatrand:** Progression durch dehnungsgesteuerte Schwächung, durch CXL
