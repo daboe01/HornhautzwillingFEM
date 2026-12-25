@@ -350,6 +350,12 @@ func Simulate(cfg cornea.Config) (*Result, error) {
 		}
 		res.CultureSVG = cultureSVG(c.Culture, cu)
 		res.Metrics = append(res.Metrics, cu.metrics(c.Culture)...)
+		if c.Culture.Cells {
+			ce := RunCells(c.Culture)
+			res.CultureSVG = stack(append([]string{res.CultureSVG}, ce.charts()...)...)
+			res.Metrics = append(res.Metrics, ce.metrics(c.Culture)...)
+			res.Notes = append(res.Notes, "Endothel auf Zellebene: Zellen wandern zum Schwerpunkt ihres Voronoi-Gebiets; Geschwindigkeit an Wunden in Organkultur (Bhogal 2016), Zellform nach Brookes 2018, Zelltod an Falten 3,7-fach nach Albon 2000 (Standardwert). Sterberate und Faltenabstand sind Annahmen.")
+		}
 		res.Notes = append(res.Notes, cu.Notes...)
 		res.Warnings = append(res.Warnings, cu.Warnings...)
 	}

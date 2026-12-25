@@ -158,7 +158,7 @@ Reiter & Inhalt \\
 \ui{Corvis ST} & Verlagerung über der Zeit und Profile (Kapitel~\ref{kap:messungen}) \\
 \ui{Tonometrie} & Goldmann, IOPnct und bIOP gegen den wahren Druck \\
 \ui{Nanoindentation} & Eindrückmodul und Kriechen \\
-\ui{Organkultur} & Quellen und Entquellen in der Hornhautbank, gezählte Zelldichte (Abschnitt~\ref{sec:organkultur}) \\
+\ui{Organkultur} & Quellen und Entquellen in der Hornhautbank, gezählte Zelldichte (Abschnitt~\ref{sec:organkultur}), Endothel auf Zellebene (Abschnitt~\ref{sec:endothel}) \\
 \ui{Verlauf} & rechnet auf Knopfdruck (\ui{Jetzt rechnen}) oder bei jeder Simulation (Kapitel~\ref{kap:verlauf}) \\
 \ui{Druckreihe} & rechnet auf Knopfdruck (Kapitel~\ref{kap:druckreihe}) \\
 \ui{Kennzahlen} & alle Werte als „vorher $\rightarrow$ nachher (Differenz)“, darunter Warnungen und die gesetzten Modellwerte \\
@@ -409,6 +409,63 @@ kritischen (Modellannahme). Deshalb ändert sich die Zelldichte in den ersten St
 \begin{achtung}
 Dass die Formänderung die gemessene Abnahme der Größe nach erklären kann, beweist nicht, dass keine Zellen
 verloren gehen. Der Abschnitt dient der Forschung, nicht der Freigabe von Transplantaten.
+\end{achtung}
+
+\section{Endothel auf Zellebene}\label{sec:endothel}
+Mit \ui{Zellmosaik rechnen} (Abschnitt \ui{Organkultur (Hornhautbank)}) rechnet der Zwilling das Endothel als Mosaik einzelner
+Zellen: wie der Zelltod an Descemet-Falten die Zelldichte verändert, was die Zählung auf flachen Stellen davon sieht und
+wie sich eine streifenförmige Verletzung schließt.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.74\linewidth]{endothel}
+\caption{Vorlage „Zelltod an Falten auf Zellebene“ mit 1500 Zellen/mm². Oben: Zellverlust der ganzen Fläche und
+auf flachen Stellen. Mitte: Mosaik um eine Falte. Unten: Schluss einer 1\,mm breiten Verletzung.}
+\label{abb:endothel}
+\end{figure}
+
+\paragraph{Regel.} Jede Zelle ist ein Voronoi-Gebiet, das sich höchstens 24\,µm weit ausbreitet. Ihr Mittelpunkt wandert
+Schritt für Schritt zum Schwerpunkt des Gebiets; dabei gleichen sich die Flächen an und der Zellumfang nimmt ab. Honda et al.\ 1982 deuteten
+Zellbewegungen nach Verletzung am Katzenendothel mit einer verwandten Regel (Verkürzung der Zellgrenzen). Zellteilung
+gibt es im Modell nicht. Gerechnet wird auf der abgewickelten Fläche: Falten biegen die Schicht, dehnen sie aber nicht.
+
+\paragraph{Verklemmtes Mosaik.} Die Regel allein führt zu fast 90\,\% Sechsecken und zu einem ständigen Ausgleich der Dichte.
+Beides passt nicht zu Messungen: In organkultivierten Hornhäuten beträgt das Verhältnis von Umfang zu Wurzel der Fläche
+3,87 (Brookes 2018), und in der Mitte geschlossener Wunden blieb die Zelle bis Tag~15 so groß wie beim Schluss
+(1940 und 1910\,µm², Hoppenreijs 1992). Eine Zelle bewegt sich im Modell deshalb nur, wenn der Schwerpunkt um mehr als 6,5\,\% von
+$\sqrt{\text{Fläche}}$ verschoben ist. Diese Schwelle ist an 3,87 angepasst. Mit \ui{Mosaik fließt dauerhaft} entfällt sie. An einer
+Verletzung wandern die Zellen frei, bis sie geschlossen ist.
+\begin{center}\small
+\begin{tabular}{L{7.0cm}L{2.8cm}L{4.6cm}}
+\toprule
+Größe (\texttt{TestEndothelMosaikUndWunde}) & Zwilling & gemessen \\
+\midrule
+Umfang/$\sqrt{\text{Fläche}}$ (angepasst) & 3,87 & 3,87 (Brookes 2018) \\
+1-mm-Wunde nach 2 Tagen offen (angepasst) & 33\,\% & 39 und 31\,\% (Bhogal 2016, zwei Medien) \\
+geschlossen (angepasst) & nach 3,8--4,4 Tagen (je nach Startmosaik) & nach 4 Tagen \\
+Dichte in der Wunde (angepasst) & 682/mm² & 719\,$\pm$\,150/mm² \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Zelltod an Falten.} Albon et al.\ 2000 fanden sterbende Zellen in 28 organkultivierten Hornhäuten überall, an Falten aber
+gehäuft. Aus ihrer Abbildung~2 abgelesen sind es zentral im Mittel 326 gegen 88 je mm², also das 3,7-fache (peripher 3,4). Das Messfeld war
+0,0625\,mm² groß; dem entspricht der Streifen von 250\,µm. Der Anteil markierter Zellen ist keine Sterberate, weil unbekannt
+ist, wie lange eine sterbende Zelle markiert bleibt. Die Rate (0,2\,\% je Tag auf flachen Stellen) und der Abstand der Falten
+(550\,µm) sind frei gewählt.
+
+Im Standardfall verliert die Fläche in 22 Tagen rund 10\,\% der Zellen, auf flachen Stellen fehlen nur 3 bis 4\,\%. Im
+fließenden Mosaik ist die Falte eine Senke für die ganze Fläche: Die Zählung sieht über 90\,\% des Verlusts
+(\texttt{TestEndothelFalten}).
+
+\paragraph{Falten und Quellung.} Der Faltenbeginn in Abschnitt~\ref{sec:falten} folgt allein aus der Quellung. In Organkultur sind
+hohe Falten die Regel (bis 200\,µm, Jumelle 2017); bei Albon hingen die Hornhäute an einem Faden, eine Einspannung ist also
+keine Voraussetzung. Ob ein Halter Falten begünstigt, ist offen und nicht im Modell. Nehmen die Falten die überschüssige Fläche ganz auf
+(\ui{Falten nehmen die überschüssige Fläche auf}), wird die Zellschicht auf ebenen Stellen nicht gestaucht, und die gezählte Dichte hängt
+dort nicht von der Dicke ab. Zählt man in Aufsicht über Hänge hinweg, ergibt sich eine zu hohe Dichte (Jumelle 2017: 8,1\,\%).
+
+\begin{achtung}
+Modellrechnung zur Forschung: Der Unterschied zwischen wirklichem und gezähltem Verlust hängt direkt an den gewählten Werten für
+Streifenbreite, Abstand und Vielfaches. Er ist kein Korrekturfaktor für gemessene Zelldichten.
 \end{achtung}
 
 % =====================================================================================
@@ -949,6 +1006,7 @@ Protokolle\newline{\scriptsize\texttt{TestCXLProtokolle}} & Steifigkeit ×9,4 / 
 Descemet-Falten\newline{\scriptsize\texttt{TestDescemetFalten}} & 1194\,µm ohne Druck: Stauchung 10,9\,\% > 6,0\,\%, Falten 100\,\%; +71\,µm: 1,1\,\% < 8,1\,\%; 510\,µm: 0,7\,\% & Falten in Organkultur, keine nach Entquellung (Wolf 2009, Zhao 2008) \\
 Organkultur, Dicke\newline{\scriptsize\texttt{TestOrgankulturWolf}} & 19 Tage 1289\,µm; Entquellung 22/44\,h 600/513\,µm & 1194\,$\pm$\,227; 601/513\,µm (Wolf 2009; Entquellung angepasst) \\
 Organkultur, Zelldichte\newline{\scriptsize\texttt{TestOrgankultur\-Zelldichte}} & nach 24/30\,h $-9{,}7$/$-10{,}8$\,\% & $-7{,}0$/$-7{,}4$\,\% (Wolf 2009) \\
+Endothelmosaik und Wunde\newline{\scriptsize\texttt{TestEndothelMosaik\-UndWunde}} & Form 3,87; 1-mm-Wunde zu nach 4,4 Tagen, 682/mm² & 3,87 (Brookes 2018); 4 Tage, 719/mm² (Bhogal 2016) \\
 Ödem, Spenderhornhäute\newline{\scriptsize\texttt{TestGATNeuburger}} & 10–50\,mmHg → 10,8 / 17,5 / 23,7 / 29,4 / 34,7\,mmHg & 10,4 / 16,5 / 21,9 / 29,8 / 35,1 (Neuburger 2013) \\
 Hydratation\newline{\scriptsize\texttt{TestCXLHydratation}} & 470\,µm CCT: Warnung bei Dextran (×0,77), nicht bei HPMC & Lohmüller 2025 Tab.~4 \\
 Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 13,8; 650: 17,2\,mmHg (0,17\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
@@ -1039,6 +1097,9 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
         Strömung im Medium), Salze und Stoffwechsel fehlen. Die ruhende Schicht ist erschlossen, nicht gemessen; sie kann auch für
         eine andere Bremse stehen. Die Streuung nach 44\,h ist im Zwilling viel zu klein, weil alle Hornhäute dieselbe
         Ausgangsdicke und dasselbe Endothel haben. Die reine Formänderung sagt mehr Abnahme der Zelldichte voraus, als Wolf gezählt hat (10 statt 7\,\%).
+  \item Endothel auf Zellebene: Dass das Mosaik nach dem Schluss erstarrt, stützt sich auf wenige Messwerte; eine runde Wunde von
+        4,9\,mm² schließt der Zwilling mit denselben Werten etwas zu langsam (9 bis 10 statt 4 bis 9 Tage) und mit zu dichter Mitte
+        (rund 650 statt 515/mm²). Sterberate und Faltenabstand sind nicht gemessen. Ob das Mosaik im Auge über Jahre fließt, ist offen.
   \item Kein Epithelremodelling, keine Hydratation (außer Ödem und Organkultur), keine Sklera (Limbus gleitend gelagert statt Sklera).
 \end{itemize}
 
@@ -1079,6 +1140,12 @@ Bereichs setzt die Oberfläche auf die Grenze und meldet das in der Statuszeile.
 \item Klyce SD, Russell SR. Numerical solution of coupled transport equations applied to corneal hydration dynamics. J Physiol 1979;292:107--134. doi:10.1113/jphysiol.1979.sp012841 (zitiert nach Leung 2011 und Li \& Tighe 2006)
 \item Leung BK, Bonanno JA, Radke CJ. Oxygen-deficient metabolism and corneal edema. Prog Retin Eye Res 2011;30:471--492. doi:10.1016/j.preteyeres.2011.07.001
 \item Li L, Tighe B. Numerical simulation of corneal transport processes. J R Soc Interface 2006;3:303--310. doi:10.1098/rsif.2005.0085
+\item Albon J, Tullo AB, Aktar S, Boulton ME. Apoptosis in the endothelium of human corneas for transplantation. Invest Ophthalmol Vis Sci 2000;41:2887--2893. PMID 10967041
+\item Bhogal M, Matter K, Balda MS, Allan BD. Organ culture storage of pre-prepared corneal donor material for Descemet's membrane endothelial keratoplasty. Br J Ophthalmol 2016;100:1576--1583. doi:10.1136/bjophthalmol-2016-308855
+\item Brookes NH. Riding the cell jamming boundary: geometry, topology, and phase of human corneal endothelium. Exp Eye Res 2018;172:171--180. doi:10.1016/j.exer.2018.04.007 (Zusammenfassung und Auszug der Vorabfassung gelesen)
+\item Honda H, Ogita Y, Higuchi S, Kani K. Cell movements in a living mammalian tissue: long-term observation of individual cells in wounded corneal endothelia of cats. J Morphol 1982;174:25--39. doi:10.1002/jmor.1051740104 (nur Zusammenfassung gelesen)
+\item Hoppenreijs VP, Pels E, Vrensen GF, Oosting J, Treffers WF. Effects of human epidermal growth factor on endothelial wound healing of human corneas. Invest Ophthalmol Vis Sci 1992;33:1946--1957. PMID 1582800 (nur Zusammenfassung gelesen)
+\item Jumelle C, Garcin T, Gauthier AS, et al. Considering 3D topography of endothelial folds to improve cell count of organ cultured corneas. Cell Tissue Bank 2017;18:185--191. doi:10.1007/s10561-017-9624-7 (nur Zusammenfassung gelesen)
 \item Zhao M, Thuret G, Piselli S, et al. Use of poloxamers for deswelling of organ-cultured corneas. Invest Ophthalmol Vis Sci 2008;49:550--559. doi:10.1167/iovs.07-1037
 \item Feltgen N, Leifert D, Funk J. Correlation between central corneal thickness, applanation tonometry, and direct intracameral IOP readings. Br J Ophthalmol 2001;85:85--87. doi:10.1136/bjo.85.1.85
 \item Nambiar MH, Seiler TG, Senti S, et al. Depth-dependent mechanical properties of the human cornea by uniaxial extension. Exp Eye Res 2023;237:109718. doi:10.1016/j.exer.2023.109718

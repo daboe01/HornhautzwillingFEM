@@ -114,7 +114,10 @@ func culRun(t culTissue, H []float64, T, pump, pd, layerMm, leak float64, n int)
 }
 
 // culShape: Stauchung der Hinterfläche bei verschiedenen Dicken aus dem Schalenmodell (ohne Augendruck).
-type culShape struct{ um, mean, max, crit []float64 }
+type culShape struct {
+	um, mean, max, crit []float64
+	absorb              bool // Falten nehmen die überschüssige Fläche auf
+}
 
 func linInterp(xs, ys []float64, x float64) float64 {
 	n := len(xs)
@@ -131,7 +134,7 @@ func newCulShape(cfg cornea.Config, hiUm float64) (*culShape, error) {
 	b.Measure = cornea.Measure{}
 	d := math.Max(hiUm-cfg.Eye.CCTUm, 200)
 	add := []float64{0, 0.25 * d, 0.6 * d, d}
-	s := &culShape{make([]float64, 4), make([]float64, 4), make([]float64, 4), make([]float64, 4)}
+	s := &culShape{make([]float64, 4), make([]float64, 4), make([]float64, 4), make([]float64, 4), cfg.Culture.FoldsAbsorb}
 	errs := make([]error, 4)
 	var wg sync.WaitGroup
 	for i := range add {
@@ -169,6 +172,9 @@ func (s *culShape) folded(um float64) bool {
 // density: gezählte gegenüber wirklicher Zelldichte auf ebenen Stellen. Bis zum Faltenbeginn wird die Membran mit der
 // Hinterfläche gestaucht; danach bleibt die Stauchung zwischen den Falten bei der kritischen (Theorie dünner Filme).
 func (s *culShape) density(um float64) float64 {
+	if s.absorb {
+		return 1
+	}
 	e := linInterp(s.um, s.mean, um)
 	if s.folded(um) {
 		e = math.Min(e, linInterp(s.um, s.crit, um))
@@ -233,6 +239,10 @@ func RunCulture(cfg cornea.Config) (*CultureResult, error) {
 	}
 	r.Notes = append(r.Notes, fmt.Sprintf("Organkultur: Wassertransport durch Endothel, Stroma und Epithel (Stoffwerte nach Klyce & Russell 1979); Dextran-Druck %s kPa und ruhende Schicht %s mm an Wolf 2009 angepasst (Standardwerte), Pumpe %s kPa.", f1(c.ColloidII), f1(c.LayerMm), f1(c.PumpKPa)),
 		"Gezählte Zelldichte: nur Formänderung der Hinterfläche, kein Zelltod; gilt für ebene Stellen zwischen den Falten (Modellannahme: dort bleibt die Stauchung bei der kritischen).")
+	r.Notes = append(r.Notes, "Faltenbeginn: nur aus der Quellung gerechnet. In der Organkultur werden Falten auch bei dünneren Hornhäuten beobachtet; Aufhängung, Einspannung und Vorgeschichte fehlen im Modell.")
+	if c.FoldsAbsorb {
+		r.Notes = append(r.Notes, "Annahme: Falten nehmen die überschüssige Fläche ganz auf. Die Zelldichte auf ebenen Stellen hängt dann nicht von der Dicke ab.")
+	}
 	if days+hrs/24 > 34 {
 		r.Warnings = append(r.Warnings, "Organkultur länger als 34 Tage: Höchstdauer der Richtlinie der Bundesärztekammer 2018 überschritten.")
 	}

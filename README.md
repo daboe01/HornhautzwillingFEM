@@ -65,6 +65,8 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
 - **Organkultur in der Hornhautbank:** Quellen im Medium I und Entquellen in Dextran aus dem Wassertransport durch Endothel,
   Stroma und Epithel, mit oder ohne Endothelpumpe; Zeitpunkt, zu dem die Descemet-Falten verschwinden, und die Änderung der
   gezählten Zelldichte allein durch die Formänderung (Vergleich mit Wolf et al. 2009). Eigener Reiter und zwei Vorlagen.
+- **Endothel auf Zellebene:** Zellmosaik aus Voronoi-Gebieten, deren Mittelpunkte zum Schwerpunkt wandern; Zelltod an
+  Descemet-Falten, wirklicher gegen auf flachen Stellen gezählten Verlust und Wundschluss (angepasst an Messungen in Organkultur).
 - **Keratektasie:** LASIK/PRK/SMILE mit PTA und Reststroma; im Verlauf bleibt PTA 29 % stabil, PTA 42 % dünnt aus.
 - **Relaxationsschnitte und aufsteilende Kompressionsnähte** ändern den Astigmatismus in der erwarteten Richtung.
 - **Keratokonus und Rezidiv am Transplantatrand:** Progression durch dehnungsgesteuerte Schwächung, durch CXL
@@ -83,7 +85,7 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
 ./start-macos-linux.sh        # oder start-windows.bat
 ```
 
-Ist Go installiert, wird gebaut und `http://127.0.0.1:8081/` im Browser geöffnet. Tests: `go test ./...`
+Ist Go installiert, wird gebaut und `http://127.0.0.1:8081/` im Browser geöffnet. Tests: `go test -timeout 30m ./...`
 (mit `-short` ohne die langen Läufe). Neukalibrierung der empirischen Konstanten:
 `HHZ_KALIBRIERUNG=1 go test -run Kalibrierung -v ./sim`.
 
