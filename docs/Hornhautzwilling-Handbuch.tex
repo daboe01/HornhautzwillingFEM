@@ -399,7 +399,14 @@ sich nach 7 Tagen eine Dicke von 621\,µm ein (zweite Vorlage), mit 2\,kPa 726\,
 Größe, die eine gemessene Dicke in Medium~I am stärksten bestimmt; enthält das Medium selbst ein Kolloid (\ui{Medium I: Kolloiddruck}),
 wirkt es in dieselbe Richtung und lässt sich allein aus der Dicke nicht von der Pumpe trennen.
 
-\paragraph{Falten und gezählte Zelldichte.} Aus der Dicke folgt mit dem Schalenmodell die Stauchung der Hinterfläche
+\paragraph{Falten und gezählte Zelldichte.} Im Standard nehmen die Falten die überschüssige Fläche auf, die gezählte Dichte auf
+ebenen Stellen hängt dann nicht von der Dicke ab. Grund ist eine eigene, noch unveröffentlichte Auswertung mit vorab
+festgelegter Vorhersage: An Hornhäuten, die im Mittel nur mäßig entquollen (von rund 620 auf 480\,µm), war kein Einfluss der Dickenabnahme
+auf die gezählte Dichte zu erkennen. Ohne den Haken \ui{Falten nehmen die überschüssige Fläche auf} rechnet der Zwilling mit
+glatter Hinterfläche; so ist die Vorlage nach Wolf eingestellt, und so gilt der folgende Absatz. Welche Annahme bei starker Quellung
+zutrifft, ist offen: Wolf zählte nach dem Entquellen von 1194\,µm 7\,\% weniger Zellen, was zur glatten Hinterfläche passt, aber auch Zellverlust sein kann.
+
+Aus der Dicke folgt mit dem Schalenmodell die Stauchung der Hinterfläche
 (Abschnitt~\ref{sec:falten}). Bei Wolf verschwinden die Falten im Zwilling nach etwa 11\,h, sobald die Hornhaut dünner als
 855\,µm ist. Dieselben Zellen sitzen auf der gequollenen Hornhaut auf kleinerer Fläche und liegen dichter; beim
 Entquellen sinkt die gezählte Dichte, ohne dass eine Zelle stirbt (\texttt{TestOrgankulturZelldichte}). Gezählt wird
@@ -423,7 +430,7 @@ auf flachen Stellen. Mitte: Mosaik um eine Falte. Unten: Schluss einer 1\,mm bre
 \label{abb:endothel}
 \end{figure}
 
-\paragraph{Regel.} Jede Zelle ist ein Voronoi-Gebiet, das sich höchstens 24\,µm weit ausbreitet. Ihr Mittelpunkt wandert
+\paragraph{Regel.} Jede Zelle ist ein Voronoi-Gebiet, das sich an einer Wunde höchstens 24\,µm weit ausbreitet. Ihr Mittelpunkt wandert
 Schritt für Schritt zum Schwerpunkt des Gebiets; dabei gleichen sich die Flächen an und der Zellumfang nimmt ab. Honda et al.\ 1982 deuteten
 Zellbewegungen nach Verletzung am Katzenendothel mit einer verwandten Regel (Verkürzung der Zellgrenzen). Zellteilung
 gibt es im Modell nicht. Gerechnet wird auf der abgewickelten Fläche: Falten biegen die Schicht, dehnen sie aber nicht.
@@ -450,10 +457,12 @@ Dichte in der Wunde (angepasst) & 682/mm² & 719\,$\pm$\,150/mm² \\
 \paragraph{Zelltod an Falten.} Albon et al.\ 2000 fanden sterbende Zellen in 28 organkultivierten Hornhäuten überall, an Falten aber
 gehäuft. Aus ihrer Abbildung~2 abgelesen sind es zentral im Mittel 326 gegen 88 je mm², also das 3,7-fache (peripher 3,4). Das Messfeld war
 0,0625\,mm² groß; dem entspricht der Streifen von 250\,µm. Der Anteil markierter Zellen ist keine Sterberate, weil unbekannt
-ist, wie lange eine sterbende Zelle markiert bleibt. Die Rate (0,2\,\% je Tag auf flachen Stellen) und der Abstand der Falten
-(550\,µm) sind frei gewählt.
+ist, wie lange eine sterbende Zelle markiert bleibt. Die Rate auf flachen Stellen (0,8\,\% je
+Tag) stammt der Größenordnung nach aus der eigenen Auswertung: Zwischen zwei Zählungen sank die gezählte Dichte um etwa 0,6 bis 1\,\% je
+Tag. Darin stecken auch Zählunterschiede zwischen den Medien, die Rate ist also eher eine Obergrenze. Der Abstand der Falten (550\,µm) ist frei gewählt.
 
-Im Standardfall verliert die Fläche in 22 Tagen rund 10\,\% der Zellen, auf flachen Stellen fehlen nur 3 bis 4\,\%. Im
+Im Standardfall fehlen nach 22 Tagen auf flachen Stellen 18\,\% der Zellen, auf der ganzen Fläche 32\,\%. Der Gesamtverlust hängt stark
+am angenommenen Faltenmuster: Mit einem Streifen von 100 statt 250\,µm oder mit doppeltem Faltenabstand sind es 24 bis 25\,\%. Im
 fließenden Mosaik ist die Falte eine Senke für die ganze Fläche: Die Zählung sieht über 90\,\% des Verlusts
 (\texttt{TestEndothelFalten}).
 
@@ -1099,7 +1108,7 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
         Ausgangsdicke und dasselbe Endothel haben. Die reine Formänderung sagt mehr Abnahme der Zelldichte voraus, als Wolf gezählt hat (10 statt 7\,\%).
   \item Endothel auf Zellebene: Dass das Mosaik nach dem Schluss erstarrt, stützt sich auf wenige Messwerte; eine runde Wunde von
         4,9\,mm² schließt der Zwilling mit denselben Werten etwas zu langsam (9 bis 10 statt 4 bis 9 Tage) und mit zu dichter Mitte
-        (rund 650 statt 515/mm²). Sterberate und Faltenabstand sind nicht gemessen. Ob das Mosaik im Auge über Jahre fließt, ist offen.
+        (rund 650 statt 515/mm²). Die Sterberate ist nur der Größenordnung nach bekannt, der Faltenabstand nicht gemessen. Ob das Mosaik im Auge über Jahre fließt, ist offen.
   \item Kein Epithelremodelling, keine Hydratation (außer Ödem und Organkultur), keine Sklera (Limbus gleitend gelagert statt Sklera).
 \end{itemize}
 

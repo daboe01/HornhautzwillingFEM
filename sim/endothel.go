@@ -24,7 +24,7 @@ var (
 	EndoJam    = 0.065
 	EndoSweeps = 330.0 / 0.86 // Schritte je Tag bei freier Wanderung (je Schritt 86 % des Wegs zum Schwerpunkt)
 	EndoStep   = 0.86
-	EndoLUm    = 24.0 // größte Ausbreitung einer Zelle (µm)
+	EndoLUm    = 24.0 // größte Ausbreitung einer Zelle am Wundrand (µm)
 )
 
 type endoSheet struct {
@@ -205,6 +205,9 @@ func (s *endoSheet) geo(each func(i int, p [][3]float64)) []endoCell {
 func (s *endoSheet) sweep(jam, step float64) {
 	for i, c := range s.geo(nil) {
 		d, y := math.Hypot(c.cx, c.cy), jam*math.Sqrt(c.area)
+		if c.free { // am freien Rand wandern die Zellen wie an einer Wunde
+			y = 0
+		}
 		if d <= y {
 			continue
 		}
@@ -251,6 +254,7 @@ func RunCells(c cornea.Culture) *CellResult {
 			s.sweep(0, 1)
 		}
 	}
+	s.L = math.Max(s.L, 0.93*math.Sqrt(1e6/(0.35*rho))) // ohne Wunde breiten sich die Zellen aus, bis keine Lücke bleibt
 	off := func(i int) float64 { return math.Abs(s.x[i] - F*math.Round(s.x[i]/F)) }
 	flatFrom := math.Min(math.Max(F/4, c.FoldBandUm/2), 0.45*F)
 	flat := func() (n float64) {

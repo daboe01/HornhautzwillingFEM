@@ -52,7 +52,7 @@ FAELLE = {
     "falten": ({"mapsSvg": "oedem_falten#5,328,330,296"},
                dict(eye__ageY=75, edema__enable=True, edema__stromaUm=650, edema__organCulture=True, **OHNE), "simulate"),
     "organkultur": ({"cultureSvg": "organkultur"},
-                    dict(eye__ageY=70, culture__enable=True, culture__startIIUm=1194, **OHNE), "simulate"),
+                    dict(eye__ageY=70, culture__enable=True, culture__startIIUm=1194, culture__foldsAbsorb=False, **OHNE), "simulate"),
     "endothel": ({"cultureSvg": "endothel#0,894,720,828"},
                  dict(eye__ageY=70, culture__enable=True, culture__pumpKPa=4.9, culture__cells=True, culture__woundMm=1,
                       culture__cellsPerMm2=1500, **OHNE), "simulate"),

@@ -56,6 +56,8 @@ func TestOrgankulturZelldichte(t *testing.T) {
 	c := cornea.Default()
 	c.Eye.AgeY = 70
 	c.Culture.Enable, c.Culture.DaysI, c.Culture.StartIIUm = true, 0, 1194
+	d := c
+	c.Culture.FoldsAbsorb = false // glatte Hinterfläche
 	r, err := RunCulture(c)
 	if err != nil {
 		t.Fatal(err)
@@ -67,5 +69,13 @@ func TestOrgankulturZelldichte(t *testing.T) {
 	}
 	if r.FoldUm < 800 || r.FoldUm > 950 || r.FoldEndH < 6 || r.FoldEndH > 16 {
 		t.Fatal("Faltenbeginn nicht wie erwartet")
+	}
+	// Standard: Falten nehmen die überschüssige Fläche auf, die Dichte auf ebenen Stellen hängt nicht von der Dicke ab
+	r, err = RunCulture(d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := len(r.CountII) - 1; r.CountII[n] != r.CountII[0] {
+		t.Fatal("mit Falten darf die Dicke die Dichte auf ebenen Stellen nicht ändern")
 	}
 }

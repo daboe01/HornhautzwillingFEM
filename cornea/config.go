@@ -366,7 +366,7 @@ func Default() Config {
 			LimbusMm: 11.7, IOPMmHg: 15, AgeY: 35, Stiffness: 1},
 		Keratoconus: Keratoconus{Stage: 2, XMm: 0.4, YMm: -1.0, WidthMm: 1.3},
 		Edema:       Edema{StromaUm: 100},
-		Culture:     Culture{DaysI: 19, HoursII: 72, ColloidII: 10.2, LayerMm: 5.6, EndoLeak: 100, CellsPerMm: 2300, DeathPct: 0.2, FoldFactor: 3.7, FoldBandUm: 250, FoldSpaceUm: 550},
+		Culture:     Culture{DaysI: 19, HoursII: 72, ColloidII: 10.2, LayerMm: 5.6, EndoLeak: 100, CellsPerMm: 2300, FoldsAbsorb: true, DeathPct: 0.8, FoldFactor: 3.7, FoldBandUm: 250, FoldSpaceUm: 550},
 		Graft: Graft{DiamMm: 7.5, DonorAgeY: 65, DonorCCTUm: 540, ScarFactor: 0.5, HostKC: true, Card1AxisDeg: 90,
 			Suture: PKSuture{Bites: 8, DonorMm: 1.0, HostMm: 1.0, DepthPct: 80, TensionG: 0.5, ObliqueDeg: 15, Seed: 1},
 			Femto:  PKFemto{PostMm: 9.0, Applanation: "flat", DistortPct: 50, ManualPosDeg: 90}},
