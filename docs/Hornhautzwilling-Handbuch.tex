@@ -1002,6 +1002,12 @@ Keratokonus, LASIK mit PTA 42\,\% und ein Restkonus im Wirtsrand (Abbildung~\ref
 Die Tests stehen in \texttt{sim/physics\_test.go}; \texttt{go test ./...} rechnet alle, mit \texttt{-short} werden die langen übersprungen. Die empirischen Konstanten lassen sich mit
 \texttt{HHZ\_KALIBRIERUNG=1 go test -run Kalibrierung -v ./sim} neu bestimmen (\texttt{calibration\_test.go}).
 
+Bei jedem Push prüft GitHub den Zwilling selbsttätig in drei Stufen. Erstens laufen alle Tests gegen Literatur- und Messwerte. Zweitens werden
+alle Vorlagen der Oberfläche gerechnet und jede Kennzahl mit einer gespeicherten Referenz verglichen; erlaubt sind 0,5\,\% oder eine Einheit der letzten Stelle.
+So fallen auch Änderungen auf, die noch in den Toleranzen der Validierung liegen. Drittens wacht eine Prüfsumme je Test darüber, dass kein
+Validierungstest unbemerkt verschwindet oder gelockert wird. Die Referenz belegt nur, dass sich nichts geändert hat, nicht dass ein Wert richtig ist.
+Absichtliche Änderungen werden mit \texttt{node tests/referenz.mjs -{}-neu} und \texttt{go test ./sim -run TestGeschuetzteTests -schutz-neu} übernommen und stehen dann im Commit.
+
 {\small
 \begin{longtable}{L{4.2cm}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-7.6cm-6\tabcolsep\relax}L{3.4cm}}
 \toprule

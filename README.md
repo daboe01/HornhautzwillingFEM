@@ -89,6 +89,20 @@ Ist Go installiert, wird gebaut und `http://127.0.0.1:8081/` im Browser geöffne
 (mit `-short` ohne die langen Läufe). Neukalibrierung der empirischen Konstanten:
 `HHZ_KALIBRIERUNG=1 go test -run Kalibrierung -v ./sim`.
 
+### Schutz der validierten Eigenschaften
+
+[![Prüfung](https://github.com/daboe01/HornhautzwillingFEM/actions/workflows/pruefung.yml/badge.svg)](https://github.com/daboe01/HornhautzwillingFEM/actions/workflows/pruefung.yml)
+
+Bei jedem Push prüft GitHub drei Dinge (`.github/workflows/pruefung.yml`):
+
+1. **Validierung:** alle Tests gegen Literatur- und Messwerte.
+2. **Referenz:** alle Vorlagen der Oberfläche, jede Kennzahl gegen `testdata/referenz.json` (0,5 % oder eine Einheit der letzten
+   Stelle). Lokal: `node tests/referenz.mjs`; absichtliche Änderung übernehmen: `node tests/referenz.mjs --neu`.
+3. **Schutz der Tests:** kein Validierungstest darf unbemerkt fehlen oder geändert sein (`testdata/geschuetzte_tests.txt`). Absichtliche
+   Änderung übernehmen: `go test ./sim -run TestGeschuetzteTests -schutz-neu`.
+
+Übernommene Änderungen stehen damit im Commit und bleiben nachvollziehbar.
+
 ## Aufbau
 
 ```

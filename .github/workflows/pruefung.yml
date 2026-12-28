@@ -1,0 +1,64 @@
+# Copyright © 2026 Prof. Dr. Daniel Böhringer, Klinik für Augenheilkunde, Universitätsklinikum Freiburg.
+# Alle Rechte vorbehalten. Nur für Forschung sowie Aus- und Weiterbildung, kein Medizinprodukt.
+#
+# Schützt die validierten Eigenschaften des Hornhautzwillings: läuft bei jedem Push und bei Pull Requests.
+name: Prüfung
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  schnell:
+    name: Format, Bau und Schutz der Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with: { go-version-file: go.mod, cache: false }
+      - name: Format
+        run: test -z "$(gofmt -l .)" || { gofmt -d .; exit 1; }
+      - run: go vet ./...
+      - run: go build ./...
+      - name: Geschützte Tests vollständig und unverändert
+        run: go test -count=1 -v -run '^TestGeschuetzteTests$' ./sim
+      - name: Rechenkern
+        run: go test -count=1 -v ./cmd/... ./cornea/... ./fem/...
+  validierung:
+    name: Validierung gegen Literatur (${{ matrix.teil }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { teil: [1, 2, 3, 4] }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with: { go-version-file: go.mod, cache: false }
+      - name: Physiktests
+        shell: bash
+        run: |
+          # neue Tests werden von selbst auf die vier Teile verteilt
+          go test -list '^Test' ./sim > liste.txt
+          tests=$(grep '^Test' liste.txt | awk -v t=${{ matrix.teil }} 'NR % 4 == t - 1' | paste -sd '|')
+          test -n "$tests"
+          go test -count=1 -timeout 50m -v -run "^($tests)\$" ./sim
+  referenz:
+    name: Alle Vorlagen gegen die Referenz
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with: { go-version-file: go.mod, cache: false }
+      - run: node tests/referenz.mjs --bericht "$GITHUB_STEP_SUMMARY"
+  ergebnis:
+    name: Zwilling unverändert gültig
+    if: always()
+    needs: [schnell, validierung, referenz]
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.schnell.result }} ${{ needs.validierung.result }} ${{ needs.referenz.result }}" = "success success success"
