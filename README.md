@@ -140,7 +140,7 @@ docs/         Handbuch (XeLaTeX); eingaben.py und abbildungen/erzeugen.py erneue
 
 Gelesen wird der Ausdruck „4 Maps Refractive“ („4 Farbdarstellungen Refraktiv“) als ganzes, gerades Bild. Passen Farben und
 aufgedruckte Zahlen nicht zusammen, wird die Karte mit Begründung verworfen. Kopfzeile und Patientenfeld werden nicht gelesen.
-Für PDF wird `pdftoppm` gebraucht (macOS: `brew install poppler`), für die Seite OD/OS `tesseract`.
+Die Texterkennung ist eingebaut (Ziffern, OD/OS). Nur für PDF wird `pdftoppm` gebraucht (macOS: `brew install poppler`).
 
 **Ein Ausdruck** (bei laufendem Zwilling):
 

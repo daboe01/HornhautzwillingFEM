@@ -113,6 +113,7 @@ type Print struct {
 	FrontStep    float64 // µm je Farbstufe; 0 = 2,5
 	Scale        float64 // Bildgröße, 1 = 2340 Punkte breit
 	ApexUm       float64 // gedruckte Dicke am Scheitel; 0 = nicht gedruckt
+	Eye          string  // R oder L: OD/OS und T/N eintragen
 	MinUm        float64 // gedruckte dünnste Stelle; 0 = nicht gedruckt
 }
 
@@ -138,5 +139,49 @@ func Synthetic(p Print) image.Image {
 	if p.MinUm > 0 {
 		d.text(fmt.Sprintf("%.0f", p.MinUm), 320, 1243)
 	}
+	if p.Eye == "R" || p.Eye == "L" {
+		w, t := "OD", "TN"
+		if p.Eye == "L" {
+			w, t = "OS", "NT"
+		}
+		for _, c := range [][2]float64{{1144.2, 1224.3}, {1835.1, 1224.3}, {1835.1, 529.7}} {
+			if c[1] > 1000 {
+				d.strokes(w[0], c[0]+213, c[1]-268, 18, 25)
+				d.strokes(w[1], c[0]+238, c[1]-268, 18, 25)
+			}
+			d.strokes(t[0], c[0]-257, c[1]+258, 14, 18)
+			d.strokes(t[1], c[0]+243, c[1]+258, 14, 18)
+		}
+	}
 	return d.im
+}
+
+// strokes zeichnet einen der Buchstaben O, D, S, T, N als Linienzug in das Feld ab (x, y)
+func (d *drawing) strokes(c byte, x, y, w, h float64) {
+	arc := func(cx, cy, rx, ry, a, b float64) (o [][2]float64) {
+		for i := 0; i <= 24; i++ {
+			t := (a + (b-a)*float64(i)/24) * math.Pi / 180
+			o = append(o, [2]float64{cx + rx*math.Cos(t), cy - ry*math.Sin(t)})
+		}
+		return
+	}
+	var L [][2]float64
+	switch c {
+	case 'O':
+		L = arc(.5, .5, .5, .5, 0, 360)
+	case 'D':
+		L = append(append([][2]float64{{0, 0}, {.4, 0}}, arc(.4, .5, .6, .5, 90, -90)...), [2]float64{0, 1}, [2]float64{0, 0})
+	case 'S':
+		L = append(arc(.5, .25, .5, .25, 20, 270), arc(.5, .75, .5, .25, 90, -160)...)
+	case 'T':
+		L = [][2]float64{{0, 0}, {1, 0}, {.5, 0}, {.5, 1}}
+	case 'N':
+		L = [][2]float64{{0, 1}, {0, 0}, {1, 1}, {1, 0}}
+	}
+	for i := 1; i < len(L); i++ {
+		for t := 0.; t <= 1; t += .02 {
+			X, Y := x+w*(L[i-1][0]+t*(L[i][0]-L[i-1][0])), y+h*(L[i-1][1]+t*(L[i][1]-L[i-1][1]))
+			d.rect(X-1.4, Y-1.4, X+1.4, Y+1.4, [3]float64{})
+		}
+	}
 }

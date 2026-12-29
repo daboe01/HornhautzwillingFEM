@@ -74,3 +74,19 @@ func TestRejects(t *testing.T) {
 		t.Errorf("leeres Bild: %v", err)
 	}
 }
+
+// TestSeite: OD/OS wird ohne fremde Texterkennung gelesen; ohne Beschriftung bleibt die Seite leer.
+func TestSeite(t *testing.T) {
+	for _, s := range []float64{1, .72, .6} {
+		for _, eye := range []string{"R", "L", ""} {
+			im := toRGB(Synthetic(Print{Front: cone(20, 1.2, .4, -.9), Thick: pachy, BFSmm: 7.45, ThickTop: 380, ThickStep: 5, Scale: s, Eye: eye}))
+			L, ok := locate(im)
+			if !ok {
+				t.Fatal("Karten nicht gefunden")
+			}
+			if g := readSide(im, L); g != eye {
+				t.Errorf("Größe %.2f: Seite %q statt %q", s, g, eye)
+			}
+		}
+	}
+}

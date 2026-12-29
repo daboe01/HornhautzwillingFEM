@@ -155,9 +155,6 @@ func main() {
 		offen = offen[:*n]
 	}
 	log.Printf("%s Aufträge, davon offen %s; %d gleichzeitig", maske(len(A)), maske(len(offen)), *j)
-	if !penta.SideReadable() {
-		log.Print("Tesseract fehlt: Die Seite (OD/OS) wird nicht gelesen (macOS: brew install tesseract).")
-	}
 	ohneListe := *ordner != ""
 	lauf(offen, alt, ohneListe, *aus, fp, q, o, *j, *fem)
 	Z, err := lies(fp)
@@ -270,9 +267,6 @@ func ausListe(p, seiten string, q quellen) ([]auftrag, error) {
 			}
 			if a != "" && a != "R" && a != "L" {
 				return nil, fmt.Errorf("Zeile %d der Liste: auge muss R oder L sein", i+2)
-			}
-			if a != "" && !penta.SideReadable() {
-				return nil, errors.New("Für die Prüfung der Seite wird Tesseract gebraucht (macOS: brew install tesseract).")
 			}
 			A = append(A, auftrag{id: z["id"], seite: a})
 		}
