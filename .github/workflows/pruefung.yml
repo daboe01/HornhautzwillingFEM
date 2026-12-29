@@ -26,7 +26,7 @@ jobs:
       - name: Geschützte Tests vollständig und unverändert
         run: go test -count=1 -v -run '^TestGeschuetzteTests$' ./sim
       - name: Rechenkern
-        run: go test -count=1 -v ./cmd/... ./cornea/... ./fem/...
+        run: go test -count=1 -v ./cmd/... ./cornea/... ./fem/... ./penta/... ./pentacam/...
   validierung:
     name: Validierung gegen Literatur (${{ matrix.teil }}/4)
     runs-on: ubuntu-latest

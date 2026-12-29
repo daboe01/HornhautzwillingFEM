@@ -7,3 +7,4 @@ docs/*.toc
 docs/*.fdb_latexmk
 docs/*.fls
 docs/*.xdv
+*_LOKAL*

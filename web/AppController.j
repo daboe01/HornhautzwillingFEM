@@ -138,6 +138,43 @@ function AZPickFile(accept, mode, callback)
     input.click();
 }
 
+// Fenster zum Vergleich von Original und Rückrechnung; ohne lesbare Vorderfläche gibt es nichts zu übernehmen
+function AZPentacamDialog(b, take)
+{
+    var d = document.createElement("div"), box = document.createElement("div");
+    d.id = "az-pentacam";
+    d.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100000;overflow:auto;font:13px/1.5 Helvetica,Arial,sans-serif";
+    box.style.cssText = "background:#fff;color:#222;max-width:560px;margin:40px auto;padding:20px 24px;border-radius:8px";
+    d.appendChild(box);
+    var add = function(tag, text, css) { var x = document.createElement(tag); x.textContent = text || ""; if (css) x.style.cssText = css; box.appendChild(x); return x; };
+    add("div", "Pentacam-Ausdruck", "font-size:17px;font-weight:bold;margin-bottom:6px");
+    add("div", "Links das Original, rechts die Rückrechnung. Beide müssen bis auf die aufgedruckten Zahlen gleich aussehen.");
+    [["Dicke", b.maps.thick], ["Vorderfläche", b.maps.front]].forEach(function(m)
+    {
+        add("div", m[0] + (m[1].ok ? "" : " – nicht verwendbar: " + m[1].reason), "font-weight:bold;margin-top:12px");
+        if (m[1].preview) { var i = add("img"); i.src = m[1].preview; i.alt = m[0]; i.style.maxWidth = "100%"; }
+    });
+    var t = [];
+    if (b.eye) t.push("Auge: " + (b.eye === "R" ? "rechts" : "links"));
+    if (b.ok)
+    {
+        var c = b.cxl;
+        t.push("Dünnste Stelle " + AZFmt(b.thinnestUm, 0) + " µm mit Epithel (" + b.thinnestSrc + "), Stroma bei UV-Beginn " + AZFmt(c.stromaUvUm, 0) + " µm");
+        t.push("Vorhergesagter Zelltod dort beim vollen Dresden-Protokoll " + AZFmt(c.lossPct, 1) + " %; rechnerische Grenze im Ausdruck " + AZFmt(c.limitPrintUm, 0) + " µm");
+    }
+    if (b.fit)
+        t.push("Kmax der angepassten Fläche " + AZFmt(b.fit.kmaxD, 1) + " dpt, Restfehler " + AZFmt(b.fit.restUm, 1) + " µm; " + (b.fit.cone ? "mit Konusform gerechnet (keine Diagnose)" : "ohne Konusform gerechnet"));
+    t.concat((b.warnings || []).map(function(w) { return "⚠ " + w; })).forEach(function(x, i) { add("div", x, i ? "" : "margin-top:12px"); });
+    add("div", "Nur Forschung und Lehre, nicht zur Planung einer Behandlung.", "color:#666;margin-top:10px");
+    var close = function() { document.body.removeChild(d); };
+    var btn = function(text, f) { var x = add("button", text, "margin:14px 10px 0 0;padding:6px 14px;font:inherit"); x.onclick = function() { close(); if (f) f(); AZFlush(); }; return x; };
+    if (b.config) btn("Übernehmen und simulieren", function() { take(b); });
+    btn(b.config ? "Abbrechen" : "Schließen");
+    // Cappuccino fängt Maus und Tastatur auf Dokumentebene ab
+    ["mousedown", "mouseup", "keydown", "keyup", "wheel"].forEach(function(n) { d.addEventListener(n, function(e) { e.stopPropagation(); }); });
+    document.body.appendChild(d);
+}
+
 // beliebiges Bild (auch BMP) im Browser nach PNG umwandeln
 function AZToPNG(dataURL, callback)
 {
@@ -1164,6 +1201,44 @@ var AZLabelFont = nil;
     config = AZCopy(defaults);
     [self _pullConfigIntoForms];
     [self setStatus:@"Standardwerte wiederhergestellt."];
+}
+
+// Pentacam-Ausdruck: der Server liest die Karten, der Nutzer vergleicht Original und Rückrechnung und übernimmt dann.
+- (void)loadPentacam:(id)sender
+{
+    if (busy || !config) return;
+    var me = self;
+    AZPickFile(".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf", "buffer", function(buf)
+    {
+        [me _pushFormsIntoConfig];
+        [me setBusy:YES];
+        [me setStatus:@"Pentacam-Ausdruck wird gelesen …"];
+        fetch("api/pentacam?epithel=" + (config.eye.epiUm || 50), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: buf })
+            .then(function(r) { return r.json(); })
+            .then(function(j)
+            {
+                [me setBusy:NO];
+                if (j.error)
+                    [me setStatus:@"Pentacam: " + j.error];
+                else
+                {
+                    [me setStatus:@"Pentacam-Ausdruck gelesen. Bitte Karten vergleichen."];
+                    AZPentacamDialog(j.befunde[0], function(b) { [me _applyPentacam:b]; });
+                }
+                AZFlush();
+            }, function(e) { [me setBusy:NO]; [me setStatus:@"Fehler: " + e]; AZFlush(); });
+    });
+}
+
+- (void)_applyPentacam:(id)b
+{
+    var e = b.config.eye, k = b.config.keratoconus;
+    ["kMeanD", "cylD", "cylAxisDeg", "q", "cctUm", "periphUm"].forEach(function(n) { config.eye[n] = e[n]; });
+    config.keratoconus = AZCopy(k);
+    config.cxl.soakUm = b.config.cxl.soakUm;
+    [self _pullConfigIntoForms];
+    [self setStatus:@"Auge aus dem Pentacam-Ausdruck übernommen."];
+    [self simulate:nil];
 }
 
 - (void)saveConfig:(id)sender

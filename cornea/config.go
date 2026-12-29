@@ -292,6 +292,7 @@ type CXL struct {
 	XMm              float64 `json:"xMm"`
 	YMm              float64 `json:"yMm"`
 	DepthUm          float64 `json:"depthUm"`          // 0 = Demarkationstiefe des Protokolls
+	SoakUm           float64 `json:"soakUm"`           // Dickenabnahme des dünnsten Stromas vom Abrasio bis zum UV-Beginn (µm; 0 = Dicke gilt bei UV-Beginn)
 	SwellToUm        float64 `json:"swellToUm"`        // Stroma vor der Bestrahlung auf diese Dicke quellen (0 = nicht)
 	SwellRibo        bool    `json:"swellRibo"`        // mit hypoosmolarem Riboflavin statt mit sterilem Wasser gequollen
 	SwellHalfMin     float64 `json:"swellHalfMin"`     // Halbwertszeit des Quellungsrückgangs während der Bestrahlung (min; 0 = hält an)

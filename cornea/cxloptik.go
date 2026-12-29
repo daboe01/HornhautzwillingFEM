@@ -287,7 +287,8 @@ func SwellRibo(d0, d1 float64, ribo bool) float64 {
 // Plan: was bei einer Hornhaut dieser Dicke mit diesem Protokoll geschieht – Quellung, Optik, Tiefe und Wirksamkeit.
 type Plan struct {
 	Pr          Protocol
-	StromaUm    float64 // dünnstes Stroma vor der Quellung (ohne Epithel)
+	StromaUm    float64 // dünnstes Stroma nach dem Abrasio, vor Entquellung und Quellung (ohne Epithel)
+	FloorUm     float64 // dünnstes Stroma nach der Entquellung unter Riboflavin, ohne Quellung (= StromaUm ohne Angabe)
 	UVStartUm   float64 // dünnstes Stroma bei UV-Beginn
 	Swollen     bool
 	B           Beam
@@ -333,7 +334,9 @@ func NewPlan(c CXL, pr Protocol, stromaUm float64) Plan {
 func newPlanCore(c CXL, pr Protocol, stromaUm float64) Plan {
 	// Gerechnet wird mit der gemessenen Stromadicke; der Dickenfaktor der Riboflavinlösung (pr.SwellT2) ist eine
 	// ex-vivo-Obergrenze und geht nur als Hinweis ein, nicht in die Geometrie.
-	p := Plan{Pr: pr, StromaUm: stromaUm, UVStartUm: stromaUm}
+	// Ausnahme: eine ausdrücklich angegebene Entquellung (SoakUm) senkt die Dicke bis zum UV-Beginn.
+	floor := math.Max(stromaUm-c.SoakUm, 50)
+	p := Plan{Pr: pr, StromaUm: stromaUm, FloorUm: floor, UVStartUm: floor}
 	if c.SwellToUm > p.UVStartUm {
 		p.UVStartUm, p.Swollen = c.SwellToUm, true
 	}
@@ -344,9 +347,9 @@ func newPlanCore(c CXL, pr Protocol, stromaUm float64) Plan {
 	if c.Minutes > 0 {
 		min = c.Minutes
 	}
-	p.B = Beam{IrradMW: irr, Minutes: min, StromaUm: p.UVStartUm, Ribo: SwellRibo(stromaUm, p.UVStartUm, c.SwellRibo), RiboSwell: c.SwellRibo}
+	p.B = Beam{IrradMW: irr, Minutes: min, StromaUm: p.UVStartUm, Ribo: SwellRibo(floor, p.UVStartUm, c.SwellRibo), RiboSwell: c.SwellRibo}
 	if p.Swollen {
-		p.B.FloorUm, p.B.HalfMin = stromaUm, c.SwellHalfMin
+		p.B.FloorUm, p.B.HalfMin = floor, c.SwellHalfMin
 	}
 	p.YieldCrit = yieldCrit(pr)
 	p.EndUm, _ = p.B.at(p.B.Minutes)

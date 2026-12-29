@@ -53,6 +53,7 @@ function AZFormTabs()
     tabs.push(["Auge", [
         ["sec", "Vorlage"],
         ["preset", "Beispielfall laden"],
+        ["btn", "Pentacam-Ausdruck einlesen …", "loadPentacam:"],
         ["sec", "Grundform der Hornhaut (Ausgangszustand)"],
         ["num", "Mittlere Keratometrie K (dpt)", "eye.kMeanD", [36, 52]],
         ["num", "Hornhautastigmatismus (dpt)", "eye.cylD", [0, 8]],
@@ -200,6 +201,7 @@ function AZFormTabs()
         ["num", "Demarkationstiefe (µm, 0 = Protokoll)", "cxl.depthUm", [0, 450]],
         ["sub", "Dünne Hornhaut: Quellen und Bestrahlung anpassen"],
         ["note", "Hypoosmolares Riboflavin quillt das Stroma vor der Bestrahlung auf. Das schützt das Endothel, die vernetzte Schicht schrumpft aber beim Entquellen wieder mit."],
+        ["num", "Entquellung bis UV-Beginn (µm, 0 = keine)", "cxl.soakUm", [-100, 150]],
         ["num", "Stroma vor der Bestrahlung quellen auf (µm, 0 = nicht)", "cxl.swellToUm", [0, 600]],
         ["chk", "mit hypoosmolarem Riboflavin (statt sterilem Wasser)", "cxl.swellRibo"],
         ["num", "Halbwertszeit des Quellungsrückgangs (min, 0 = hält an)", "cxl.swellHalfMin", [0, 120]],

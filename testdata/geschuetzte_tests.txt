@@ -3,6 +3,12 @@ fem/TestDihedralGradient 871a9821cffe7ab9
 fem/TestNewtonMatchesFIRE 919293d27725ec9c
 fem/TestRelaxFlatDisc f52c90124e98c700
 fem/TestViscRelaxation 85f8c06979a2a0bc
+penta/TestRejects 17c462cbf1723c53
+penta/TestSynthetic 5a76043499fea41a
+pentacam/TestAblehnung ec673cdaad95412b
+pentacam/TestGleicherZelltod b1942f8ba0da7424
+pentacam/TestGrenze d9bd6b38eeaab1bf
+pentacam/TestRundlauf 792c3014ba832ff2
 sim/TestCXLDuenneHornhaut 7c1eadd3048418c9
 sim/TestCXLEndothelEichung bca0c4aab7100c7e
 sim/TestCXLEndothelKarte c0aa944b7b396ee6

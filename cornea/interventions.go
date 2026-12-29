@@ -637,9 +637,12 @@ func (m *Model) applyCXL() {
 	}
 	eta *= pl.KFactor
 	m.Plan = &pl
+	if c.CXL.SoakUm != 0 {
+		m.Events = append(m.Events, fmt.Sprintf("Dicke bis zum UV-Beginn: dünnstes Stroma nach dem Abrasio %.0f µm, unter Riboflavin %.0f µm (eingestellte Änderung %.0f µm). Grenzwerte in µm Stroma gelten hier nach dem Abrasio.", pl.StromaUm, pl.FloorUm, -c.CXL.SoakUm))
+	}
 	if pl.Swollen {
 		m.Events = append(m.Events, fmt.Sprintf("Quellung vor der Bestrahlung: dünnstes Stroma %.0f → %.0f µm mit %s, am Ende der Bestrahlung noch %.0f µm (Halbwertszeit %s). Vernetzte Schicht %.0f µm, nach dem Entquellen %.0f µm. Wirksamkeit ×%.2f (Kling 2015).",
-			pl.StromaUm, pl.UVStartUm, map[bool]string{true: "hypoosmolarem Riboflavin", false: "sterilem Wasser"}[c.CXL.SwellRibo], pl.EndUm,
+			pl.FloorUm, pl.UVStartUm, map[bool]string{true: "hypoosmolarem Riboflavin", false: "sterilem Wasser"}[c.CXL.SwellRibo], pl.EndUm,
 			map[bool]string{true: fmt.Sprintf("%.0f min, Nassaralla 2013", c.CXL.SwellHalfMin), false: "kein Rückgang, wird nachgetropft"}[c.CXL.SwellHalfMin > 0], pl.DepthUm, pl.FinalUm, pl.KFactor))
 		if !c.CXL.SwellRibo {
 			m.Warn = append(m.Warn, "Mit sterilem Wasser gequollen: das Riboflavin im Stroma verdünnt sich. Am Endothel kommt gleich viel UV an wie ohne Quellung, es trifft dort aber auf weniger Riboflavin; der Schutz ist kleiner als mit hypoosmolarem Riboflavin (Modellannahme).")

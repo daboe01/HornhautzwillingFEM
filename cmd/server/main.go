@@ -8,15 +8,19 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
+	"strings"
 	"time"
 
 	"hornhautzwilling/cornea"
+	"hornhautzwilling/pentacam"
 	"hornhautzwilling/sim"
 )
 
@@ -35,6 +39,53 @@ func fail(w http.ResponseWriter, err error) {
 func decodeConfig(r *http.Request, into interface{}) error {
 	r.Body = http.MaxBytesReader(nil, r.Body, 8<<20)
 	return json.NewDecoder(r.Body).Decode(into)
+}
+
+// pentacamHandler: POST /api/pentacam mit der Bild- oder PDF-Datei als Inhalt. Angaben in der Adresse (alle wahlweise):
+// bfs, epithel, entquellung, regel, zelltod, toleranz, protokoll; karten=0 lässt Karten und Prüfbilder weg.
+// Die Datei bleibt im Arbeitsspeicher; protokolliert wird nur die Rechenzeit.
+func pentacamHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		w.Header().Set("Allow", http.MethodPost)
+		http.Error(w, "nur POST", http.StatusMethodNotAllowed)
+		return
+	}
+	o, q := pentacam.DefaultOptions(), r.URL.Query()
+	for k, p := range map[string]*float64{"bfs": &o.BFSmm, "epithel": &o.EpiUm, "entquellung": &o.SoakUm, "regel": &o.RuleUm, "zelltod": &o.LossMaxPct, "toleranz": &o.ToleranceX} {
+		if s := q.Get(k); s != "" {
+			v, err := strconv.ParseFloat(strings.Replace(s, ",", ".", 1), 64)
+			if err != nil {
+				fail(w, fmt.Errorf("%s: keine Zahl", k))
+				return
+			}
+			*p = v
+		}
+	}
+	if s := q.Get("protokoll"); s != "" {
+		o.Protocol = s
+	}
+	if err := o.Check(); err != nil {
+		fail(w, err)
+		return
+	}
+	b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 80<<20))
+	if err != nil {
+		fail(w, fmt.Errorf("Datei zu groß oder Übertragung abgebrochen"))
+		return
+	}
+	t0 := time.Now()
+	B, err := pentacam.AnalyzeFile(b, o)
+	log.Printf("pentacam: %v", time.Since(t0).Round(time.Millisecond))
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	if q.Get("karten") == "0" {
+		for _, x := range B {
+			x.Maps = nil
+		}
+	}
+	writeJSON(w, map[string]interface{}{"befunde": B})
 }
 
 func openBrowser(url string) {
@@ -108,6 +159,8 @@ func main() {
 		log.Printf("series: %v", time.Since(t0).Round(time.Millisecond))
 		writeJSON(w, res)
 	})
+	// Pentacam-Ausdruck → Auge und individuelle Crosslinking-Grenze
+	mux.HandleFunc("/api/pentacam", pentacamHandler)
 	// Schnittbild aus der Konfiguration ohne Rechnung (live beim Editieren)
 	mux.HandleFunc("/api/schematic", func(w http.ResponseWriter, r *http.Request) {
 		c := cornea.Default()

@@ -336,6 +336,9 @@ func hiLegendY(r *EndoMapResult) float64 {
 // höchstens bestrahlt werden darf – die individuelle Fassung der pauschalen 400-µm-Regel.
 func safeSVG(c cornea.CXL, pl cornea.Plan) string {
 	const W, HH = 720.0, 300.0
+	if !pl.Swollen {
+		c.SoakUm = 0 // die Achse zeigt schon die Dicke bei UV-Beginn
+	}
 	lo, hi := 200.0, 480.0
 	mins := func(st, tol float64) float64 {
 		p := cornea.NewPlan(c, pl.Pr, st)

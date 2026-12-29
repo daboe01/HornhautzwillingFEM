@@ -22,6 +22,10 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
 
 ## Highlights
 
+- **Pentacam-Ausdrucke einlesen:** „4 Maps Refractive“ als PNG, JPEG oder PDF. Farben und aufgedruckte Zahlen werden in µm
+  zurückgerechnet und gegeneinander geprüft, das Auge des Zwillings wird an Vorderfläche und Dicke angepasst, dazu die
+  individuelle Crosslinking-Grenze. In der Oberfläche, über `POST /api/pentacam` und als Stapellauf für ganze Kohorten
+  (siehe [Pentacam](#pentacam-api-und-stapellauf)).
 - **Crosslinking reproduziert:** k1-Faktor 16,3 (Dresden) nach Frigelli et al., Ann Biomed Eng 2026, Tiefen- und
   Radialabfall, ELZA-PACE; Protokolle (Riboflavin-Dextran, beschleunigt 6–30 mW/cm²) nach der ΔE_HZ aus
   Lohmüller et al., Sci Rep 2025 skaliert. Gleitende Lagerung am Limbus wie im FEM von Frigelli et al.
@@ -131,6 +135,47 @@ sim/          Topographie, Goldmann, Corvis ST, Nanoindentation, Verlauf, Karten
 web/          Cappuccino-Oberfläche (FormSpec.j, Presets.j, AppController.j)
 docs/         Handbuch (XeLaTeX); eingaben.py und abbildungen/erzeugen.py erneuern Tabelle und Ergebnisbilder aus dem laufenden Programm
 ```
+
+## Pentacam: API und Stapellauf
+
+Gelesen wird der Ausdruck „4 Maps Refractive“ („4 Farbdarstellungen Refraktiv“) als ganzes, gerades Bild. Passen Farben und
+aufgedruckte Zahlen nicht zusammen, wird die Karte mit Begründung verworfen. Kopfzeile und Patientenfeld werden nicht gelesen.
+Für PDF wird `pdftoppm` gebraucht (macOS: `brew install poppler`), für die Seite OD/OS `tesseract`.
+
+**Ein Ausdruck** (bei laufendem Zwilling):
+
+```sh
+curl --data-binary @ausdruck.jpg "http://127.0.0.1:8081/api/pentacam?karten=0"
+```
+
+Die Antwort enthält je Seite der Datei einen Befund: dünnste Stelle, `cxl` (vorhergesagter Zelltod, Grenze, längste
+Bestrahlung) und `config` für `/api/simulate`. Angaben in der Adresse, alle wahlweise: `epithel` (µm, 50), `entquellung` (µm
+bis UV-Beginn, 55), `regel` (µm, 400), `zelltod` (%, 1), `toleranz` (1), `protokoll` (dresden), `bfs` (mm, falls nicht lesbar).
+`karten=0` lässt Karten und Prüfbilder weg.
+
+**Viele Ausdrucke** (ohne Server):
+
+```sh
+go run ./cmd/pentacam -demo 20 -aus ~/pentacam_demo                         # künstliche Ausdrucke zum Ausprobieren
+go run ./cmd/pentacam -ordner ~/pentacam_demo -aus ~/pentacam_ergebnis
+go run ./cmd/pentacam -liste liste.csv -seiten seiten.csv -quelle Archiv=http://RECHNER/PFAD/ -aus ~/pentacam_ergebnis
+```
+
+Die Liste hat die Spalten `id, datei` und wahlweise `quelle, abstand_tage, auge`. Mehrere Dateien je `id` sind Kandidaten für
+dasselbe Auge; benutzt wird die zeitlich nächste, die lesbar ist und die richtige Seite zeigt. Ein abgebrochener Lauf wird
+mit demselben Aufruf fortgesetzt. `-max 20` macht einen Probelauf, `-fem` rechnet zu jedem Auge auch die Simulation.
+
+| Ausgabe | Inhalt |
+|---|---|
+| `zusammenfassung.txt` | nur Summen, Fallzahlen 1 bis 4 als <5; einzige Datei zum Weitergeben |
+| `augen_LOKAL.csv` | eine Zeile je Auge |
+| `konfigurationen_LOKAL.jsonl` | Zwillingskonfiguration je Auge |
+| `pruefen_LOKAL.html` | Original und Rückrechnung nebeneinander, vor jeder Auswertung ansehen |
+| `zuordnung_LOKAL.csv` | Zufallsnummer und Dateiname (nur mit `-ordner`) |
+
+> [!IMPORTANT]
+> Ausdrucke und alle Dateien mit `_LOKAL` gehören nicht in ein Repository. Der Stapellauf verweigert einen Ausgabeordner, der
+> in einem Git-Repository liegt.
 
 ## Quellen
 

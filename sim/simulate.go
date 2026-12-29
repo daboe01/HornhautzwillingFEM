@@ -291,7 +291,7 @@ func Simulate(cfg cornea.Config) (*Result, error) {
 		res.CXLSVG = cxlSVG(*pl)
 	}
 	if pl := post.cxlPlan(); pl != nil {
-		kv("CXL: Stroma an der dünnsten Stelle bei UV-Beginn (µm)", f0(pl.UVStartUm)+map[bool]string{true: " (gequollen von " + f0(pl.StromaUm) + ")  →  am Ende der Bestrahlung " + f0(pl.EndUm), false: ""}[pl.Swollen])
+		kv("CXL: Stroma an der dünnsten Stelle bei UV-Beginn (µm)", f0(pl.UVStartUm)+map[bool]string{true: " (gequollen von " + f0(pl.FloorUm) + ")  →  am Ende der Bestrahlung " + f0(pl.EndUm), false: ""}[pl.Swollen])
 		kv("CXL: vernetzte Tiefe / unvernetzter Saum über dem Endothel (µm)", f0(pl.DepthUm)+" / "+f0(pl.MarginUm)+map[bool]string{true: "  →  nach dem Entquellen " + f0(pl.FinalUm) + " µm", false: ""}[pl.Swollen])
 		if !pl.Pr.EpiOn {
 			kv("CXL: Bestrahlung am Endothel bei UV-Beginn / höchstens (mW/cm²)", f2(pl.B.EndoIrrad())+" / "+f2(pl.B.EndoIrradMax()))
@@ -482,9 +482,9 @@ func endoBeamAt(m *cornea.Model, x, y, st float64) (cornea.Beam, bool) {
 	b := pl.B
 	b.StromaUm, b.FloorUm = st*pl.UVStartUm/math.Max(pl.StromaUm, 1), 0
 	if pl.Swollen {
-		b.FloorUm = st
+		b.FloorUm = st * pl.FloorUm / math.Max(pl.StromaUm, 1)
 	}
-	b.Ribo = cornea.SwellRibo(st, b.StromaUm, m.Cfg.CXL.SwellRibo)
+	b.Ribo = cornea.SwellRibo(st*pl.FloorUm/math.Max(pl.StromaUm, 1), b.StromaUm, m.Cfg.CXL.SwellRibo)
 	return b, true
 }
 

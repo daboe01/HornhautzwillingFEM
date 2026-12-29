@@ -147,6 +147,39 @@ Die Vorlagen (Reiter \ui{Auge}, \ui{Vorlage}) setzen das Standardauge und änder
 ELZA-PACE (wie Frigelli 2026)“ oder „PKP mit Restkonus: Rezidiv am Transplantatrand“. Eine Rechnung mit allen Messungen
 dauert etwa 5–20\,s, mit Verlauf etwas länger.
 
+\section{Pentacam-Ausdruck einlesen}\label{sec:pentacam}
+Der Knopf \ui{Pentacam-Ausdruck einlesen} im Reiter \ui{Auge} liest den Ausdruck „4 Maps Refractive“ („4 Farbdarstellungen
+Refraktiv“) als PNG, JPEG oder PDF. Der Kartenleser stammt aus dem Digitalen Augenzwilling: Er ordnet jede Farbe der im selben
+Bild gedruckten Farbskala zu und bestimmt den Maßstab aus den aufgedruckten Zahlen. Passen Farben und Zahlen nicht zusammen,
+verwirft er die Karte und nennt den Grund. Kopfzeile und Patientenfeld werden nicht gelesen.
+
+Vor dem Übernehmen zeigt ein Fenster Original und Rückrechnung nebeneinander. Danach passt der Zwilling seine eigenen Größen
+an die Karten an: Keratometrie, Astigmatismus, Asphärizität, Dicke und, wenn er die Vorderfläche deutlich besser beschreibt,
+einen Konus mit Lage, Breite und Ausdünnung. Das ist eine Formbeschreibung, keine Diagnose. Der Restfehler sagt, wie gut sie
+passt; Narben und operierte Hornhäute beschreibt das Modell schlecht. Kmax ist der tangentiale Kmax der angepassten glatten
+Fläche und nicht der gedruckte Wert des Geräts. Als dünnste Stelle gilt die gedruckte Zahl, sofern die Karte sie auf 15\,µm
+bestätigt, sonst die Karte.
+
+\textbf{Dicke bei UV-Beginn.} Der Ausdruck enthält das Epithel, die Schadenskurve gilt für das Stroma bei UV-Beginn. Abgezogen
+werden deshalb die Epitheldicke (50\,µm) und die Entquellung unter Riboflavin (55\,µm, Kaya et al.\ 2012; derselbe Wert wie bei der
+Eichung an Kymionis et al.\ 2012). Die Entquellung steht als Feld \ui{Entquellung bis UV-Beginn} unter \ui{Eingriffe},
+\ui{Crosslinking}; ohne Ausdruck ist sie 0. Mit diesen Werten entspricht die Grenze von 342\,µm bei UV-Beginn 397\,µm nach dem
+Abrasio und 447\,µm dünnster Stelle im Ausdruck. Mit Dextran-freien Lösungen, die das Stroma nicht entquellen, wäre sie kleiner. Über
+dem Konus ist das Epithel oft dünner als 50\,µm.
+
+\textbf{Viele Augen.} \texttt{cmd/pentacam} liest ganze Ordner oder eine Liste, die API \texttt{POST /api/pentacam} einzelne
+Ausdrucke; beide sind in der README beschrieben. Weitergegeben werden darf nur \texttt{zusammenfassung.txt}.
+
+\textbf{Prüfung.} Künstliche Ausdrucke mit bekannter Form kommen auf 1\,µm (Dicke) und 0,4\,µm (Vorderfläche) genau zurück
+(\texttt{TestSynthetic}). Aus dem Ausdruck eines Zwillingsauges entsteht wieder dasselbe Auge: Kmax auf 1\,dpt, Konuslage auf
+0,1\,mm, dünnste Stelle auf 1\,µm (\texttt{TestRundlauf}). In \texttt{TestGleicherZelltod} nennen Grenzrechnung und
+Simulation denselben Zelltod.
+
+\begin{achtung}
+Die Prüfung beruht auf künstlichen Ausdrucken, die dieselben Ziffernbilder benutzen wie der Leser. An echten Ausdrucken ist die
+Genauigkeit in diesem Programm noch nicht gemessen. Vor jeder Auswertung gehören deshalb die Prüfbilder angesehen.
+\end{achtung}
+
 \section{Ergebnisse (rechte Seite)}
 \begin{center}\small
 \begin{tabular}{L{3.2cm}L{11.6cm}}
