@@ -93,8 +93,9 @@ Ist Go installiert, wird gebaut und `http://127.0.0.1:8081/` im Browser geöffne
 
 Der Zwilling rechnet an jeder Stelle die photodynamische Dosis am Endothel (UV mal Riboflavin dort) und daraus den
 Zelltod (Kurve an Kymionis 2012 angepasst). Der neue Reiter **Crosslinking** zeigt Karten von Zelltod und Zelldichte
-und das Einwandern in den Schadensbereich: verklemmt bleibt die Dichte örtlich vermindert, erst unter
-719 Zellen/mm² wandern Zellen vom Rand ein; fließend gleicht sie sich aus. Quellen mit hypoosmolarem Riboflavin
+und rechnet das ganze Endothel auf Zellebene (rund 290 000 Zellen), bis das Mosaik ruht: Teilweiser Zelltod bleibt
+örtlich, eine große Lücke schließt sich nicht – beides folgt aus den Regeln der einzelnen Zelle. Die zulässige
+Bestrahlungsdauer lässt sich wahlweise nach der Zellreserve in und außerhalb der Pupille beurteilen. Quellen mit hypoosmolarem Riboflavin
 senkt den Zelltod bei 340 µm dünnstem Stroma von 7 auf unter 1 %, die vernetzte Schicht schrumpft beim Entquellen
 aber von 300 auf 243 µm. Das sub400-Nomogramm (Hafezi 2021) steht als Vergleichswert daneben.
 

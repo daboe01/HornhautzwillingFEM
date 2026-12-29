@@ -4,13 +4,13 @@ fem/TestNewtonMatchesFIRE 919293d27725ec9c
 fem/TestRelaxFlatDisc f52c90124e98c700
 fem/TestViscRelaxation 85f8c06979a2a0bc
 sim/TestCXLDuenneHornhaut 5d702336d81d85d1
-sim/TestCXLEndothelKarte 4282c9518b6aa3ad
-sim/TestCXLEndothelMigration df1c896fb6841487
-sim/TestCXLEndothelWunde 2599e617706d4c25
+sim/TestCXLEndothelKarte 2202dd39b4f8fbd1
+sim/TestCXLEndothelMigration decbe1f1dc4c1845
 sim/TestCXLFrigelli 32cbaf088f9eef5c
 sim/TestCXLHydratation 2b47502b58959004
 sim/TestCXLIndividuelleGrenze 6d649a103e42b5bc
 sim/TestCXLProtokolle d7871d3b29ba1d8b
+sim/TestCXLReserve efce493ef49a8092
 sim/TestCXLStandardVsIndividualisiert 410518e5ee4b6faf
 sim/TestCXLSub400 597a7870c9e5d996
 sim/TestCorvisHornhautdicke 351dc8f74ecd713a

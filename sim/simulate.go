@@ -307,9 +307,17 @@ func Simulate(cfg cornea.Config) (*Result, error) {
 				f1(pl.EndoMin)+" / "+f1(pl.EndoMin*pl.B.IrradMW*60/1000)+"  (eingestellt "+f1(pl.B.Minutes)+" min)")
 			kv("CXL: vernetzte Tiefe bei dieser Höchstdauer (µm, nach dem Entquellen)", f0(pl.EndoDepthUm)+"  (volles Protokoll "+f0(pl.FinalUm)+")")
 			res.CXLSVG = stack(res.CXLSVG, safeSVG(c.CXL, *pl))
-			if em := RunCXLEndo(post.m, 365); em != nil {
+			if c.CXL.EndoByReserve {
+				rm := ReserveMinutes(post.m)
+				kv(fmt.Sprintf("CXL: Höchstdauer nach Reserve (≥ %s Zellen/mm² in der Pupille, ≥ %s außerhalb) (min / J/cm²)", f0(c.CXL.EndoReservePupil), f0(c.CXL.EndoReserveOut)),
+					f1(rm)+" / "+f1(rm*pl.B.IrradMW*60/1000)+"  (eingestellt "+f1(pl.B.Minutes)+" min)")
+				if rm < pl.B.Minutes {
+					res.Warnings = append(res.Warnings, fmt.Sprintf("Endothelreserve: Bei %.1f min Bestrahlung fällt die Zelldichte unter die Vorgabe (%.0f Zellen/mm² in der Pupille, %.0f außerhalb); eingehalten würde sie bis %.1f min.", pl.B.Minutes, c.CXL.EndoReservePupil, c.CXL.EndoReserveOut, rm))
+				}
+			}
+			if em := RunCXLEndo(post.m); em != nil {
 				res.CXLSVG = stack(res.CXLSVG, em.svg(post.m))
-				res.Metrics = append(res.Metrics, em.metrics()...)
+				res.Metrics = append(res.Metrics, em.metrics(c.CXL)...)
 			}
 		}
 	}

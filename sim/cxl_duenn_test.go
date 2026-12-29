@@ -33,31 +33,28 @@ func kcEndo(t *testing.T, f func(c *cornea.Config)) (*EndoMapResult, *cornea.Mod
 	if err := mp.ApplyInterventions(); err != nil {
 		t.Fatal(err)
 	}
-	return RunCXLEndo(mp, 365), mp
+	return RunCXLEndo(mp), mp
 }
 
 // Zelltod am Endothel gegen die veröffentlichten Serien. Ohne Quellung sah Kymionis et al. 2012 bei 374 µm dünnstem
 // Stroma (unter Dextran-Riboflavin etwa 55 µm dünner, Kaya 2012) nach einem Jahr −10,7 % zentrale Zelldichte; daran
-// ist die Steilheit der Kurve angepasst (verklemmtes Mosaik: die zentrale Dichte bleibt, wie sie nach dem Schaden
-// ist). Mit hypoosmolarer Quellung fanden Raiskup 2011, Gu 2014 und Nassaralla 2013 keine Abnahme.
+// ist die Steilheit der Kurve angepasst. Auf Zellebene gerechnet bleibt die Dichte nach teilweisem Zelltod örtlich
+// vermindert: das Mosaik verklemmt von selbst, ohne dass eine Regel dafür vorgegeben wäre.
+// Mit hypoosmolarer Quellung fanden Raiskup 2011, Gu 2014 und Nassaralla 2013 keine Abnahme.
 func TestCXLEndothelKarte(t *testing.T) {
 	r, mp := kcEndo(t, func(c *cornea.Config) { c.Eye.CCTUm = 369 })
 	n := len(r.Center) - 1
 	d := 100 * (r.Center[n]/r.Rho0 - 1)
-	t.Logf("Kymionis 2012: dünnstes Stroma %.0f µm, zentrale Dichte %.1f %% (gemessen −10,7 %%), Zelltod über 10 %% auf %.1f mm², ganzes Endothel −%.1f %%",
-		mp.Plan.StromaUm, d, r.KillArea, r.LossPct)
+	t.Logf("Kymionis 2012: dünnstes Stroma %.0f µm, %d Zellen, zentrale Dichte %.0f → %.0f → %.0f (%.1f %%, gemessen −10,7 %%), Ruhe nach %.2f Tagen, über 10 %% Zelltod auf %.1f mm², ganzes Endothel −%.1f %%",
+		mp.Plan.StromaUm, r.Cells, r.Rho0, r.Center[0], r.Center[n], d, r.RestDay, r.KillArea, r.LossPct)
 	if math.Abs(mp.Plan.StromaUm-319) > 6 || d > -7 || d < -15 {
 		t.Fatalf("zentrale Dichte %.1f %% bei %.0f µm passt nicht zu Kymionis 2012", d, mp.Plan.StromaUm)
 	}
+	if r.RestDay < 0 || math.Abs(r.Center[n]/r.Center[0]-1) > 0.02 || r.Open[0] > 0.05 {
+		t.Fatal("bei teilweisem Zelltod muss das Mosaik rasch ruhen und die Dichte örtlich vermindert bleiben")
+	}
 	if r.LossPct >= -d/2 {
 		t.Fatal("der Schaden muss örtlich begrenzt sein: Verlust des ganzen Endothels deutlich kleiner als zentral")
-	}
-	// fließendes Mosaik: die Dichte gleicht sich aus, zentral bleibt nur der Verlust des ganzen Endothels
-	f, _ := kcEndo(t, func(c *cornea.Config) { c.Eye.CCTUm = 369; c.CXL.EndoFlow = true })
-	df := 100 * (f.Center[len(f.Center)-1]/f.Rho0 - 1)
-	t.Logf("fließend: zentrale Dichte nach einem Jahr %.1f %%", df)
-	if df < d+3 || df > -f.LossPct+1.5 {
-		t.Fatal("fließend muss sich die zentrale Dichte dem Gesamtverlust nähern")
 	}
 	for _, c := range []struct {
 		n      string
@@ -73,68 +70,62 @@ func TestCXLEndothelKarte(t *testing.T) {
 	}
 }
 
-// Sehr dünne Hornhaut ohne Quellung: Fällt die Dichte unter 719 Zellen/mm², deckt das Mosaik nicht mehr; Zellen
-// wandern vom Rand ein, bis die Lücke zu ist, und die Dichte bleibt dort bei 719 (wie in der Wunde, Bhogal 2016).
-// Die Zellzahl bleibt beim Wandern erhalten. Mit Quellung entsteht keine Lücke.
+// Sehr dünne Hornhaut ohne Quellung: Wo fast alle Zellen sterben, liegt die Descemet-Membran frei. Die Zellen vom
+// Rand wandern nach der Schwerpunktregel ein und breiten sich aus. Das Mosaik kommt aber zur Ruhe, bevor eine große
+// Lücke gedeckt ist: Der verklemmte Rand gibt nur einen Saum von Zellen frei. Vorgegeben ist das nicht, es folgt aus
+// den Regeln der einzelnen Zelle. Mit Quellung entsteht keine Lücke.
 func TestCXLEndothelMigration(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lang")
+	}
 	r, mp := kcEndo(t, func(c *cornea.Config) { c.Eye.CCTUm = 310 })
-	t.Logf("dünnstes Stroma %.0f µm: kleinste Dichte %.0f → %.0f, Lücke zu nach %.0f Tagen, zentral %.0f → %.0f", mp.Plan.StromaUm, r.MinAfter, r.MinEnd, r.CloseDay, r.Center[0], r.Center[len(r.Center)-1])
-	if r.MinAfter >= EndoCover || r.CloseDay <= 0 || math.Abs(r.MinEnd-EndoCover) > 15 {
-		t.Fatal("Lücke entsteht nicht oder schließt sich nicht bei 719 Zellen/mm²")
+	n := len(r.Center) - 1
+	t.Logf("dünnstes Stroma %.0f µm: ungedeckt %.1f → %.1f mm², kleinste Dichte %.0f → %.0f, zentral %.0f → %.0f, Ruhe nach %.1f Tagen",
+		mp.Plan.StromaUm, r.Open[0], r.Open[n], r.MinAfter, r.MinEnd, r.Center[0], r.Center[n], r.RestDay)
+	if r.Open[0] < 3 || r.Open[n] > 0.7*r.Open[0] {
+		t.Fatal("Lücke entsteht nicht oder die Zellen wandern nicht ein")
 	}
-	g := meshGraph(mp.Mesh)
-	a, b := 0.0, 0.0
-	for i := range r.After {
-		a, b = a+r.After[i]*g.area[i], b+r.End[i]*g.area[i]
-	}
-	if math.Abs(a/b-1) > 1e-6 {
-		t.Fatalf("Zellzahl nicht erhalten: %.6f", a/b)
+	if r.RestDay <= 0 || r.Open[n] < 0.5 || r.CloseDay >= 0 {
+		t.Fatal("eine Lücke dieser Größe darf sich im Zellmodell nicht ganz schließen")
 	}
 	s, _ := kcEndo(t, func(c *cornea.Config) { c.Eye.CCTUm = 310; c.CXL.SwellToUm = 420 })
-	if s.MinAfter < 0.97*s.Rho0 || s.CloseDay != 0 {
+	if s.MinAfter < 0.9*s.Rho0 || s.Open[0] > 0.05 {
 		t.Fatal("nach Quellung auf 420 µm darf keine Lücke entstehen")
 	}
 }
 
-// Streifenwunde in Organkultur (Bhogal 2016): 1 mm breit, nach 2 Tagen noch 31–39 % offen, nach 4 Tagen zu,
-// 719 Zellen/mm² in der Wunde. Das Feldmodell trifft den zweiten Tag und die Dichte; der Schluss kommt später.
-func TestCXLEndothelWunde(t *testing.T) {
-	const h, L, w = 0.02, 3.5, 1.0
-	g := chainGraph(L, int(L/h))
-	rho, buf := make([]float64, len(g.area)), make([]float64, len(g.area))
-	in := func(i int) bool { return math.Abs((float64(i)+0.5)*h-L/2) < w/2 }
-	for i := range rho {
-		if !in(i) {
-			rho[i] = 2700
+// Reserve statt Zelltod an der dünnsten Stelle: Die Höchstdauer richtet sich danach, dass in der Pupille und außerhalb
+// eine vorgegebene Zelldichte erhalten bleibt. Mehr Zellen vorher, eine kleinere Vorgabe oder eine Pupille abseits
+// des Konus erlauben längere Bestrahlung.
+func TestCXLReserve(t *testing.T) {
+	mins := func(f func(c *cornea.Config)) float64 {
+		c := cornea.Default()
+		c.Keratoconus.Enable, c.Keratoconus.Stage = true, 3
+		c.Eye.CCTUm = 330
+		c.CXL.Enable, c.CXL.EndoByReserve = true, true
+		c.Measure = cornea.Measure{}
+		f(&c)
+		m, err := cornea.Build(c)
+		if err != nil {
+			t.Fatal(err)
 		}
+		mp := m.Clone()
+		if err := mp.ApplyInterventions(); err != nil {
+			t.Fatal(err)
+		}
+		return ReserveMinutes(mp)
 	}
-	open := func() (a float64) {
-		for i, v := range rho {
-			if v < 0.98*EndoCover {
-				a += g.area[i] * (1 - v/EndoCover)
-			}
-		}
-		return 100 * a / w
+	base := mins(func(c *cornea.Config) {})
+	mehr := mins(func(c *cornea.Config) { c.CXL.EndoCellsPerMm = 3200 })
+	wenig := mins(func(c *cornea.Config) { c.CXL.EndoCellsPerMm = 2100 })
+	mild := mins(func(c *cornea.Config) { c.CXL.EndoReservePupil = 1500 })
+	weg := mins(func(c *cornea.Config) { c.CXL.PupilMm, c.CXL.PupilYMm = 3, 2 })
+	t.Logf("Höchstdauer: 2700 Zellen %.1f min, 3200 %.1f, 2100 %.1f; Vorgabe 1500 statt 2000 %.1f; kleine Pupille abseits des Konus %.1f", base, mehr, wenig, mild, weg)
+	if !(wenig < base && base < mehr && base < mild && base < weg) {
+		t.Fatal("Reihenfolge der Höchstdauern stimmt nicht")
 	}
-	o2, zu := -1.0, 0.0
-	for d := 0.0; d < 30 && zu == 0; d += g.dt {
-		if o2 < 0 && d >= 2 {
-			o2 = open()
-		}
-		if open() < 5 {
-			zu = d
-		}
-		g.step(rho, buf, false)
-	}
-	s, n := 0.0, 0.0
-	for i := range rho {
-		if in(i) {
-			s, n = s+rho[i], n+1
-		}
-	}
-	t.Logf("nach 2 Tagen %.0f %% offen, zu nach %.1f Tagen, Dichte in der Wunde %.0f", o2, zu, s/n)
-	if o2 < 25 || o2 > 42 || zu < 3 || zu > 9 || math.Abs(s/n-719) > 60 {
-		t.Fatal("Streifenwunde weicht von Bhogal 2016 ab")
+	if wenig > 30 || base <= 0 {
+		t.Fatal("bei 2100 Zellen/mm² und 280 µm darf das volle Protokoll die Reserve nicht einhalten")
 	}
 }
 

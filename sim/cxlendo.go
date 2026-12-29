@@ -6,235 +6,277 @@ package sim
 import (
 	"fmt"
 	"math"
+	"math/rand"
 
 	"hornhautzwilling/cornea"
 	"hornhautzwilling/fem"
 )
 
-// Endothel nach dem Crosslinking, ortsaufgelöst. Aus der Stromadicke an jedem Knoten folgt die photodynamische Dosis
-// am Endothel und daraus der Anteil abgestorbener Zellen. Danach wandern Zellen in den Schadensbereich. Gerechnet
-// wird die Zelldichte als Feld auf dem Gitter der Hornhaut; die Regeln sind die des Zellmodells (endothel.go):
-//   - Verklemmt (Standard): Solange das Mosaik geschlossen ist, bleibt jede Zelle an ihrem Platz und vergrößert sich
-//     nur; die Dichte bleibt örtlich vermindert. Erst wo die Dichte unter EndoCover fällt – die Zellen können die
-//     Fläche auch maximal ausgebreitet nicht mehr decken –, wandern Nachbarn ein, bis die Lücke geschlossen ist.
-//   - Fließend: Die Dichte gleicht sich überall aus (obere Schranke für die Umverteilung).
-//
-// EndoCover ist die Dichte, mit der sich eine Wunde in Organkultur schließt (Bhogal 2016: 719 Zellen/mm²). EndoDiff ist
-// so gewählt, dass ein 1 mm breiter Streifen wie dort nach 2 Tagen noch zu etwa einem Drittel offen ist
-// (TestCXLEndothelWunde); der Schluss kommt im Feldmodell später als gemessen (Handbuch).
-var (
-	EndoCover = 719.0 // Zellen/mm²
-	EndoDiff  = 0.06  // mm²/Tag
-)
-
-// densGraph: Knoten mit Fläche und Kanten mit Leitwert (Finite-Volumen-Fassung der Diffusion).
-type densGraph struct {
-	area []float64
-	e    [][2]int
-	w    []float64 // Leitwert (Randlänge ÷ Abstand)
-	dt   float64
-}
-
-func meshGraph(m *fem.Mesh) *densGraph {
-	g := &densGraph{area: make([]float64, m.N)}
-	ws := map[[2]int]float64{}
-	for _, tr := range m.Tris {
-		p := [3][2]float64{m.XY[tr[0]], m.XY[tr[1]], m.XY[tr[2]]}
-		a := math.Abs((p[1][0]-p[0][0])*(p[2][1]-p[0][1])-(p[2][0]-p[0][0])*(p[1][1]-p[0][1])) / 2
-		for k := 0; k < 3; k++ {
-			g.area[tr[k]] += a / 3
-			// Kotangens des Winkels gegenüber der Kante (i, j)
-			i, j, o := tr[(k+1)%3], tr[(k+2)%3], p[k]
-			u := [2]float64{p[(k+1)%3][0] - o[0], p[(k+1)%3][1] - o[1]}
-			v := [2]float64{p[(k+2)%3][0] - o[0], p[(k+2)%3][1] - o[1]}
-			cot := (u[0]*v[0] + u[1]*v[1]) / math.Max(math.Abs(u[0]*v[1]-u[1]*v[0]), 1e-12)
-			if i > j {
-				i, j = j, i
-			}
-			ws[[2]int{i, j}] += cot / 2
-		}
-	}
-	for i := 0; i < m.N; i++ { // feste Reihenfolge
-		for _, t := range m.NodeTris[i] {
-			for _, j := range m.Tris[t] {
-				if w, ok := ws[[2]int{i, j}]; ok && j > i && w > 0 {
-					g.e, g.w = append(g.e, [2]int{i, j}), append(g.w, w)
-					delete(ws, [2]int{i, j})
-				}
-			}
-		}
-	}
-	g.setDt()
-	return g
-}
-
-// chainGraph: Streifen der Länge L (mm) in n Zellen, für die Eichung an der Streifenwunde.
-func chainGraph(L float64, n int) *densGraph {
-	h := L / float64(n)
-	g := &densGraph{area: make([]float64, n)}
-	for i := range g.area {
-		g.area[i] = h
-		if i > 0 {
-			g.e, g.w = append(g.e, [2]int{i - 1, i}), append(g.w, 1/h)
-		}
-	}
-	g.setDt()
-	return g
-}
-
-func (g *densGraph) setDt() {
-	s := make([]float64, len(g.area))
-	for k, e := range g.e {
-		s[e[0]] += EndoDiff * g.w[k]
-		s[e[1]] += EndoDiff * g.w[k]
-	}
-	g.dt = math.Inf(1)
-	for i, a := range g.area {
-		if s[i] > 0 {
-			g.dt = math.Min(g.dt, 0.3*a/s[i])
-		}
-	}
-}
-
-// step: ein Zeitschritt; Zellen wandern von dicht nach dünn, verklemmt nur in nicht gedeckte Gebiete.
-func (g *densGraph) step(rho, buf []float64, flow bool) {
-	for i := range buf {
-		buf[i] = 0
-	}
-	for k, e := range g.e {
-		i, j := e[0], e[1]
-		if rho[i] < rho[j] {
-			i, j = j, i
-		}
-		if !flow && rho[j] >= EndoCover {
-			continue
-		}
-		f := EndoDiff * g.w[k] * (rho[i] - rho[j]) * g.dt
-		buf[i] -= f
-		buf[j] += f
-	}
-	for i := range rho {
-		rho[i] += buf[i] / g.area[i]
-	}
-}
+// Endothel nach dem Crosslinking, ortsaufgelöst und auf Zellebene. Aus der Stromadicke folgt an jedem Ort die
+// photodynamische Dosis am Endothel und daraus die Wahrscheinlichkeit, mit der eine Zelle stirbt. Danach bewegen sich
+// die überlebenden Zellen nach der Schwerpunktregel des Zellmodells (endothel.go), bis das Mosaik zur Ruhe kommt.
+// Vorgegeben sind nur die Regeln der einzelnen Zelle (Ausbreitung höchstens EndoLUm, Schwelle EndoJam aus der Zellform,
+// Wandergeschwindigkeit aus der Wunde in Organkultur). Dass die Dichte bei teilweisem Zelltod örtlich vermindert
+// bleibt und eine Lücke sich mit weit ausgebreiteten Zellen schließt, ergibt sich daraus.
+const endoMaxDays = 60.0
 
 // EndoMapResult: Endothel nach dem Crosslinking.
 type EndoMapResult struct {
-	Kill             []float64 // Anteil abgestorbener Zellen je Knoten (%)
+	Kill             []float64 // Wahrscheinlichkeit des Zelltods je Knoten (%)
 	Rho0             float64
-	After, End       []float64 // Dichte gleich nach dem Schaden und am Ende (Zellen/mm²)
+	After, End       []float64 // Dichte gleich nach dem Schaden und in Ruhe (Zellen/mm², je Knoten)
 	Day              []float64
 	Center, Thin     []float64 // Dichte im Zentrum (wie am Spiegelmikroskop) und an der dünnsten Stelle
-	Open             []float64 // nicht gedeckte Fläche (mm²)
+	Open             []float64 // nicht von Zellen gedeckte Fläche (mm²)
 	KillThin         float64
 	KillCenter       float64
 	KillArea         float64 // Fläche mit mehr als 10 % Zelltod (mm²)
 	LossPct          float64 // Verlust über das ganze Endothel (%)
 	MinAfter, MinEnd float64
-	CloseDay         float64 // Tag, an dem die Lücke geschlossen ist (0 = nie offen, −1 = bleibt offen)
-	Flow             bool
+	CloseDay         float64 // Tag, an dem die Lücke geschlossen ist (0 = nie offen, −1 = noch offen)
+	RestDay          float64 // Tag, an dem das Mosaik zur Ruhe kam (−1 = bewegt sich am Ende noch)
+	Cells            int
+	PupilMean        float64 // Dichte in der Pupille in Ruhe: Mittel und kleinster Wert
+	PupilMin         float64
+	OutMin           float64 // kleinste Dichte außerhalb der Pupille
 	thinXY           [2]float64
+	mosaic           string
 }
 
-// RunCXLEndo rechnet Zelltod und Einwandern für das behandelte Modell über days Tage.
-func RunCXLEndo(m *cornea.Model, days float64) *EndoMapResult {
+// endoKill: Wahrscheinlichkeit des Zelltods je Knoten (%) bei einer Bestrahlung von minutes (0 = wie geplant).
+func endoKill(m *cornea.Model, minutes float64) (kill, stroma []float64) {
+	ms := m.Mesh
+	st := make([]float64, len(ms.Tris))
+	for t := range st {
+		st[t] = m.StromaElemUm(t)
+	}
+	stroma = elemToNode(m, st)
+	kill = make([]float64, ms.N)
+	for i, p := range ms.XY {
+		if b, ok := endoBeamAt(m, p[0], p[1], stroma[i]); ok {
+			if minutes > 0 {
+				b.Minutes = minutes
+			}
+			kill[i] = b.EndoLossPctX(m.Plan.Tol)
+		}
+	}
+	return
+}
+
+func inPupil(c cornea.CXL, x, y float64) bool {
+	return math.Hypot(x-c.PupilXMm, y-c.PupilYMm) <= c.PupilMm/2
+}
+
+// reserveOK: Bleibt bei dieser Bestrahlungsdauer die Dichte in der Pupille und außerhalb über den Vorgaben? Gerechnet
+// aus dem Zelltod am Ort; das gilt, solange keine Lücke entsteht (im verklemmten Mosaik bleibt die Dichte örtlich).
+func reserveOK(m *cornea.Model, minutes float64) bool {
+	c := m.Cfg.CXL
+	kill, _ := endoKill(m, minutes)
+	for i, p := range m.Mesh.XY {
+		d := c.EndoCellsPerMm * (1 - kill[i]/100)
+		lim := c.EndoReserveOut
+		if inPupil(c, p[0], p[1]) {
+			lim = c.EndoReservePupil
+		}
+		if d < lim {
+			return false
+		}
+	}
+	return true
+}
+
+// ReserveMinutes: längste Bestrahlungsdauer, bei der die Reserve erhalten bleibt (min; 0 = schon vorher zu wenig).
+func ReserveMinutes(m *cornea.Model) float64 {
+	if !reserveOK(m, 0.01) {
+		return 0
+	}
+	lo, hi := 0.01, 120.0
+	if reserveOK(m, hi) {
+		return hi
+	}
+	for i := 0; i < 24; i++ {
+		t := (lo + hi) / 2
+		if reserveOK(m, t) {
+			lo = t
+		} else {
+			hi = t
+		}
+	}
+	return lo
+}
+
+// RunCXLEndo rechnet Zelltod und Wanderung der Zellen, bis das Mosaik ruht (höchstens endoMaxDays).
+func RunCXLEndo(m *cornea.Model) *EndoMapResult {
 	pl := m.Plan
 	if pl == nil || pl.Pr.EpiOn {
 		return nil
 	}
 	c := m.Cfg.CXL
 	ms := m.Mesh
-	st := make([]float64, len(ms.Tris))
-	for t := range st {
-		st[t] = m.StromaElemUm(t)
-	}
-	sn := elemToNode(m, st)
-	r := &EndoMapResult{Rho0: math.Max(c.EndoCellsPerMm, 300), Flow: c.EndoFlow, Kill: make([]float64, ms.N)}
-	g := meshGraph(ms)
-	rho := make([]float64, ms.N)
-	// Messfeld im Zentrum (Spiegelmikroskop) und dünnste Stelle
-	var ce []int
-	thin, tot, dead := 0, 0.0, 0.0
-	for i, p := range ms.XY {
-		if b, ok := endoBeamAt(m, p[0], p[1], sn[i]); ok {
-			r.Kill[i] = b.EndoLossPct()
-		}
-		rho[i] = r.Rho0 * (1 - r.Kill[i]/100)
-		if math.Hypot(p[0], p[1]) < 0.5 {
-			ce = append(ce, i)
-		}
+	r := &EndoMapResult{Rho0: math.Max(c.EndoCellsPerMm, 300)}
+	var sn []float64
+	r.Kill, sn = endoKill(m, 0)
+	thin := 0
+	for i := range sn {
 		if sn[i] < sn[thin] {
 			thin = i
 		}
-		tot += g.area[i]
-		dead += g.area[i] * r.Kill[i] / 100
-		if r.Kill[i] > 10 {
-			r.KillArea += g.area[i]
-		}
-	}
-	mean := func(v []float64, idx []int) float64 {
-		s, a := 0.0, 0.0
-		for _, i := range idx {
-			s, a = s+v[i]*g.area[i], a+g.area[i]
-		}
-		return s / a
 	}
 	r.thinXY = ms.XY[thin]
-	r.KillThin, r.KillCenter, r.LossPct = r.Kill[thin], mean(r.Kill, ce), 100*dead/tot
-	r.After = append([]float64(nil), rho...)
-	open := func() (a float64) {
-		for i, v := range rho {
-			if v < 0.98*EndoCover {
-				a += g.area[i] * (1 - v/EndoCover)
+	r.KillThin = r.Kill[thin]
+
+	// Mosaik über der ganzen Hornhaut (µm, Mitte der Hornhaut in der Mitte des Blatts; die Ecken sind Füllung)
+	rng := rand.New(rand.NewSource(11))
+	side := (2*ms.RL + 0.6) * 1000
+	a := newActiveSheet(tiledSheet(r.Rho0, side, side, rng))
+	ox, oy := a.W/2, a.H/2
+	ps := polarSampler{ms}
+	mm := func(i int) (float64, float64) { return (a.x[i] - ox) / 1000, (a.y[i] - oy) / 1000 }
+	inside := func(i int) bool { x, y := mm(i); return math.Hypot(x, y) < ms.RL }
+	n0 := 0
+	for i := range a.x {
+		if inside(i) {
+			n0++
+		}
+	}
+	a.kill(func(i int) bool {
+		x, y := mm(i)
+		k := ps.at(r.Kill, x, y)
+		return !math.IsNaN(k) && rng.Float64() < k/100
+	})
+	n1 := 0
+	for i := range a.x {
+		if inside(i) {
+			n1++
+		}
+	}
+	r.Cells, r.LossPct = n0, 100*(1-float64(n1)/float64(n0))
+
+	// Dichte: Zellen im Umkreis von 0,25 mm
+	const rad = 0.25
+	dens := func(x, y, rr float64) float64 {
+		n := 0
+		X, Y := x*1000+ox, y*1000+oy
+		u0, v0 := a.cell(X-rr*1000, Y-rr*1000)
+		u1, v1 := a.cell(X+rr*1000, Y+rr*1000)
+		for v := v0; v <= v1; v++ {
+			for u := u0; u <= u1; u++ {
+				for j := a.head[v*a.gx+u]; j >= 0; j = a.next[j] {
+					if math.Hypot(a.x[j]-X, a.y[j]-Y) <= rr*1000 {
+						n++
+					}
+				}
 			}
 		}
-		return
+		return float64(n) / (math.Pi * rr * rr)
 	}
-	r.MinAfter = math.Inf(1)
-	for _, v := range rho {
-		r.MinAfter = math.Min(r.MinAfter, v)
+	nodes := func() []float64 {
+		a.grid()
+		out := make([]float64, ms.N)
+		for i, p := range ms.XY {
+			out[i] = dens(p[0], p[1], rad)
+		}
+		return out
 	}
+	// gedeckte Fläche: Summe der Zellflächen, laufend nachgeführt
+	area := make([]float64, len(a.x))
+	for i, e := range a.geo(nil) {
+		area[i] = e.area
+	}
+	a.area = area
+	open := func() float64 { return math.Max(a.W*a.H-a.covered(), 0) / 1e6 }
+	r.After = nodes()
 	o0 := open()
-	if o0 > 0 {
+	gap := o0 > 0.3
+	if gap {
 		r.CloseDay = -1
 	}
-	buf := make([]float64, ms.N)
-	n := int(math.Ceil(days / g.dt))
-	every := max(n/200, 1)
-	for k := 0; k <= n; k++ {
-		t := float64(k) * g.dt
-		if k%every == 0 || k == n {
-			r.Day, r.Center, r.Thin, r.Open = append(r.Day, t), append(r.Center, mean(rho, ce)), append(r.Thin, rho[thin]), append(r.Open, open())
+	r.RestDay = -1
+	rec := func(k int) {
+		a.grid()
+		r.Day = append(r.Day, float64(k)/EndoSweeps)
+		r.Center, r.Thin, r.Open = append(r.Center, dens(0, 0, 0.5)), append(r.Thin, dens(r.thinXY[0], r.thinXY[1], rad)), append(r.Open, open())
+	}
+	rec(0)
+	nmax := int(endoMaxDays * EndoSweeps)
+	for k := 1; k <= nmax; k++ {
+		moved := a.sweep(EndoJam, EndoStep)
+		if k%48 == 0 || moved == 0 || k == nmax {
+			rec(k)
+			if r.CloseDay < 0 && open() < 0.05*o0 {
+				r.CloseDay = float64(k) / EndoSweeps
+			}
 		}
-		if r.CloseDay < 0 && open() < 0.05*o0 {
-			r.CloseDay = t
-		}
-		if k < n {
-			g.step(rho, buf, r.Flow)
+		if moved == 0 {
+			r.RestDay = float64(k) / EndoSweeps
+			break
 		}
 	}
-	r.End = rho
-	r.MinEnd = math.Inf(1)
-	for _, v := range rho {
-		r.MinEnd = math.Min(r.MinEnd, v)
+	r.End = nodes()
+	r.MinAfter, r.MinEnd, r.PupilMin, r.OutMin = math.Inf(1), math.Inf(1), math.Inf(1), math.Inf(1)
+	pn, ce := 0.0, 0.0
+	nce := 0.0
+	for i, p := range ms.XY {
+		if math.Hypot(p[0], p[1]) > ms.RL-rad { // am Rand reicht der Zählkreis über den Limbus
+			continue
+		}
+		r.MinAfter, r.MinEnd = math.Min(r.MinAfter, r.After[i]), math.Min(r.MinEnd, r.End[i])
+		if inPupil(c, p[0], p[1]) {
+			r.PupilMin = math.Min(r.PupilMin, r.End[i])
+			r.PupilMean += r.End[i]
+			pn++
+		} else {
+			r.OutMin = math.Min(r.OutMin, r.End[i])
+		}
+		if math.Hypot(p[0], p[1]) < 0.5 {
+			ce += r.Kill[i]
+			nce++
+		}
 	}
+	if pn > 0 {
+		r.PupilMean /= pn
+	}
+	if nce > 0 {
+		r.KillCenter = ce / nce
+	}
+	r.KillArea = killArea(ms, r.Kill, 10)
+	r.mosaic = a.windowSVG(r.thinXY[0]*1000+ox, r.thinXY[1]*1000+oy, r.Rho0)
 	return r
 }
 
-func (r *EndoMapResult) metrics() []KV {
+// killArea: Fläche (mm²), auf der mehr als lim Prozent der Zellen sterben.
+func killArea(ms *fem.Mesh, kill []float64, lim float64) (a float64) {
+	for _, tr := range ms.Tris {
+		p := [3][2]float64{ms.XY[tr[0]], ms.XY[tr[1]], ms.XY[tr[2]]}
+		ar := math.Abs((p[1][0]-p[0][0])*(p[2][1]-p[0][1])-(p[2][0]-p[0][0])*(p[1][1]-p[0][1])) / 2
+		for _, n := range tr {
+			if kill[n] > lim {
+				a += ar / 3
+			}
+		}
+	}
+	return
+}
+
+func (r *EndoMapResult) metrics(c cornea.CXL) []KV {
 	last := len(r.Day) - 1
-	at := func(d float64) float64 { return linInterp(r.Day, r.Center, d) }
+	at := func(d float64) float64 { return linInterp(r.Day, r.Center, math.Min(d, r.Day[last])) }
+	ruhe := fmt.Sprintf("in Ruhe nach %s Tagen", f1(r.RestDay))
+	if r.RestDay < 0 {
+		ruhe = fmt.Sprintf("nach %.0f Tagen noch in Bewegung", r.Day[last])
+	}
 	kv := []KV{
 		{"CXL-Endothel: Zelltod an der dünnsten Stelle / im Zentrum (%)", f1(r.KillThin) + " / " + f1(r.KillCenter)},
 		{"CXL-Endothel: Fläche mit über 10 % Zelltod (mm²) / Verlust des ganzen Endothels (%)", f1(r.KillArea) + " / " + f1(r.LossPct)},
-		{"CXL-Endothel: zentrale Zelldichte vorher → 1 Monat → 12 Monate (Zellen/mm²)", fmt.Sprintf("%s → %s → %s  (%s %%)", f0(r.Rho0), f0(at(30)), f0(r.Center[last]), signed1(100*(r.Center[last]/r.Rho0-1)))},
-		{"CXL-Endothel: kleinste Dichte nach dem Schaden → am Ende (Zellen/mm²)", f0(r.MinAfter) + " → " + f0(r.MinEnd)},
+		{"CXL-Endothel: zentrale Zelldichte vorher → nach dem Schaden → in Ruhe (Zellen/mm²)", fmt.Sprintf("%s → %s → %s  (%s %%; %s)", f0(r.Rho0), f0(at(0)), f0(r.Center[last]), signed1(100*(r.Center[last]/r.Rho0-1)), ruhe)},
+		{"CXL-Endothel: kleinste Dichte nach dem Schaden → in Ruhe (Zellen/mm²)", f0(r.MinAfter) + " → " + f0(r.MinEnd)},
+		{fmt.Sprintf("CXL-Endothel: Dichte in der Pupille (%s mm) im Mittel / kleinster Wert; außerhalb kleinster Wert", f1(c.PupilMm)), f0(r.PupilMean) + " / " + f0(r.PupilMin) + "; " + f0(r.OutMin)},
 	}
 	switch {
 	case r.CloseDay > 0:
-		kv = append(kv, KV{"CXL-Endothel: Lücke im Mosaik geschlossen nach (Tagen, Wanderung wie in Organkultur)", f1(r.CloseDay)})
+		kv = append(kv, KV{"CXL-Endothel: freiliegende Descemet-Membran gedeckt nach (Tagen, Wanderung wie in Organkultur)", f1(r.CloseDay) + fmt.Sprintf("  (anfangs %s mm²)", f1(r.Open[0]))})
 	case r.CloseDay < 0:
-		kv = append(kv, KV{"CXL-Endothel: Lücke im Mosaik", fmt.Sprintf("bleibt offen (%.1f mm² nach %.0f Tagen)", r.Open[last], r.Day[last])})
+		kv = append(kv, KV{"CXL-Endothel: freiliegende Descemet-Membran (mm², auch bei größter Ausbreitung der Zellen)", fmt.Sprintf("%s → %s; das Mosaik deckt die Lücke nicht", f1(r.Open[0]), f1(r.Open[last]))})
 	}
 	return kv
 }
@@ -247,29 +289,35 @@ func signed1(v float64) string {
 	return "+" + s
 }
 
-// svg: Karten von Zelltod und Dichte, darunter der Verlauf.
+// svg: Karten von Zelltod und Dichte, das Mosaik an der dünnsten Stelle und der Verlauf.
 func (r *EndoMapResult) svg(m *cornea.Model) string {
 	hi := math.Ceil(r.Rho0/500) * 500
-	mode := map[bool]string{true: "fließend", false: "verklemmt"}[r.Flow]
 	mk := [][3]float64{{r.thinXY[0], r.thinXY[1], 1}}
 	kmax := 10.0
 	for _, v := range r.Kill {
 		kmax = math.Max(kmax, math.Ceil(v/10)*10)
 	}
+	T := r.Day[len(r.Day)-1]
 	maps := mapsSVG(m.Mesh, []mapSpec{
 		{Title: "Endothel: Zelltod durch die Bestrahlung", Vals: r.Kill, Lo: 0, Hi: kmax, Scale: scaleSeq, Unit: "%", Marks: mk},
 		{Title: "Zelldichte gleich nach dem Schaden", Vals: r.After, Lo: 0, Hi: hi, Scale: scalePachy, Unit: "/mm²", Marks: mk},
-		{Title: fmt.Sprintf("Zelldichte nach %.0f Tagen (%s)", r.Day[len(r.Day)-1], mode), Vals: r.End, Lo: 0, Hi: hi, Scale: scalePachy, Unit: "/mm²", Marks: mk},
+		{Title: fmt.Sprintf("Zelldichte nach %s Tagen", f1(T)), Vals: r.End, Lo: 0, Hi: hi, Scale: scalePachy, Unit: "/mm²", Marks: mk},
 	}, 3, m.Mesh.RL)
-	T := r.Day[len(r.Day)-1]
+	T = math.Max(T, 0.5)
 	ch := newChart(720, 270, 0, T, 0, hi)
-	ch.axes(ticks(0, T, 6), ticks(0, hi, 5), fmtv(0), fmtv(0), "Tage nach dem Crosslinking", "Zellen/mm²", "Endothel: Zelldichte im Zentrum und an der dünnsten Stelle ("+mode+")")
-	ch.line([]float64{0, T}, []float64{EndoCover, EndoCover}, cInk2, "2 3", 1.2)
-	fmt.Fprintf(&ch.b, `<text x="%.1f" y="%.1f" font-size="11" fill="%s" text-anchor="end" %s>darunter deckt das Mosaik nicht mehr (719/mm², Bhogal 2016)</text>`, 700.0, ch.Y(EndoCover)-5, cInk2, font)
+	ch.axes(ticks(0, T, 6), ticks(0, hi, 5), fmtv(map[bool]int{true: 0, false: 1}[T >= 6]), fmtv(0), "Tage nach dem Crosslinking", "Zellen/mm²", fmt.Sprintf("Endothel auf Zellebene (%d Zellen): Dichte im Zentrum und an der dünnsten Stelle", r.Cells))
 	ch.line(r.Day, r.Center, cS1, "", 2.2)
 	ch.line(r.Day, r.Thin, cS2, "6 3", 2.2)
-	ch.legend([][3]string{{"Zentrum (Messfeld des Spiegelmikroskops)", cS1, ""}, {"dünnste Stelle", cS2, "6 3"}}, 66, 40)
-	return stack(maps, ch.end())
+	ch.legend([][3]string{{"Zentrum (Messfeld des Spiegelmikroskops)", cS1, ""}, {"dünnste Stelle", cS2, "6 3"}}, 66, hiLegendY(r))
+	return stack(maps, r.mosaic, ch.end())
+}
+
+// hiLegendY: Legende dorthin, wo die Kurven nicht sind.
+func hiLegendY(r *EndoMapResult) float64 {
+	if r.Center[len(r.Center)-1] > 0.6*math.Ceil(r.Rho0/500)*500 {
+		return 200
+	}
+	return 40
 }
 
 // safeSVG: ab welcher Stromadicke dieses Protokoll den eingestellten Zelltod einhält und wie lange an dieser Stelle

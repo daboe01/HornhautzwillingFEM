@@ -813,20 +813,37 @@ achtfache Dosis ohne Zellverlust, allerdings bei 18\,mW/cm²), der Zelltod ist d
 beschleunigten Protokollen fehlt im Gewebe Sauerstoff (Seiler et al.\ 2021); Ozgurhan et al.\ 2015 sahen bei
 30\,mW/cm² in dünnen Hornhäuten keinen Zellverlust. Der Zwilling rechnet dort nur nach der Dosis und warnt.
 
-\textbf{Ortsaufgelöst mit Einwandern.} Die Dosis wird an jedem Knoten aus der örtlichen Stromadicke gerechnet; der
-Reiter \ui{Crosslinking} zeigt den Zelltod als Karte, die Zelldichte gleich danach und nach einem Jahr. Für die
-Umverteilung gelten die Regeln des Zellmodells (Abschnitt~\ref{sec:endothel}), als Dichtefeld gerechnet. Verklemmt
-(Standard): Solange das Mosaik geschlossen ist, vergrößern sich die überlebenden Zellen nur, die Dichte bleibt
-örtlich vermindert. Erst wo sie unter 719\,Zellen/mm² fällt (Dichte in der geschlossenen Wunde, Bhogal et al.\ 2016),
-deckt das Mosaik nicht mehr, und Zellen wandern vom Rand ein, bis die Lücke zu ist. Das Tempo ist an der 1-mm-Streifenwunde
-in Organkultur geeicht (nach 2~Tagen 31\,\% offen wie gemessen; der Schluss kommt mit 6 statt 4~Tagen später,
-\texttt{TestCXLEndothelWunde}). Fließend (Schalter): Die Dichte gleicht sich über die ganze Hornhaut aus. Die
-Wirklichkeit liegt dazwischen. Beispiele (Keratokonus Stadium 3, Dresden-CXL, 2700\,Zellen/mm²): Bei 319\,µm sterben
-im Zentrum 11\,\% der Zellen, über 10\,\% Zelltod nur auf 1,1\,mm², vom ganzen Endothel 1,3\,\%; fließend bliebe zentral
-nach einem Jahr nur $-1{,}3$\,\%. Bei 260\,µm sterben im Zentrum über 90\,\%, die Dichte fällt auf 190\,Zellen/mm²;
-die Lücke schließt sich nach etwa zwei Monaten, zentral bleiben 719\,Zellen/mm² ($-73$\,\%), bezahlt von einem
-ausgedünnten Saum um die Läsion (\texttt{TestCXLEndothelMigration}). Die Zeiten gelten für die Wanderung in
-Organkultur und sind in vivo unbekannt; eine Zellteilung ist nicht angesetzt.
+\textbf{Ortsaufgelöst auf Zellebene.} Die Dosis wird an jedem Ort aus der Stromadicke gerechnet und gibt die
+Wahrscheinlichkeit, mit der eine Zelle stirbt. Gerechnet wird das ganze Endothel als Mosaik einzelner Zellen (bei
+2700\,Zellen/mm² etwa 290\,000). Nach dem Zelltod bewegen sich die Überlebenden nach der Schwerpunktregel des
+Zellmodells (Abschnitt~\ref{sec:endothel}), bis das Mosaik zur Ruhe kommt. Vorgegeben sind nur die Regeln der einzelnen
+Zelle: größte Ausbreitung, Schwelle aus der Zellform, Wandergeschwindigkeit aus der Wunde in Organkultur. Der Reiter
+\ui{Crosslinking} zeigt den Zelltod als Karte, die Dichte gleich danach und in Ruhe, das Mosaik an der dünnsten
+Stelle und den Verlauf. Zwei Dinge ergeben sich von selbst (\texttt{TestCXLEndothelKarte},
+\texttt{TestCXLEndothelMigration}):
+\begin{itemize}[leftmargin=*]
+  \item \emph{Teilweiser Zelltod bleibt örtlich.} Die Nachbarn vergrößern sich, das Mosaik verklemmt nach Stunden,
+        die Dichte gleicht sich nicht aus. Bei 319\,µm (wie Kymionis 2012) sinkt die zentrale Dichte von 2700 auf
+        2390\,Zellen/mm² ($-11$\,\%) und bleibt dort; über 10\,\% Zelltod gibt es nur auf 1,1\,mm², vom ganzen Endothel
+        gehen 1,4\,\% verloren.
+  \item \emph{Eine große Lücke schließt sich nicht.} Bei 260\,µm sterben im Zentrum über 90\,\% der Zellen. Die
+        Randzellen wandern ein und breiten sich aus, der verklemmte Rand gibt aber nur einen Saum von Zellen frei.
+        Nach gut einer Woche ruht das Mosaik; im Zentrum sitzen die Überlebenden einzeln und voll ausgebreitet, von
+        anfangs 10,4\,mm² bleiben 4,7\,mm² Descemet-Membran ungedeckt. Das entspräche einer bleibenden Dekompensation.
+\end{itemize}
+Grenzen: Die größte Ausbreitung einer Zelle (Radius 24\,µm) und das Tempo stammen aus der Wunde in Organkultur über
+Tage (Bhogal et al.\ 2016). Über Monate können sich Endothelzellen in vivo vermutlich weiter vergrößern und langsam
+nachrücken; Zellteilung ist nicht angesetzt. Die ungedeckte Fläche ist deshalb eher eine obere Schranke.
+
+\textbf{Reserve und Pupille.} Ob ein Zellverlust klinisch zählt, hängt davon ab, wo er liegt und wie viele Zellen
+vorher da waren. Mit dem Schalter \ui{Höchstdauer nach Reserve und Pupille beurteilen} richtet sich die zulässige
+Bestrahlungsdauer nicht mehr nach dem Zelltod an der dünnsten Stelle, sondern danach, dass in der Pupille und außerhalb
+je eine vorgegebene Zelldichte erhalten bleibt (Standard 2000 und 1000\,Zellen/mm², Pupille 4\,mm; das sind
+Vorgaben zum Einstellen, keine Literaturwerte). Lage und Größe der Pupille sind einstellbar. Beispiel (280\,µm
+dünnstes Stroma, 2700\,Zellen/mm²): zulässig 24,4\,min; mit 3200\,Zellen/mm² vorher 25,8\,min, mit 2100 nur 20,0\,min;
+mit einer Vorgabe von 1500 statt 2000\,Zellen/mm² 26,6\,min (\texttt{TestCXLReserve}). Die Kurve ist steil, die Dauer
+ändert sich deshalb wenig; ob das volle Protokoll die Reserve einhält, hängt aber deutlich von der Ausgangsdichte ab.
+Die Kennzahlen nennen dazu die Dichte in der Pupille (Mittel und kleinster Wert) und den kleinsten Wert außerhalb.
 
 \textbf{Quellen.} Hypoosmolares Riboflavin quillt das Stroma vor der Bestrahlung auf (Hafezi et al.\ 2009). Die Quellung
 geht während der Bestrahlung zurück: Nassaralla et al.\ 2013 maßen 330\,→\,418\,µm und am Ende der 30\,min noch 384\,µm;
