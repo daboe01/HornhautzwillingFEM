@@ -802,51 +802,79 @@ Bestrahlungsstärke (Wollensak et al.\ 2003, Zellkultur: 4 statt 0,35\,mW/cm²).
 UV-Dosis und Riboflavin am Endothel (Marcovich et al.\ 2020). Der Zwilling rechnet eine \emph{photodynamische Dosis}:
 die UV-Dosis, gewichtet mit dem Riboflavin am Endothel relativ zu einer gesättigten 400-µm-Hornhaut. Dünnere
 Hornhäute sind damit doppelt gefährdet (mehr UV und mehr Riboflavin am Endothel). Am Kaninchen fanden Wollensak
-et al.\ ab 0,65\,J/cm² deutliche Nekrose und Apoptose, in Zellkultur eine abrupte Schwelle. Der Zwilling setzt eine
-steile Schwellenkurve um 0,65\,J/cm² an (dort stirbt die Hälfte der Zellen). Ihre Steilheit ist an Kymionis et al.\
-2012 angepasst: 374\,µm dünnstes Stroma ohne Quellung, unter Dextran-Riboflavin etwa 55\,µm dünner (Kaya 2012),
-nach einem Jahr $-10{,}7$\,\% zentrale Zelldichte; der Zwilling rechnet für dieses Auge $-10{,}6$\,\%
-(\texttt{TestCXLEndothelKarte}). Für die Serien mit hypoosmolarer Quellung (Raiskup 2011, Gu 2014, Nassaralla 2013)
-sagt er unter 1\,\% voraus; dort wurde keine Abnahme gemessen. Die Kurve hängt an einer einzigen klinischen Serie und
-ist entsprechend unsicher. Menschliches Endothel war ex vivo deutlich widerstandsfähiger (Mooren et al.\ 2016:
-achtfache Dosis ohne Zellverlust, allerdings bei 18\,mW/cm²), der Zelltod ist deshalb eher eine obere Schranke. Bei
-beschleunigten Protokollen fehlt im Gewebe Sauerstoff (Seiler et al.\ 2021); Ozgurhan et al.\ 2015 sahen bei
-30\,mW/cm² in dünnen Hornhäuten keinen Zellverlust. Der Zwilling rechnet dort nur nach der Dosis und warnt.
+et al.\ ab 0,65\,J/cm² deutliche Nekrose und Apoptose, in Zellkultur eine abrupte Schwelle.
+
+Der Anteil abgestorbener Zellen folgt einer Schwellenkurve mit zwei Zahlen: der Dosis, bei der die Hälfte stirbt
+(0,78\,J/cm²), und der Steilheit (10,1). Beide sind an der Serie von Kymionis et al.\ 2012 angepasst
+(\texttt{TestCXLEndothelEichung}): 14 Augen mit 340 bis 399\,µm dünnstem Stroma (im Mittel 374\,µm), Dresden-CXL ohne
+Quellung; die zentrale Zelldichte sank im Mittel um 10,7\,\%, im schlechtesten Auge auf 1448\,Zellen/mm² (etwa
+$-45$\,\%). Gerechnet wird jedes Auge der Serie für sich. Das ist nötig, weil die Kurve steil ist: Die dünnsten Augen
+bestimmen den Mittelwert (Zwilling: dünnstes Auge 46\,\%, Auge mittlerer Dicke 5,5\,\%, dickstes 0,8\,\%, Mittel
+10,6\,\%). Bei der Schwelle des Tierversuchs sterben nach dieser Kurve 14\,\%, 1\,\% bei 0,49\,J/cm². Für die Serien mit
+hypoosmolarer Quellung (Raiskup 2011, Gu 2014, Nassaralla 2013) sagt der Zwilling unter 0,1\,\% voraus; dort wurde
+keine Abnahme gemessen.
+
+\textbf{Was daran unsicher ist.}
+\begin{itemize}[leftmargin=*]
+  \item Die Kurve hängt an einer einzigen klinischen Serie, von der nur die Zusammenfassung gelesen wurde. Angenommen
+        sind: Dicken normalverteilt im berichteten Bereich; das schlechteste Auge war das dünnste; unter
+        Dextran-Riboflavin wurde das Stroma vor der Bestrahlung 55\,µm dünner (Kaya et al.\ 2012; Nassaralla et al.\
+        2013 maßen nur 11\,µm). Mit weniger Entquellung läge die Schwelle tiefer.
+  \item Die Optik ist auf Spoerl et al.\ 2007 geeicht. Messungen an menschlichen Spenderhornhäuten und am Kaninchen
+        (Marcovich 2020) fanden deutlich mehr UV am Endothel. Für die Schadensrechnung hebt sich das zum Teil auf,
+        weil die Kurve mit derselben Optik an klinische Zellzahlen angepasst ist; für andere Dicken und Protokolle
+        bleibt ein Fehler.
+  \item Menschliches Endothel war ex vivo deutlich widerstandsfähiger (Mooren et al.\ 2016: achtfache Dosis ohne
+        Zellverlust, allerdings bei 18\,mW/cm²). Der Zelltod ist deshalb eher eine obere Schranke.
+  \item Bei beschleunigten Protokollen fehlt im Gewebe Sauerstoff (Seiler et al.\ 2021); Ozgurhan et al.\ 2015 sahen
+        bei 30\,mW/cm² in dünnen Hornhäuten keinen Zellverlust. Der Zwilling rechnet dort nur nach der Dosis und warnt.
+  \item Der Strahl ist über die Behandlungszone gleichmäßig angesetzt, die Quellung überall anteilig gleich.
+\end{itemize}
 
 \textbf{Ortsaufgelöst auf Zellebene.} Die Dosis wird an jedem Ort aus der Stromadicke gerechnet und gibt die
 Wahrscheinlichkeit, mit der eine Zelle stirbt. Gerechnet wird das ganze Endothel als Mosaik einzelner Zellen (bei
 2700\,Zellen/mm² etwa 290\,000). Nach dem Zelltod bewegen sich die Überlebenden nach der Schwerpunktregel des
 Zellmodells (Abschnitt~\ref{sec:endothel}), bis das Mosaik zur Ruhe kommt. Vorgegeben sind nur die Regeln der einzelnen
 Zelle: Schwelle aus der Zellform, Wandergeschwindigkeit aus der Wunde in Organkultur und die größte Ausbreitung einer
-Zelle. Letztere wird als die kleinste Dichte angegeben, die eine geschlossene Schicht noch decken kann
-(\ui{noch deckbare Dichte}, Standard 700\,Zellen/mm² nach der geschlossenen Wunde bei Bhogal et al.\ 2016; das
-entspricht einem Zellradius von 35\,µm). Der Reiter \ui{Crosslinking} zeigt den Zelltod als Karte, die Dichte gleich
-danach und in Ruhe, das Mosaik an der dünnsten Stelle und den Verlauf. Zwei Dinge ergeben sich von selbst
-(\texttt{TestCXLEndothelKarte}, \texttt{TestCXLEndothelMigration}):
+Zelle.
+
+Diese Ausbreitung wird als die kleinste Dichte angegeben, die eine geschlossene Schicht noch decken kann
+(\ui{noch deckbare Dichte}, Standard 350\,Zellen/mm²). Der Zusammenhang zum Zellradius ist im Modell gemessen und
+nicht angenommen: Eine ungeordnete Schicht der Dichte $\varrho$ deckt die Fläche gerade dann, wenn die Zellen bis
+$620/\sqrt{\varrho}$\,µm reichen ($\varrho$ in Zellen/mm²); 15\,\% weniger lassen schon 15\,\% der Fläche frei
+(\texttt{TestEndothelDeckung}). Der gemessene Wert entspricht dem Sechseck-Ideal 620,4 --- die Unordnung des Mosaiks
+kostet also nichts. 350\,Zellen/mm² bedeuten damit Zellen bis 33\,µm Radius (etwa 65\,µm Durchmesser). Nebenbei fällt
+auf: Die 24\,µm, mit denen das Kulturmodell die Wunde rechnet, decken bis 670\,Zellen/mm² --- gerade die Dichte, die
+Bhogal et al.\ 2016 in der geschlossenen Wunde fanden (719). Die Wunde hört dort also auf, weil die Zellen nicht
+größer werden, nicht weil der Nachschub fehlt.
+
+Der Reiter \ui{Crosslinking} zeigt den Zelltod als Karte, die Dichte gleich danach und in Ruhe, das Mosaik an der
+dünnsten Stelle und den Verlauf. Zwei Dinge ergeben sich von selbst (\texttt{TestCXLEndothelKarte},
+\texttt{TestCXLEndothelMigration}):
 \begin{itemize}[leftmargin=*]
   \item \emph{Teilweiser Zelltod bleibt örtlich.} Die Nachbarn vergrößern sich, das Mosaik verklemmt nach Stunden,
-        die Dichte gleicht sich nicht aus. Bei 319\,µm (wie Kymionis 2012) sinkt die zentrale Dichte von 2700 auf
-        2390\,Zellen/mm² ($-11$\,\%) und bleibt dort; über 10\,\% Zelltod gibt es nur auf 1,1\,mm², vom ganzen Endothel
-        gehen 1,4\,\% verloren.
-  \item \emph{Eine Lücke wird durch Vergrößerung gedeckt, nicht durch Nachschub.} Bei 260\,µm sterben im Zentrum über
-        90\,\% der Zellen, anfangs liegen 4,3\,mm² Descemet-Membran frei. Die Randzellen wandern ein und breiten sich
-        aus; nach knapp drei Tagen ist die Fläche praktisch gedeckt, nach sieben Tagen ruht das Mosaik. Die Dichte
-        bleibt bei 240 bis 260\,Zellen/mm², also weit unter dem, was eine Hornhaut klar hält --- gedeckt heißt hier
-        nicht erholt.
+        die Dichte gleicht sich nicht aus. Bei 300\,µm dünnstem Stroma sterben an der dünnsten Stelle 20\,\% der Zellen;
+        die zentrale Dichte sinkt von 2700 auf 2140\,Zellen/mm² und bleibt dort. Über 10\,\% Zelltod gibt es auf
+        9,9\,mm², vom ganzen Endothel gehen 2,6\,\% verloren. Karte und Punktrechnung stimmen an der dünnsten Stelle
+        überein (\texttt{TestCXLEndothelKarte}).
+  \item \emph{Eine Lücke wird durch Vergrößerung gedeckt, nicht durch Nachschub.} Bei 260\,µm sterben im Zentrum fast
+        90\,\% der Zellen, anfangs liegen 1,9\,mm² Descemet-Membran frei. Die Überlebenden breiten sich aus, nach
+        Stunden ist die Fläche gedeckt, nach knapp zwei Tagen ruht das Mosaik. Die Dichte bleibt bei 340 bis
+        370\,Zellen/mm², also an der Grenze dessen, was die Zellen decken können --- gedeckt heißt hier nicht erholt.
 \end{itemize}
-Das Ergebnis hängt ganz an der größten Zellausbreitung: Lässt man eine Zelle nur bis 1500\,Zellen/mm² decken, bleiben
-von anfangs 10,4\,mm² noch 4,7\,mm² frei. Eine Regel über Lücken gibt es im Modell nicht, nur diese eine Zahl --- und
-sie ist eine Messung aus der Organkultur über Tage. Über Monate können sich Endothelzellen in vivo vermutlich weiter
-vergrößern und langsam nachrücken; Zellteilung ist nicht angesetzt. Die freie Fläche ist deshalb eine obere, die
-Enddichte eine untere Schranke.
+Das Ergebnis hängt ganz an der größten Zellausbreitung: Bleiben die Zellen so klein wie in der Wunde nach vier Tagen
+(670\,Zellen/mm²), so bleiben von anfangs 5,5\,mm² noch 1,1\,mm² frei. Eine Regel über Lücken gibt es im Modell nicht,
+nur diese eine Zahl. Über Monate können sich Endothelzellen in vivo vermutlich noch weiter vergrößern und langsam
+nachrücken; Zellteilung ist nicht angesetzt. Die freie Fläche ist deshalb eine obere, die Enddichte eine untere
+Schranke.
 
 \textbf{Reserve und Pupille.} Ob ein Zellverlust klinisch zählt, hängt davon ab, wo er liegt und wie viele Zellen
 vorher da waren. Mit dem Schalter \ui{Höchstdauer nach Reserve und Pupille beurteilen} richtet sich die zulässige
 Bestrahlungsdauer nicht mehr nach dem Zelltod an der dünnsten Stelle, sondern danach, dass in der Pupille und außerhalb
 je eine vorgegebene Zelldichte erhalten bleibt (Standard 2000 und 1000\,Zellen/mm², Pupille 4\,mm; das sind
 Vorgaben zum Einstellen, keine Literaturwerte). Lage und Größe der Pupille sind einstellbar. Beispiel (280\,µm
-dünnstes Stroma, 2700\,Zellen/mm²): zulässig 24,4\,min; mit 3200\,Zellen/mm² vorher 25,8\,min, mit 2100 nur 20,0\,min;
-mit einer Vorgabe von 1500 statt 2000\,Zellen/mm² 26,6\,min (\texttt{TestCXLReserve}). Die Kurve ist steil, die Dauer
+dünnstes Stroma, 2700\,Zellen/mm²): zulässig 26,4\,min; mit 3200\,Zellen/mm² vorher 27,8\,min, mit 2100 nur 21,8\,min;
+mit einer Vorgabe von 1500 statt 2000\,Zellen/mm² 28,6\,min (\texttt{TestCXLReserve}). Die Kurve ist steil, die Dauer
 ändert sich deshalb wenig; ob das volle Protokoll die Reserve einhält, hängt aber deutlich von der Ausgangsdichte ab.
 Die Kennzahlen nennen dazu die Dichte in der Pupille (Mittel und kleinster Wert) und den kleinsten Wert außerhalb.
 
@@ -855,19 +883,21 @@ geht während der Bestrahlung zurück: Nassaralla et al.\ 2013 maßen 330\,→\,
 daraus die Halbwertszeit von 42\,min im Standardwert. Kaya et al.\ 2012 sahen unter durchgehend isoosmolarer
 Dextranlösung einen viel schnelleren Rückgang; wer hypoosmolar nachtropft, hält die Dicke. Beides lässt sich im Feld
 \ui{Halbwertszeit des Quellungsrückgangs} einstellen (0 = hält an). Wird mit sterilem Wasser statt mit
-riboflavinhaltiger Lösung gequollen, verdünnt sich das Riboflavin im Stroma: Am Endothel kommt dann mehr UV an als ohne
-Quellung, es trifft dort aber auf weniger Riboflavin. Im Zwilling schützt Wasser deshalb auch, nur schwächer
-(Modellannahme, nicht gemessen).
+riboflavinhaltiger Lösung gequollen, verdünnt sich das Riboflavin im Stroma. Riboflavin und Stroma sind dann dieselben
+wie vorher, nur auf mehr Tiefe verteilt: Am Endothel kommt gleich viel UV an wie ohne Quellung, es trifft dort aber
+auf entsprechend weniger Riboflavin. Im Zwilling schützt Wasser deshalb auch, nur schwächer (Modellannahme, nicht
+gemessen).
 
-\textbf{Was es kostet.} Bei 340\,µm dünnstem Stroma und Dresden-CXL rechnet der Zwilling an der dünnsten Stelle
-0,44\,J/cm² UV und 0,50\,J/cm² photodynamisch (Zelltod dort 7\,\%); nach Quellung auf 420\,µm 0,32\,J/cm² (0,1\,\%),
-mit sterilem Wasser 0,38\,J/cm² photodynamisch (0,6\,\%).
-Die Abflachung ändert sich dabei kaum ($-1{,}27$ gegenüber $-1{,}22$\,dpt), denn vernetzt wird in beiden Fällen das
-vordere Stroma. Bezahlt wird mit der Tiefe: die vernetzte Schicht von 300\,µm schrumpft beim Entquellen auf 243\,µm,
-dazu kommen $-6$\,\% Wirksamkeit (Kling et al.\ 2015, Langzeitmodul nach Quellung; Wollensak 2019 fand im
-Streifenversuch keinen Unterschied zwischen iso- und hypoosmolar). Das passt zum Versager von Hafezi 2011:
-268\,→\,406\,µm war für das Endothel sicher (Zwilling unter 1\,\%), ließ nach dem Entquellen aber nur 198\,µm vernetztes
-Stroma zurück (\texttt{TestCXLDuenneHornhaut}). Auch Nassaralla et al.\ fanden nach Quellung unveränderte Zellzahlen (2228 gegenüber 2287\,Zellen/mm² nach einem Jahr).
+\textbf{Was es kostet.} Bei 320\,µm dünnstem Stroma und Dresden-CXL rechnet der Zwilling an der dünnsten Stelle
+0,50\,J/cm² UV und 0,58\,J/cm² photodynamisch (Zelltod dort 5\,\%); nach Quellung auf 420\,µm 0,33\,J/cm² (unter
+0,1\,\%), mit sterilem Wasser 0,47\,J/cm² photodynamisch (0,6\,\%).
+Die Abflachung ändert sich durch das Quellen kaum (bei 340\,µm $-1{,}27$ gegenüber $-1{,}22$\,dpt), denn vernetzt wird
+in beiden Fällen das vordere Stroma. Bezahlt wird mit der Tiefe: die vernetzte Schicht von 300\,µm schrumpft beim
+Entquellen auf 229\,µm, dazu kommen $-6$\,\% Wirksamkeit (Kling et al.\ 2015, Langzeitmodul nach Quellung; Wollensak
+2019 fand im Streifenversuch keinen Unterschied zwischen iso- und hypoosmolar). Das passt zum Versager von Hafezi 2011:
+268\,→\,406\,µm war für das Endothel sicher (Zwilling 0,1\,\%), ließ nach dem Entquellen aber nur 198\,µm vernetztes
+Stroma zurück (\texttt{TestCXLDuenneHornhaut}). Auch Nassaralla et al.\ fanden nach Quellung unveränderte Zellzahlen
+(2228 gegenüber 2287\,Zellen/mm² nach einem Jahr).
 
 \textbf{Individuelle Grenze statt der pauschalen Regel.} Die 400-µm-Regel ist für einen Durchschnittsfall gedacht:
 3\,mW/cm², 30\,min, gesättigtes Riboflavin. Sobald eines davon anders ist, passt sie nicht mehr. Der Zwilling rechnet
@@ -876,18 +906,19 @@ dünnsten Stelle} folgt, bis zu welcher Stromadicke das volle Protokoll vertretb
 bestrahlt werden darf. Der Reiter \ui{Crosslinking} zeigt das als Kurve über der Stromadicke, mit der 400-µm-Regel,
 der Protokolldauer und dem sub400-Nomogramm zum Vergleich.
 
-Für Dresden-CXL und höchstens 1\,\% Zelltod nennt der Zwilling 369\,µm; bei 5\,\% wären es 346\,µm, bei 0,5\,\%
-379\,µm. Bei 340\,µm dürfte nach dieser Rechnung 24,2 statt 30\,min bestrahlt werden (4,4 statt 5,4\,J/cm²), und es
-blieben 273 statt 300\,µm vernetzt --- der Preis der Sicherheit ist hier klein. Bei gleicher Fluenz hängt die Grenze
-nicht von der Bestrahlungsstärke ab: 9\,mW/cm² ergibt dieselben 369\,µm, nur mit 8,1 statt 10\,min
-(\texttt{TestCXLIndividuelleGrenze}). Nach Quellung auf 420\,µm liegt die Grenze bei etwa 190\,µm Ausgangsdicke.
+Für Dresden-CXL und höchstens 1\,\% Zelltod nennt der Zwilling 342\,µm; bei 5\,\% wären es 320\,µm, bei 0,5\,\%
+351\,µm. Gemeint ist die Dicke bei UV-Beginn, also nach dem Einwirken des Riboflavins. Bei 320\,µm dürfte nach dieser
+Rechnung 25,4 statt 30\,min bestrahlt werden (4,6 statt 5,4\,J/cm²), und es blieben 279 statt 300\,µm vernetzt --- der
+Preis der Sicherheit ist hier klein. Bei gleicher Fluenz hängt die Grenze nicht von der Bestrahlungsstärke ab:
+9\,mW/cm² ergibt dieselben 342\,µm (\texttt{TestCXLIndividuelleGrenze}). Nach Quellung auf 420\,µm mit hypoosmolarem
+Riboflavin hält das Protokoll die Vorgabe bei jeder gerechneten Ausgangsdicke ein.
 
 \begin{achtung}
 Entscheidend ist die Breite des Bandes, nicht die Zahl in der Mitte. Verschiebt man die Schadensschwelle um den
-Faktor zwei nach oben oder unten, wandert die Grenze auf 278 bzw.\ 469\,µm --- die pauschalen 400\,µm liegen mitten
-darin. Die Schwelle stammt aus Kaninchen und Zellkultur, die Steilheit der Kurve aus einer einzigen klinischen Serie,
-und am menschlichen Endothel war ex vivo auch die achtfache Dosis folgenlos (Mooren 2016). Die Rechnung taugt
-deshalb dazu, Protokolle und Einflussgrößen zu vergleichen, nicht dazu, eine Behandlung zu planen.
+Faktor zwei nach oben oder unten, wandert die Grenze auf 254 bzw.\ 439\,µm --- die pauschalen 400\,µm liegen
+darin. Die Kurve hängt an einer einzigen klinischen Serie und an Annahmen über sie, und am menschlichen Endothel war
+ex vivo auch die achtfache Dosis folgenlos (Mooren 2016). Die Rechnung taugt deshalb dazu, Protokolle und
+Einflussgrößen zu vergleichen, nicht dazu, eine Behandlung zu planen.
 \end{achtung}
 
 \textbf{Statt zu quellen.} Das sub400-Protokoll verkürzt die Bestrahlung, bis der 70-µm-Saum eingehalten ist

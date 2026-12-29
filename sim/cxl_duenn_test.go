@@ -5,6 +5,7 @@ package sim
 
 import (
 	"math"
+	"math/rand"
 	"testing"
 
 	"hornhautzwilling/cornea"
@@ -36,44 +37,83 @@ func kcEndo(t *testing.T, f func(c *cornea.Config)) (*EndoMapResult, *cornea.Mod
 	return RunCXLEndo(mp), mp
 }
 
-// Zelltod am Endothel gegen die veröffentlichten Serien. Ohne Quellung sah Kymionis et al. 2012 bei 374 µm dünnstem
-// Stroma (unter Dextran-Riboflavin etwa 55 µm dünner, Kaya 2012) nach einem Jahr −10,7 % zentrale Zelldichte; daran
-// ist die Steilheit der Kurve angepasst. Auf Zellebene gerechnet bleibt die Dichte nach teilweisem Zelltod örtlich
-// vermindert: das Mosaik verklemmt von selbst, ohne dass eine Regel dafür vorgegeben wäre.
-// Mit hypoosmolarer Quellung fanden Raiskup 2011, Gu 2014 und Nassaralla 2013 keine Abnahme.
-func TestCXLEndothelKarte(t *testing.T) {
-	r, mp := kcEndo(t, func(c *cornea.Config) { c.Eye.CCTUm = 369 })
-	n := len(r.Center) - 1
-	d := 100 * (r.Center[n]/r.Rho0 - 1)
-	t.Logf("Kymionis 2012: dünnstes Stroma %.0f µm, %d Zellen, zentrale Dichte %.0f → %.0f → %.0f (%.1f %%, gemessen −10,7 %%), Ruhe nach %.2f Tagen, über 10 %% Zelltod auf %.1f mm², ganzes Endothel −%.1f %%",
-		mp.Plan.StromaUm, r.Cells, r.Rho0, r.Center[0], r.Center[n], d, r.RestDay, r.KillArea, r.LossPct)
-	if math.Abs(mp.Plan.StromaUm-319) > 6 || d > -7 || d < -15 {
-		t.Fatalf("zentrale Dichte %.1f %% bei %.0f µm passt nicht zu Kymionis 2012", d, mp.Plan.StromaUm)
+// Eichung der Schadenskurve an der Serie von Kymionis et al. 2012: 14 Augen, dünnstes Stroma nach Abrasio
+// 373,9 ± 22,9 µm (340 bis 399), Dresden-CXL ohne Quellung; zentrale Zelldichte nach einem Jahr im Mittel −10,7 %
+// (2733 → 2441), das schlechteste Auge 1448 Zellen/mm² (etwa −45 %). Unter Dextran-Riboflavin wird das Stroma vor der
+// Bestrahlung etwa 55 µm dünner (Kaya 2012). Gerechnet wird jedes Auge der Serie: Bei einer steilen Kurve bestimmen
+// die dünnsten Augen den Mittelwert, ein Auge mittlerer Dicke allein träfe ihn nicht. Annahmen: Dicken normalverteilt
+// im berichteten Bereich; das schlechteste Auge ist das dünnste.
+func TestCXLEndothelEichung(t *testing.T) {
+	pr := cornea.ProtocolByKey("dresden")
+	loss := func(st float64) float64 {
+		return cornea.NewPlan(cornea.Default().CXL, pr, st-cornea.CXLSoakThinUm).B.EndoLossPct()
 	}
-	if r.RestDay < 0 || math.Abs(r.Center[n]/r.Center[0]-1) > 0.02 || r.Open[0] > 0.05 {
-		t.Fatal("bei teilweisem Zelltod muss das Mosaik rasch ruhen und die Dichte örtlich vermindert bleiben")
+	const n = 400
+	sum, w := 0.0, 0.0
+	for i := 0; i < n; i++ {
+		st := 340 + (399-340)*(float64(i)+0.5)/n
+		g := math.Exp(-0.5 * math.Pow((st-373.9)/22.9, 2))
+		sum, w = sum+g*loss(st), w+g
 	}
-	if r.LossPct >= -d/2 {
-		t.Fatal("der Schaden muss örtlich begrenzt sein: Verlust des ganzen Endothels deutlich kleiner als zentral")
+	mean, duenn, mittel, dick := sum/w, loss(340), loss(373.9), loss(399)
+	t.Logf("Serie: Mittel %.1f %% (gemessen 10,7), dünnstes Auge %.0f %% (gemessen etwa 45), Auge mittlerer Dicke %.1f %%, dickstes %.1f %%", mean, duenn, mittel, dick)
+	if math.Abs(mean-10.7) > 1.5 || duenn < 38 || duenn > 52 {
+		t.Fatal("Schadenskurve passt nicht mehr zur Serie von Kymionis 2012")
 	}
+	if mittel > 0.7*mean || dick > 2 {
+		t.Fatal("die dünnsten Augen müssen den Mittelwert bestimmen")
+	}
+	// Mit hypoosmolarer Quellung fanden Raiskup 2011, Gu 2014 und Nassaralla 2013 keine Abnahme.
 	for _, c := range []struct {
 		n      string
 		st, sw float64
 	}{{"Raiskup 2011", 337, 452}, {"Gu 2014", 381, 444}, {"Nassaralla 2013", 330, 418}} {
 		x := cornea.Default().CXL
 		x.SwellToUm = c.sw
-		p := cornea.NewPlan(x, cornea.ProtocolByKey("dresden"), c.st)
-		t.Logf("%s: UV %.2f J/cm², photodynamisch %.2f, Zelltod an der dünnsten Stelle %.1f %%", c.n, p.B.EndoDose(), p.B.EndoPDT(), p.B.EndoLossPct())
+		p := cornea.NewPlan(x, pr, c.st)
+		t.Logf("%s: UV %.2f J/cm², photodynamisch %.2f, Zelltod an der dünnsten Stelle %.2f %%", c.n, p.B.EndoDose(), p.B.EndoPDT(), p.B.EndoLossPct())
 		if p.B.EndoLossPct() > 1 {
 			t.Fatalf("%s: %.1f %% Zelltod, gemessen wurde keine Abnahme", c.n, p.B.EndoLossPct())
 		}
 	}
 }
 
+// Karte und Punktrechnung müssen dasselbe sagen: An der dünnsten Stelle der Karte steht die Stromadicke des Plans,
+// und dort stirbt der Anteil, den die Punktrechnung nennt. Auf Zellebene bleibt die Dichte nach teilweisem Zelltod
+// örtlich vermindert: Das Mosaik verklemmt von selbst, ohne dass eine Regel dafür vorgegeben wäre.
+func TestCXLEndothelKarte(t *testing.T) {
+	r, mp := kcEndo(t, func(c *cornea.Config) { c.Eye.CCTUm = 350 })
+	pl := mp.Plan
+	_, sn := endoKill(mp, 0)
+	duenn := math.Inf(1)
+	for _, v := range sn {
+		duenn = math.Min(duenn, v)
+	}
+	n := len(r.Center) - 1
+	d := 100 * (r.Center[n]/r.Rho0 - 1)
+	t.Logf("dünnstes Stroma: Plan %.1f µm, Karte %.1f µm; Zelltod dort: Plan %.1f %%, Karte %.1f %%; %d Zellen, zentrale Dichte %.0f → %.0f → %.0f (%.1f %%), Ruhe nach %.2f Tagen, über 10 %% Zelltod auf %.1f mm², ganzes Endothel −%.1f %%",
+		pl.StromaUm, duenn, pl.B.EndoLossPct(), r.KillThin, r.Cells, r.Rho0, r.Center[0], r.Center[n], d, r.RestDay, r.KillArea, r.LossPct)
+	if math.Abs(duenn-pl.StromaUm) > 2 {
+		t.Fatalf("Stromadicke der Karte (%.1f µm) weicht vom Plan (%.1f µm) ab", duenn, pl.StromaUm)
+	}
+	if math.Abs(r.KillThin-pl.B.EndoLossPct()) > 0.1*pl.B.EndoLossPct()+0.5 {
+		t.Fatal("Zelltod an der dünnsten Stelle: Karte und Punktrechnung widersprechen sich")
+	}
+	if pl.B.EndoLossPct() < 15 || math.Abs(-d-r.KillCenter) > 3 {
+		t.Fatal("die zentrale Dichte muss um den Anteil abgestorbener Zellen sinken")
+	}
+	if r.RestDay < 0 || math.Abs(r.Center[n]/r.Center[0]-1) > 0.03 || r.Open[0] > 0.1 {
+		t.Fatal("bei teilweisem Zelltod muss das Mosaik rasch ruhen und die Dichte örtlich vermindert bleiben")
+	}
+	if r.LossPct >= -d/2 {
+		t.Fatal("der Schaden muss örtlich begrenzt sein: Verlust des ganzen Endothels deutlich kleiner als zentral")
+	}
+}
+
 // Sehr dünne Hornhaut ohne Quellung: Wo fast alle Zellen sterben, liegt die Descemet-Membran frei. Die Zellen am Rand
 // der Lücke wandern nach der Schwerpunktregel ein und breiten sich aus, bis das Mosaik ruht. Ob die Lücke gedeckt
-// wird, hängt allein daran, wie weit sich eine Zelle ausbreiten kann (EndoCoverMin): mit dem Standardwert aus der
-// geschlossenen Wunde (700 Zellen/mm², Bhogal 2016) wird sie fast gedeckt, mit einer engeren Grenze bleibt sie offen.
+// wird, hängt allein daran, wie weit sich eine Zelle ausbreiten kann (EndoCoverMin): bis 350 Zellen/mm² wird sie
+// gedeckt, bleibt die Zelle so klein wie in der Wunde nach vier Tagen (700/mm²), bleibt sie offen.
 // Vorgegeben ist nur die Ausbreitung der einzelnen Zelle, nicht das Verhalten der Lücke.
 func TestCXLEndothelMigration(t *testing.T) {
 	if testing.Short() {
@@ -93,8 +133,8 @@ func TestCXLEndothelMigration(t *testing.T) {
 		t.Fatal("das Mosaik muss in überschaubarer Zeit ruhen")
 	}
 	// Bis wohin eine Zelle decken kann, entscheidet über das Ergebnis – und nicht eine Regel über Lücken.
-	eng, _ := kcEndo(t, func(c *cornea.Config) { c.Eye.CCTUm = 310; c.CXL.EndoCoverMin = 1500 })
-	t.Logf("nur bis 1500/mm² deckbar: %.2f → %.2f mm² bleiben frei", eng.Open[0], eng.Open[len(eng.Day)-1])
+	eng, _ := kcEndo(t, func(c *cornea.Config) { c.Eye.CCTUm = 310; c.CXL.EndoCoverMin = 700 })
+	t.Logf("nur bis 700/mm² deckbar (Zelle wie in der Wunde nach 4 Tagen): %.2f → %.2f mm² bleiben frei", eng.Open[0], eng.Open[len(eng.Day)-1])
 	if eng.Open[len(eng.Day)-1] < 1 || eng.CloseDay >= 0 {
 		t.Fatal("mit enger Ausbreitungsgrenze muss die Lücke offen bleiben")
 	}
@@ -153,12 +193,13 @@ func TestCXLDuenneHornhaut(t *testing.T) {
 	if !(halt.B.EndoPDT() < ribo.B.EndoPDT() && ribo.B.EndoPDT() < wasser.B.EndoPDT() && wasser.B.EndoPDT() < ohne.B.EndoPDT()) {
 		t.Fatal("Reihenfolge der photodynamischen Dosis stimmt nicht")
 	}
-	if ribo.B.EndoLossPct() > 1 || ohne.B.EndoLossPct() < 3 {
+	if ribo.B.EndoLossPct() > 0.2 || ribo.B.EndoLossPct() > ohne.B.EndoLossPct()/10 {
 		t.Fatal("Quellung mit Riboflavin muss den Zelltod deutlich senken")
 	}
-	// Steriles Wasser verdünnt das Riboflavin: mehr UV am Endothel als ohne Quellung, aber weniger Riboflavin dort
-	if wasser.B.EndoDose() <= ohne.B.EndoDose() {
-		t.Fatal("mit sterilem Wasser muss mehr UV am Endothel ankommen")
+	// Steriles Wasser fügt kein Riboflavin hinzu und nimmt keines weg: am Endothel kommt gleich viel UV an wie ohne
+	// Quellung, es trifft dort aber auf verdünntes Riboflavin.
+	if math.Abs(wasser.B.EndoDose()/ohne.B.EndoDose()-1) > 0.01 {
+		t.Fatal("mit sterilem Wasser muss gleich viel UV am Endothel ankommen wie ohne Quellung")
 	}
 	t.Logf("vernetzte Tiefe nach dem Entquellen: ohne %.0f, Riboflavin %.0f µm (Saum %.0f → %.0f)",
 		ohne.FinalUm, ribo.FinalUm, ohne.MarginUm, ribo.MarginUm)
@@ -240,5 +281,40 @@ func TestCXLIndividuelleGrenze(t *testing.T) {
 		if math.Abs(a.SafeUm-p.SafeUm) > 3 || a.EndoMin/a.B.Minutes > p.EndoMin/p.B.Minutes+0.05 {
 			t.Fatalf("%s passt nicht zur Grenze des Standardprotokolls", k)
 		}
+	}
+}
+
+// Deckung: Eine ungeordnete Zellschicht der Dichte rho deckt die Fläche gerade dann, wenn die Zellen bis
+// EndoDeckung/√rho reichen. Im Modell gemessen; der Wert entspricht dem Sechseck-Ideal 620,4, die Unordnung kostet
+// also nichts. Daraus folgt, was EndoCoverMin bedeutet, und dass die 24 µm des Kulturmodells bis etwa 670 Zellen/mm²
+// decken – gerade die Dichte, die Bhogal 2016 in der geschlossenen Wunde fand (719).
+func TestEndothelDeckung(t *testing.T) {
+	frei := func(rho, L float64) float64 {
+		rng := rand.New(rand.NewSource(7))
+		W := math.Max(1500, 30*math.Sqrt(1e6/rho))
+		s := newEndoSheet(rho, W, W, rng)
+		s.L = L
+		a := newActiveSheet(s)
+		for k := 0; k < 4000; k++ {
+			if a.sweep(EndoJam, EndoStep) == 0 {
+				break
+			}
+		}
+		ar := 0.0
+		for _, c := range s.geo(nil) {
+			ar += c.area
+		}
+		return 100 * math.Max(W*W-ar, 0) / (W * W)
+	}
+	for _, rho := range []float64{350, 700} {
+		L := EndoRadiusFor(rho)
+		auf, zu, knapp := frei(rho, 0.85*L), frei(rho, L), frei(rho, 0.97*L)
+		t.Logf("%4.0f/mm²: bei %.1f µm %.1f %% frei, bei %.1f µm (−3 %%) %.1f %%, bei %.1f µm (−15 %%) %.1f %%", rho, L, zu, 0.97*L, knapp, 0.85*L, auf)
+		if zu > 0.6 || auf < 3 {
+			t.Fatal("Deckungsradius stimmt nicht mehr")
+		}
+	}
+	if math.Abs(EndoRadiusFor(667)-EndoLUm) > 1 {
+		t.Fatalf("die %.0f µm des Kulturmodells decken nicht bis etwa 670 Zellen/mm²", EndoLUm)
 	}
 }

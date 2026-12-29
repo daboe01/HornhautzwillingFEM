@@ -295,14 +295,14 @@ func Simulate(cfg cornea.Config) (*Result, error) {
 		kv("CXL: vernetzte Tiefe / unvernetzter Saum über dem Endothel (µm)", f0(pl.DepthUm)+" / "+f0(pl.MarginUm)+map[bool]string{true: "  →  nach dem Entquellen " + f0(pl.FinalUm) + " µm", false: ""}[pl.Swollen])
 		if !pl.Pr.EpiOn {
 			kv("CXL: Bestrahlung am Endothel bei UV-Beginn / höchstens (mW/cm²)", f2(pl.B.EndoIrrad())+" / "+f2(pl.B.EndoIrradMax()))
-			kv("CXL: UV-Dosis am Endothel / photodynamisch wirksam (J/cm², Schwelle 0,65)", f2(pl.B.EndoDose())+" / "+f2(pl.B.EndoPDT()))
+			kv("CXL: UV-Dosis am Endothel / photodynamisch wirksam (J/cm²; im Tierversuch Schaden ab 0,65)", f2(pl.B.EndoDose())+" / "+f2(pl.B.EndoPDT()))
 			kv("CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)", f1(pl.SafeMin)+" (eingestellt "+f1(pl.B.Minutes)+")")
 			if pl.Sub400Min > 0 {
 				kv("CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)", f1(pl.Sub400Min))
 			}
 			kv("CXL: längste Bestrahlung mit unter 1 % Zelltod an der dünnsten Stelle (min)", f1(pl.B.MaxMinutes()))
 			kv(fmt.Sprintf("CXL: Protokoll in voller Länge hält %s %% Zelltod ein bis (µm Stroma)", fmtv(1)(pl.LossMax)),
-				f0(pl.SafeUm)+"  (bei doppelt/halb so widerstandsfähigem Endothel "+f0(pl.SafeUmLo)+" / "+f0(pl.SafeUmHi)+"; pauschale Regel 400)")
+				umOrLess(pl.SafeUm)+"  (bei doppelt/halb so widerstandsfähigem Endothel "+umOrLess(pl.SafeUmLo)+" / "+umOrLess(pl.SafeUmHi)+"; pauschale Regel 400)")
 			kv(fmt.Sprintf("CXL: Höchstdauer an dieser Stelle für %s %% Zelltod (min / J/cm²)", fmtv(1)(pl.LossMax)),
 				f1(pl.EndoMin)+" / "+f1(pl.EndoMin*pl.B.IrradMW*60/1000)+"  (eingestellt "+f1(pl.B.Minutes)+" min)")
 			kv("CXL: vernetzte Tiefe bei dieser Höchstdauer (µm, nach dem Entquellen)", f0(pl.EndoDepthUm)+"  (volles Protokoll "+f0(pl.FinalUm)+")")
@@ -499,4 +499,12 @@ func (s *state) cxlPlan() *cornea.Plan {
 		return nil
 	}
 	return s.m.Plan
+}
+
+// umOrLess: Stromadicke als Text; am unteren Rand des gerechneten Bereichs „unter 125“.
+func umOrLess(v float64) string {
+	if v < 125 {
+		return "unter 125"
+	}
+	return f0(v)
 }

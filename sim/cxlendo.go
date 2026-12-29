@@ -22,6 +22,14 @@ import (
 // dass eine große Lücke nicht gedeckt wird, ergibt sich daraus, nicht aus einer eigenen Regel.
 const endoMaxDays = 60.0
 
+// EndoDeckung: Verhältnis von Zellradius zu Dichte, bei dem eine ungeordnete Zellschicht die Fläche gerade noch
+// deckt: L = EndoDeckung / √(Dichte je mm²). Im Modell gemessen (TestEndothelDeckung); der Wert entspricht dem
+// Sechseck-Ideal 620, die Unordnung des Mosaiks kostet also nichts.
+const EndoDeckung = 620.0
+
+// EndoRadiusFor: größte Ausbreitung einer Zelle (µm), damit eine Schicht der Dichte rho (Zellen/mm²) noch deckt.
+func EndoRadiusFor(rho float64) float64 { return EndoDeckung / math.Sqrt(math.Max(rho, 50)) }
+
 // EndoMapResult: Endothel nach dem Crosslinking.
 type EndoMapResult struct {
 	Kill             []float64 // Wahrscheinlichkeit des Zelltods je Knoten (%)
@@ -131,7 +139,7 @@ func RunCXLEndo(m *cornea.Model) *EndoMapResult {
 	rng := rand.New(rand.NewSource(11))
 	side := (2*ms.RL + 0.6) * 1000
 	sh := tiledSheet(r.Rho0, side, side, rng)
-	sh.L = math.Max(sh.L, 0.93*math.Sqrt(1e6/math.Max(c.EndoCoverMin, 100))) // größte Ausbreitung einer Zelle
+	sh.L = math.Max(sh.L, EndoRadiusFor(c.EndoCoverMin)) // größte Ausbreitung einer Zelle
 	a := newActiveSheet(sh)
 	ox, oy := a.W/2, a.H/2
 	ps := polarSampler{ms}

@@ -19,16 +19,21 @@ const (
 	CXLRiboLamUm  = 500.0 // µm, Abklinglänge des Riboflavingradienten (Seiler 2019)
 	CXLEndoMWcm2  = 0.35  // mW/cm², Schwelle Endothel (Wollensak 2003)
 	CXLEndoJcm2   = 0.65  // J/cm², Schwelle Endothel (Wollensak 2004)
-	CXLEndoSteep  = 9.7   // Steilheit der Dosis-Wirkungs-Kurve (an Kymionis 2012 angepasst)
+	CXLEndoHalf   = 0.78  // J/cm², Dosis, bei der die Hälfte der Zellen stirbt (an Kymionis 2012 angepasst)
+	CXLEndoSteep  = 10.1  // Steilheit der Dosis-Wirkungs-Kurve (an Kymionis 2012 angepasst)
+	CXLSoakThinUm = 55.0  // µm, Entquellung unter Dextran-Riboflavin vor der Bestrahlung (Kaya 2012)
 	CXLSwellHalf  = 42.0  // min, Halbwertszeit der hypoosmolaren Quellung (Nassaralla 2013)
 	CXLSwellEff   = 0.94  // Wirksamkeit nach Quellung (Kling 2015: −6 % Langzeitmodul)
 	CXLMarginUm   = 70.0  // µm, unvernetzter Saum über dem Endothel (sub400, Hafezi 2021)
 )
 
-// EndoLoss: Anteil der Endothelzellen (%), der bei einer photodynamischen Dosis p (J/cm²) abstirbt. Steile
-// Schwellenkurve um 0,65 J/cm² (Wollensak 2003: am Kaninchen ab dieser Dosis deutliche Nekrose und Apoptose, in
-// Zellkultur eine abrupte Schwelle); die Steilheit ist an Kymionis et al. 2012 angepasst (siehe TestCXLEndothelKarte).
-// Menschliches Endothel war ex vivo deutlich widerstandsfähiger (Mooren 2016), die Kurve ist eher eine obere Schranke.
+// EndoLoss: Anteil der Endothelzellen (%), der bei einer photodynamischen Dosis p (J/cm²) abstirbt: Schwellenkurve
+// mit zwei Zahlen, der Dosis für 50 % (CXLEndoHalf) und der Steilheit. Beide sind an der Serie von Kymionis et al.
+// 2012 angepasst (TestCXLEndothelEichung): 14 Augen mit 340 bis 399 µm dünnstem Stroma, Dresden-CXL ohne Quellung,
+// zentrale Zelldichte nach einem Jahr im Mittel −10,7 %, das schlechteste Auge etwa −45 %. Gerechnet wird jedes Auge
+// der Serie für sich, weil bei einer steilen Kurve die dünnsten Augen den Mittelwert bestimmen. Bei der Schwelle
+// des Tierversuchs (0,65 J/cm², Wollensak 2003) sterben danach 14 %. Menschliches Endothel war ex vivo deutlich
+// widerstandsfähiger (Mooren 2016); die Kurve ist eher eine obere Schranke.
 func EndoLoss(p float64) float64 { return EndoLossX(p, 1) }
 
 // EndoLossX rechnet mit einer um tol verschobenen Schwelle: tol = 1 ist die an Kymionis 2012 angepasste Kurve,
@@ -38,7 +43,7 @@ func EndoLossX(p, tol float64) float64 {
 	if p <= 0 || tol <= 0 {
 		return 0
 	}
-	return 100 / (1 + math.Pow(tol*CXLEndoJcm2/p, CXLEndoSteep))
+	return 100 / (1 + math.Pow(tol*CXLEndoHalf/p, CXLEndoSteep))
 }
 
 // EndoDoseFor: photodynamische Dosis (J/cm²), bei der an einer Stelle gerade loss Prozent der Zellen sterben.
@@ -49,14 +54,14 @@ func EndoDoseFor(loss, tol float64) float64 {
 	case loss >= 100:
 		return math.Inf(1)
 	}
-	return tol * CXLEndoJcm2 / math.Pow(100/loss-1, 1/CXLEndoSteep)
+	return tol * CXLEndoHalf / math.Pow(100/loss-1, 1/CXLEndoSteep)
 }
 
 // EndoRibo: Riboflavin am Endothel relativ zu einer gesättigten, 400 µm dicken Hornhaut – dem Zustand, für den die
 // Schwelle bestimmt wurde. Der Schaden ist photodynamisch, also proportional zu UV-Dosis mal Riboflavin am Ort
 // (Wollensak 2003: UV allein schadet erst ab der gut zehnfachen Bestrahlungsstärke; Marcovich 2020).
 func EndoRibo(stromaUm, ribo float64) float64 {
-	return ribo * math.Exp(-(stromaUm-400)/CXLRiboLamUm)
+	return ribo * math.Exp(-(stromaUm*ribo-400)/CXLRiboLamUm)
 }
 
 // Beam: Bestrahlung einer Hornhaut mit bekannter Stromadicke bei UV-Beginn.
@@ -97,14 +102,16 @@ func (b Beam) EndoCourse(n int) (min, um, mw []float64) {
 	return
 }
 
-// OD: optische Dichte (natürlicher Logarithmus) von der Stromavorderfläche bis zur Tiefe z (µm).
+// OD: optische Dichte (natürlicher Logarithmus) von der Stromavorderfläche bis zur Tiefe z (µm). Ribo < 1 heißt:
+// mit Wasser gequollen. Das Gewebe ist dann gestreckt, Riboflavin und Stroma sind dieselben wie vorher, nur auf mehr
+// Tiefe verteilt; die optische Dichte bis zur Tiefe z ist die des ungequollenen Gewebes bis z·Ribo.
 func (b Beam) OD(zUm float64) float64 {
-	z, l := zUm*1e-4, CXLRiboLamUm*1e-4
 	r := b.Ribo
 	if r <= 0 {
 		r = 1e-6
 	}
-	return CXLBetaStroma*z + r*CXLAbsAnt*l*(1-math.Exp(-z/l))
+	z, l := zUm*r*1e-4, CXLRiboLamUm*1e-4
+	return CXLBetaStroma*z + CXLAbsAnt*l*(1-math.Exp(-z/l))
 }
 
 // Irrad: Bestrahlungsstärke in der Tiefe z (mW/cm²).
@@ -119,7 +126,7 @@ func (b Beam) Yield(zUm float64) float64 {
 	if r <= 0 {
 		return 0
 	}
-	return b.Dose(zUm) * r * CXLAbsAnt * math.Exp(-zUm/CXLRiboLamUm)
+	return b.Dose(zUm) * r * CXLAbsAnt * math.Exp(-zUm*r/CXLRiboLamUm)
 }
 
 // EndoIrrad: Bestrahlungsstärke am Endothel bei UV-Beginn. EndoIrradMax: höchster Wert über die Bestrahlung
@@ -268,7 +275,8 @@ func (b Beam) minutesFor(f func(Beam) float64, y float64) float64 {
 
 // SwellRibo: Riboflavingehalt nach dem Quellen von d0 auf d1 µm. Quillt die Hornhaut mit riboflavinhaltiger Lösung
 // (hypoosmolares Riboflavin), bleibt der Gehalt erhalten (ribo = true); mit sterilem Wasser verdünnt er sich
-// umgekehrt proportional zur Dicke, der Schutz des Endothels bleibt dann aus (Modellannahme).
+// umgekehrt proportional zur Dicke. Am Endothel kommt dann gleich viel UV an wie ohne Quellung, es trifft aber auf
+// entsprechend weniger Riboflavin (Modellannahme: nichts geht verloren, nichts kommt hinzu).
 func SwellRibo(d0, d1 float64, ribo bool) float64 {
 	if ribo || d1 <= d0 {
 		return 1

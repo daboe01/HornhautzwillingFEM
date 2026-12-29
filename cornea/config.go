@@ -385,7 +385,7 @@ func Default() Config {
 		Graft: Graft{DiamMm: 7.5, DonorAgeY: 65, DonorCCTUm: 540, ScarFactor: 0.5, HostKC: true, Card1AxisDeg: 90,
 			Suture: PKSuture{Bites: 8, DonorMm: 1.0, HostMm: 1.0, DepthPct: 80, TensionG: 0.5, ObliqueDeg: 15, Seed: 1},
 			Femto:  PKFemto{PostMm: 9.0, Applanation: "flat", DistortPct: 50, ManualPosDeg: 90}},
-		CXL:         CXL{Protocol: "dresden", ZoneMm: 9, CenterOnCone: true, SwellRibo: true, SwellHalfMin: CXLSwellHalf, EndoCellsPerMm: 2700, EndoCoverMin: 700, EndoLossMaxPct: 1, EndoToleranceX: 1, EndoReservePupil: 2000, EndoReserveOut: 1000, PupilMm: 4},
+		CXL:         CXL{Protocol: "dresden", ZoneMm: 9, CenterOnCone: true, SwellRibo: true, SwellHalfMin: CXLSwellHalf, EndoCellsPerMm: 2700, EndoCoverMin: 350, EndoLossMaxPct: 1, EndoToleranceX: 1, EndoReservePupil: 2000, EndoReserveOut: 1000, PupilMm: 4},
 		Refractive:  Refractive{Kind: "lasik", CorrD: -6, OZMm: 6.5, FlapUm: 110, FlapMm: 9, CapUm: 120},
 		Incisions:   Incisions{RadiusMm: 3.75, DepthPct: 85, ArcDeg: 60, AxisDeg: 90, Paired: true},
 		Sutures:     Sutures{AxisDeg: 0, Count: 2, SpacingDeg: 20, RInMm: 3.0, ROutMm: 4.5, TightenUm: 20, Paired: true},

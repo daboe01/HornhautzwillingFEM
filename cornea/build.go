@@ -580,7 +580,7 @@ func (m *Model) StromaElemUm(t int) float64 {
 		return m.StromaMin
 	}
 	last := L[len(L)-1]
-	d := last.Depth0 + last.Dz - m.Cfg.Eye.EpiUm/1000
+	d := last.Depth0 + last.Dz/2 - m.Cfg.Eye.EpiUm/1000 // Depth0 ist die Mitte der Schicht
 	if m.Abl != nil {
 		d -= m.Abl[t]
 	}

@@ -92,18 +92,20 @@ Ist Go installiert, wird gebaut und `http://127.0.0.1:8081/` im Browser geöffne
 ### Dünne Hornhäute beim Crosslinking
 
 Der Zwilling rechnet an jeder Stelle die photodynamische Dosis am Endothel (UV mal Riboflavin dort) und daraus den
-Zelltod (Kurve an Kymionis 2012 angepasst). Der neue Reiter **Crosslinking** zeigt Karten von Zelltod und Zelldichte
+Zelltod (Kurve an der Serie von Kymionis 2012 angepasst). Der neue Reiter **Crosslinking** zeigt Karten von Zelltod und Zelldichte
 und rechnet das ganze Endothel auf Zellebene (rund 290 000 Zellen), bis das Mosaik ruht: Teilweiser Zelltod bleibt
 örtlich; eine Lücke wird durch Vergrößerung der Nachbarzellen gedeckt, nicht durch Nachschub, und die Dichte bleibt
-dort weit unter der normalen. Beides folgt aus den Regeln der einzelnen Zelle. Die zulässige
+dort weit unter der normalen. Beides folgt aus den Regeln der einzelnen Zelle. Wie weit sich eine Zelle ausbreiten
+kann, ist als „noch deckbare Dichte" einstellbar (Standard 350 Zellen/mm²); der Zusammenhang zum Zellradius
+(620/√Dichte) ist im Modell gemessen. Die zulässige
 Bestrahlungsdauer lässt sich wahlweise nach der Zellreserve in und außerhalb der Pupille beurteilen. Quellen mit hypoosmolarem Riboflavin
-senkt den Zelltod bei 340 µm dünnstem Stroma von 7 auf unter 1 %, die vernetzte Schicht schrumpft beim Entquellen
-aber von 300 auf 243 µm. Das sub400-Nomogramm (Hafezi 2021) steht als Vergleichswert daneben.
+senkt den Zelltod bei 320 µm dünnstem Stroma von 5 auf unter 0,1 %, die vernetzte Schicht schrumpft beim Entquellen
+aber von 300 auf 229 µm. Das sub400-Nomogramm (Hafezi 2021) steht als Vergleichswert daneben.
 
 Statt der pauschalen 400-µm-Regel rechnet der Zwilling die Grenze für den Einzelfall: Bis zu welcher Stromadicke hält
 dieses Protokoll den hinnehmbaren Zelltod ein, wie lange darf hier höchstens bestrahlt werden, und wie viel vernetzte
-Tiefe kostet das? Für Dresden und 1 % Zelltod sind es 369 µm. Das Band aus der Unsicherheit der Schadensschwelle
-reicht von 278 bis 469 µm – die pauschalen 400 µm liegen mitten darin.
+Tiefe kostet das? Für Dresden und 1 % Zelltod sind es 342 µm. Das Band aus der Unsicherheit der Schadensschwelle
+reicht von 254 bis 439 µm – die pauschalen 400 µm liegen darin.
 
 ### Schutz der validierten Eigenschaften
 
