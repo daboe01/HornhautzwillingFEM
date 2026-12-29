@@ -642,7 +642,7 @@ func (m *Model) applyCXL() {
 			pl.StromaUm, pl.UVStartUm, map[bool]string{true: "hypoosmolarem Riboflavin", false: "sterilem Wasser"}[c.CXL.SwellRibo], pl.EndUm,
 			map[bool]string{true: fmt.Sprintf("%.0f min, Nassaralla 2013", c.CXL.SwellHalfMin), false: "kein Rückgang, wird nachgetropft"}[c.CXL.SwellHalfMin > 0], pl.DepthUm, pl.FinalUm, pl.KFactor))
 		if !c.CXL.SwellRibo {
-			m.Warn = append(m.Warn, "Mit sterilem Wasser gequollen: das Riboflavin im Stroma verdünnt sich, die UV-Schwächung bleibt fast gleich – die Dicke schützt das Endothel dann kaum (Modellannahme).")
+			m.Warn = append(m.Warn, "Mit sterilem Wasser gequollen: das Riboflavin im Stroma verdünnt sich. Am Endothel kommt dann mehr UV an, es trifft dort aber auf weniger Riboflavin; der Schutz ist kleiner als mit hypoosmolarem Riboflavin (Modellannahme).")
 		}
 		if pl.FinalUm < 200 {
 			m.Warn = append(m.Warn, fmt.Sprintf("Nach dem Entquellen bleiben nur %.0f µm vernetztes Stroma: Quellen macht die Behandlung sicher, aber flacher – Fortschreiten trotz CXL ist möglich (Hafezi 2011).", pl.FinalUm))
@@ -656,10 +656,13 @@ func (m *Model) applyCXL() {
 		m.Events = append(m.Events, fmt.Sprintf("Endothel: %.2f mW/cm² bei UV-Beginn (höchstens %.2f), Dosis %.2f J/cm² (Schwellen 0,35 mW/cm² und 0,65 J/cm², Wollensak 2003/2004; Spoerl 2007 zur Kalibrierung), unvernetzter Saum am Ende %.0f µm.",
 			pl.B.EndoIrrad(), pl.B.EndoIrradMax(), pl.B.EndoDose(), pl.MarginUm))
 		if v := pl.B.EndoLossPct(); v >= 5 {
-			m.Warn = append(m.Warn, fmt.Sprintf("Endotheldosis %.2f J/cm²: vorhergesagter Zellverlust %.0f %% (Kurve an Kymionis 2012 angepasst). Unbedenklich wären hier %.1f min Bestrahlung; menschliches Endothel ist ex vivo widerstandsfähiger (Mooren 2016), der Wert ist eher eine obere Schranke.",
-				pl.B.EndoDose(), v, pl.B.MaxMinutes()))
+			m.Warn = append(m.Warn, fmt.Sprintf("Endothel an der dünnsten Stelle: photodynamische Dosis %.2f J/cm², dort sterben voraussichtlich %.0f %% der Zellen (Schwelle 0,65 J/cm² nach Wollensak 2003, Kurve an Kymionis 2012 angepasst). Unter 1 %% Zelltod blieben %.1f min Bestrahlung; menschliches Endothel war ex vivo widerstandsfähiger (Mooren 2016), der Wert ist eher eine obere Schranke.",
+				pl.B.EndoPDT(), v, pl.B.MaxMinutes()))
 		} else if v >= 1 {
-			m.Warn = append(m.Warn, fmt.Sprintf("Endotheldosis %.2f J/cm² nahe der Schwelle: vorhergesagter Zellverlust %.0f %%.", pl.B.EndoDose(), v))
+			m.Warn = append(m.Warn, fmt.Sprintf("Endothel an der dünnsten Stelle nahe der Schwelle: photodynamische Dosis %.2f J/cm², Zelltod dort etwa %.0f %%.", pl.B.EndoPDT(), v))
+		}
+		if pl.B.IrradMW > 3.5 {
+			m.Warn = append(m.Warn, "Beschleunigtes Protokoll: Der Endothelschaden ist nur nach der Dosis gerechnet. Bei hoher Bestrahlungsstärke fehlt im Gewebe Sauerstoff (Seiler 2021), der Schaden dürfte kleiner sein; Ozgurhan 2015 sah bei 30 mW/cm² in dünnen Hornhäuten keinen Zellverlust.")
 		}
 		if pl.MarginUm < CXLMarginUm {
 			w := fmt.Sprintf("Unvernetzter Saum über dem Endothel nur %.0f µm statt %.0f µm: %.1f statt %.1f min Bestrahlung würden ihn einhalten (Optik des Zwillings).", pl.MarginUm, CXLMarginUm, pl.SafeMin, pl.B.Minutes)

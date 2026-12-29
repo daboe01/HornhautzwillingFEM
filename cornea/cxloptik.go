@@ -19,21 +19,28 @@ const (
 	CXLRiboLamUm  = 500.0 // µm, Abklinglänge des Riboflavingradienten (Seiler 2019)
 	CXLEndoMWcm2  = 0.35  // mW/cm², Schwelle Endothel (Wollensak 2003)
 	CXLEndoJcm2   = 0.65  // J/cm², Schwelle Endothel (Wollensak 2004)
-	CXLEndoSteep  = 7.7   // Steilheit der Dosis-Wirkungs-Kurve (an Kymionis 2012 angepasst)
+	CXLEndoSteep  = 9.7   // Steilheit der Dosis-Wirkungs-Kurve (an Kymionis 2012 angepasst)
 	CXLSwellHalf  = 42.0  // min, Halbwertszeit der hypoosmolaren Quellung (Nassaralla 2013)
 	CXLSwellEff   = 0.94  // Wirksamkeit nach Quellung (Kling 2015: −6 % Langzeitmodul)
 	CXLMarginUm   = 70.0  // µm, unvernetzter Saum über dem Endothel (sub400, Hafezi 2021)
 )
 
-// EndoLoss: vorhergesagter Endothelzellverlust (%) bei einer Dosis d (J/cm²) am Endothel. Steile Schwellenkurve um
-// 0,65 J/cm² (Wollensak 2004), die Steilheit ist an Kymionis et al. 2012 angepasst (374 µm dünnstes Stroma ohne
-// Quellung, −10,7 % Zellen nach einem Jahr). Modellannahme: menschliches Endothel ist ex vivo deutlich
-// widerstandsfähiger (Mooren 2016), die Kurve ist daher eher eine obere Schranke.
-func EndoLoss(d float64) float64 {
-	if d <= 0 {
+// EndoLoss: Anteil der Endothelzellen (%), der bei einer photodynamischen Dosis p (J/cm²) abstirbt. Steile
+// Schwellenkurve um 0,65 J/cm² (Wollensak 2003: am Kaninchen ab dieser Dosis deutliche Nekrose und Apoptose, in
+// Zellkultur eine abrupte Schwelle); die Steilheit ist an Kymionis et al. 2012 angepasst (siehe TestCXLEndothelKarte).
+// Menschliches Endothel war ex vivo deutlich widerstandsfähiger (Mooren 2016), die Kurve ist eher eine obere Schranke.
+func EndoLoss(p float64) float64 {
+	if p <= 0 {
 		return 0
 	}
-	return 100 / (1 + math.Pow(CXLEndoJcm2/d, CXLEndoSteep))
+	return 100 / (1 + math.Pow(CXLEndoJcm2/p, CXLEndoSteep))
+}
+
+// EndoRibo: Riboflavin am Endothel relativ zu einer gesättigten, 400 µm dicken Hornhaut – dem Zustand, für den die
+// Schwelle bestimmt wurde. Der Schaden ist photodynamisch, also proportional zu UV-Dosis mal Riboflavin am Ort
+// (Wollensak 2003: UV allein schadet erst ab der gut zehnfachen Bestrahlungsstärke; Marcovich 2020).
+func EndoRibo(stromaUm, ribo float64) float64 {
+	return ribo * math.Exp(-(stromaUm-400)/CXLRiboLamUm)
 }
 
 // Beam: Bestrahlung einer Hornhaut mit bekannter Stromadicke bei UV-Beginn.
@@ -123,13 +130,30 @@ func (b Beam) EndoDose() float64 {
 	return s / float64(n) * b.Minutes * 60 / 1000
 }
 
-// EndoLossPct: vorhergesagter Endothelzellverlust (%).
-func (b Beam) EndoLossPct() float64 { return EndoLoss(b.EndoDose()) }
+// EndoPDT: photodynamische Dosis am Endothel (J/cm²): UV-Dosis, zu jedem Zeitpunkt gewichtet mit dem Riboflavin am
+// Endothel (EndoRibo). In einer gesättigten 400-µm-Hornhaut gleich der UV-Dosis.
+func (b Beam) EndoPDT() float64 {
+	n := 120
+	_, um, mw := b.EndoCourse(n)
+	s := 0.0
+	for i := 0; i <= n; i++ {
+		_, r := b.at(b.Minutes * float64(i) / float64(n))
+		w := 1.0
+		if i == 0 || i == n {
+			w = 0.5
+		}
+		s += w * mw[i] * EndoRibo(um[i], r)
+	}
+	return s / float64(n) * b.Minutes * 60 / 1000
+}
+
+// EndoLossPct: Anteil der Endothelzellen, der an dieser Stelle abstirbt (%).
+func (b Beam) EndoLossPct() float64 { return EndoLoss(b.EndoPDT()) }
 
 // EndoRisk: Dosis am Endothel ÷ Schwelle (≥ 1 = Schaden möglich). Die Dosis ist das belastbarere Maß: Wollensaks
 // Schwellen 0,35 mW/cm² und 0,65 J/cm² sind dieselbe Messung bei 30 min Bestrahlung. EndoRiskIrrad vergleicht
 // zusätzlich die Bestrahlungsstärke; bei sehr kurzen Protokollen ist dieser Vergleich nicht abgesichert.
-func (b Beam) EndoRisk() float64      { return b.EndoDose() / CXLEndoJcm2 }
+func (b Beam) EndoRisk() float64      { return b.EndoPDT() / CXLEndoJcm2 }
 func (b Beam) EndoRiskIrrad() float64 { return b.EndoIrradMax() / CXLEndoMWcm2 }
 
 // DepthFor: Tiefe (µm), in der die Ausbeute den Wert y erreicht (Demarkationslinie); 0, wenn schon an der
@@ -150,9 +174,9 @@ func (b Beam) DepthFor(y float64) float64 {
 	return lo
 }
 
-// MaxMinutes: längste Bestrahlungsdauer, bei der die Dosis am Endothel unter der Schwelle bleibt (min).
+// MaxMinutes: längste Bestrahlungsdauer, bei der an dieser Stelle weniger als 1 % der Endothelzellen absterben (min).
 func (b Beam) MaxMinutes() float64 {
-	return b.minutesFor(func(c Beam) float64 { return c.EndoDose() }, CXLEndoJcm2)
+	return b.minutesFor(func(c Beam) float64 { return c.EndoPDT() }, CXLEndoJcm2/math.Pow(99, 1/CXLEndoSteep))
 }
 
 // sub400Tab: Bestrahlungsdauer (min) bei 3 mW/cm² je dünnstem Stroma (µm) nach Hafezi et al. 2021, Tab. 2.

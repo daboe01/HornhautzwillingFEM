@@ -285,18 +285,20 @@ func (g Graft) Misfit() bool {
 
 // CXL: Crosslinking-Protokoll.
 type CXL struct {
-	Enable       bool    `json:"enable"`
-	Protocol     string  `json:"protocol"`
-	ZoneMm       float64 `json:"zoneMm"`
-	CenterOnCone bool    `json:"centerOnCone"`
-	XMm          float64 `json:"xMm"`
-	YMm          float64 `json:"yMm"`
-	DepthUm      float64 `json:"depthUm"`      // 0 = Demarkationstiefe des Protokolls
-	SwellToUm    float64 `json:"swellToUm"`    // Stroma vor der Bestrahlung auf diese Dicke quellen (0 = nicht)
-	SwellRibo    bool    `json:"swellRibo"`    // mit hypoosmolarem Riboflavin statt mit sterilem Wasser gequollen
-	SwellHalfMin float64 `json:"swellHalfMin"` // Halbwertszeit des Quellungsrückgangs während der Bestrahlung (min; 0 = hält an)
-	IrradMWcm2   float64 `json:"irradMWcm2"`   // Bestrahlungsstärke (0 = Protokoll)
-	Minutes      float64 `json:"minutes"`      // Bestrahlungsdauer (0 = Protokoll)
+	Enable         bool    `json:"enable"`
+	Protocol       string  `json:"protocol"`
+	ZoneMm         float64 `json:"zoneMm"`
+	CenterOnCone   bool    `json:"centerOnCone"`
+	XMm            float64 `json:"xMm"`
+	YMm            float64 `json:"yMm"`
+	DepthUm        float64 `json:"depthUm"`        // 0 = Demarkationstiefe des Protokolls
+	SwellToUm      float64 `json:"swellToUm"`      // Stroma vor der Bestrahlung auf diese Dicke quellen (0 = nicht)
+	SwellRibo      bool    `json:"swellRibo"`      // mit hypoosmolarem Riboflavin statt mit sterilem Wasser gequollen
+	SwellHalfMin   float64 `json:"swellHalfMin"`   // Halbwertszeit des Quellungsrückgangs während der Bestrahlung (min; 0 = hält an)
+	EndoCellsPerMm float64 `json:"endoCellsPerMm"` // Endothelzelldichte vor der Behandlung (Zellen/mm²)
+	EndoFlow       bool    `json:"endoFlow"`       // Mosaik fließend: Dichte gleicht sich aus (sonst verklemmt)
+	IrradMWcm2     float64 `json:"irradMWcm2"`     // Bestrahlungsstärke (0 = Protokoll)
+	Minutes        float64 `json:"minutes"`        // Bestrahlungsdauer (0 = Protokoll)
 }
 
 // Refractive: LASIK, PRK oder SMILE (myope Korrektur).
@@ -375,7 +377,7 @@ func Default() Config {
 		Graft: Graft{DiamMm: 7.5, DonorAgeY: 65, DonorCCTUm: 540, ScarFactor: 0.5, HostKC: true, Card1AxisDeg: 90,
 			Suture: PKSuture{Bites: 8, DonorMm: 1.0, HostMm: 1.0, DepthPct: 80, TensionG: 0.5, ObliqueDeg: 15, Seed: 1},
 			Femto:  PKFemto{PostMm: 9.0, Applanation: "flat", DistortPct: 50, ManualPosDeg: 90}},
-		CXL:         CXL{Protocol: "dresden", ZoneMm: 9, CenterOnCone: true, SwellRibo: true, SwellHalfMin: CXLSwellHalf},
+		CXL:         CXL{Protocol: "dresden", ZoneMm: 9, CenterOnCone: true, SwellRibo: true, SwellHalfMin: CXLSwellHalf, EndoCellsPerMm: 2700},
 		Refractive:  Refractive{Kind: "lasik", CorrD: -6, OZMm: 6.5, FlapUm: 110, FlapMm: 9, CapUm: 120},
 		Incisions:   Incisions{RadiusMm: 3.75, DepthPct: 85, ArcDeg: 60, AxisDeg: 90, Paired: true},
 		Sutures:     Sutures{AxisDeg: 0, Count: 2, SpacingDeg: 20, RInMm: 3.0, ROutMm: 4.5, TightenUm: 20, Paired: true},

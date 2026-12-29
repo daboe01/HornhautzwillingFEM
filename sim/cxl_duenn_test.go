@@ -18,30 +18,123 @@ func plan(f func(c *cornea.CXL)) cornea.Plan {
 	return cornea.NewPlan(c, cornea.ProtocolByKey("dresden"), 340)
 }
 
-// Endotheldosis und Zellverlust gegen die veröffentlichten Serien. Ohne Quellung sah Kymionis et al. 2012 bei
-// 374 µm dünnstem Stroma (nach Dextran-Riboflavin dünner) −10,7 % Zellen; mit hypoosmolarer Quellung fanden
-// Raiskup 2011 (337 → 452 µm), Gu 2014 (381 → 444) und Nassaralla 2013 (330 → 418) keine Abnahme.
-func TestCXLEndothelLiteratur(t *testing.T) {
-	dose := func(st, swell float64, ribo bool) (float64, float64) {
-		c := cornea.Default().CXL
-		c.SwellToUm, c.SwellRibo = swell, ribo
-		p := cornea.NewPlan(c, cornea.ProtocolByKey("dresden"), st)
-		return p.B.EndoDose(), p.B.EndoLossPct()
+// kcEndo: Keratokonus Stadium 3 mit Dresden-CXL, Endothel ortsaufgelöst über ein Jahr.
+func kcEndo(t *testing.T, f func(c *cornea.Config)) (*EndoMapResult, *cornea.Model) {
+	c := cornea.Default()
+	c.Keratoconus.Enable, c.Keratoconus.Stage = true, 3
+	c.CXL.Enable = true
+	c.Measure = cornea.Measure{}
+	f(&c)
+	m, err := cornea.Build(c)
+	if err != nil {
+		t.Fatal(err)
 	}
-	d, v := dose(374*0.853, 0, true) // Dextran-Riboflavin entquillt vor der Bestrahlung
-	t.Logf("Kymionis 2012: %.2f J/cm², Verlust %.1f %% (gemessen −10,7 %%)", d, v)
-	if v < 6 || v > 18 {
-		t.Fatalf("Zellverlust %.1f %% passt nicht zu Kymionis 2012", v)
+	mp := m.Clone()
+	if err := mp.ApplyInterventions(); err != nil {
+		t.Fatal(err)
+	}
+	return RunCXLEndo(mp, 365), mp
+}
+
+// Zelltod am Endothel gegen die veröffentlichten Serien. Ohne Quellung sah Kymionis et al. 2012 bei 374 µm dünnstem
+// Stroma (unter Dextran-Riboflavin etwa 55 µm dünner, Kaya 2012) nach einem Jahr −10,7 % zentrale Zelldichte; daran
+// ist die Steilheit der Kurve angepasst (verklemmtes Mosaik: die zentrale Dichte bleibt, wie sie nach dem Schaden
+// ist). Mit hypoosmolarer Quellung fanden Raiskup 2011, Gu 2014 und Nassaralla 2013 keine Abnahme.
+func TestCXLEndothelKarte(t *testing.T) {
+	r, mp := kcEndo(t, func(c *cornea.Config) { c.Eye.CCTUm = 369 })
+	n := len(r.Center) - 1
+	d := 100 * (r.Center[n]/r.Rho0 - 1)
+	t.Logf("Kymionis 2012: dünnstes Stroma %.0f µm, zentrale Dichte %.1f %% (gemessen −10,7 %%), Zelltod über 10 %% auf %.1f mm², ganzes Endothel −%.1f %%",
+		mp.Plan.StromaUm, d, r.KillArea, r.LossPct)
+	if math.Abs(mp.Plan.StromaUm-319) > 6 || d > -7 || d < -15 {
+		t.Fatalf("zentrale Dichte %.1f %% bei %.0f µm passt nicht zu Kymionis 2012", d, mp.Plan.StromaUm)
+	}
+	if r.LossPct >= -d/2 {
+		t.Fatal("der Schaden muss örtlich begrenzt sein: Verlust des ganzen Endothels deutlich kleiner als zentral")
+	}
+	// fließendes Mosaik: die Dichte gleicht sich aus, zentral bleibt nur der Verlust des ganzen Endothels
+	f, _ := kcEndo(t, func(c *cornea.Config) { c.Eye.CCTUm = 369; c.CXL.EndoFlow = true })
+	df := 100 * (f.Center[len(f.Center)-1]/f.Rho0 - 1)
+	t.Logf("fließend: zentrale Dichte nach einem Jahr %.1f %%", df)
+	if df < d+3 || df > -f.LossPct+1.5 {
+		t.Fatal("fließend muss sich die zentrale Dichte dem Gesamtverlust nähern")
 	}
 	for _, c := range []struct {
 		n      string
 		st, sw float64
 	}{{"Raiskup 2011", 337, 452}, {"Gu 2014", 381, 444}, {"Nassaralla 2013", 330, 418}} {
-		d, v := dose(c.st, c.sw, true)
-		t.Logf("%s: %.2f J/cm², Verlust %.1f %%", c.n, d, v)
-		if v > 1 {
-			t.Fatalf("%s: %.1f %% Verlust, gemessen wurde keine Abnahme", c.n, v)
+		x := cornea.Default().CXL
+		x.SwellToUm = c.sw
+		p := cornea.NewPlan(x, cornea.ProtocolByKey("dresden"), c.st)
+		t.Logf("%s: UV %.2f J/cm², photodynamisch %.2f, Zelltod an der dünnsten Stelle %.1f %%", c.n, p.B.EndoDose(), p.B.EndoPDT(), p.B.EndoLossPct())
+		if p.B.EndoLossPct() > 1 {
+			t.Fatalf("%s: %.1f %% Zelltod, gemessen wurde keine Abnahme", c.n, p.B.EndoLossPct())
 		}
+	}
+}
+
+// Sehr dünne Hornhaut ohne Quellung: Fällt die Dichte unter 719 Zellen/mm², deckt das Mosaik nicht mehr; Zellen
+// wandern vom Rand ein, bis die Lücke zu ist, und die Dichte bleibt dort bei 719 (wie in der Wunde, Bhogal 2016).
+// Die Zellzahl bleibt beim Wandern erhalten. Mit Quellung entsteht keine Lücke.
+func TestCXLEndothelMigration(t *testing.T) {
+	r, mp := kcEndo(t, func(c *cornea.Config) { c.Eye.CCTUm = 310 })
+	t.Logf("dünnstes Stroma %.0f µm: kleinste Dichte %.0f → %.0f, Lücke zu nach %.0f Tagen, zentral %.0f → %.0f", mp.Plan.StromaUm, r.MinAfter, r.MinEnd, r.CloseDay, r.Center[0], r.Center[len(r.Center)-1])
+	if r.MinAfter >= EndoCover || r.CloseDay <= 0 || math.Abs(r.MinEnd-EndoCover) > 15 {
+		t.Fatal("Lücke entsteht nicht oder schließt sich nicht bei 719 Zellen/mm²")
+	}
+	g := meshGraph(mp.Mesh)
+	a, b := 0.0, 0.0
+	for i := range r.After {
+		a, b = a+r.After[i]*g.area[i], b+r.End[i]*g.area[i]
+	}
+	if math.Abs(a/b-1) > 1e-6 {
+		t.Fatalf("Zellzahl nicht erhalten: %.6f", a/b)
+	}
+	s, _ := kcEndo(t, func(c *cornea.Config) { c.Eye.CCTUm = 310; c.CXL.SwellToUm = 420 })
+	if s.MinAfter < 0.97*s.Rho0 || s.CloseDay != 0 {
+		t.Fatal("nach Quellung auf 420 µm darf keine Lücke entstehen")
+	}
+}
+
+// Streifenwunde in Organkultur (Bhogal 2016): 1 mm breit, nach 2 Tagen noch 31–39 % offen, nach 4 Tagen zu,
+// 719 Zellen/mm² in der Wunde. Das Feldmodell trifft den zweiten Tag und die Dichte; der Schluss kommt später.
+func TestCXLEndothelWunde(t *testing.T) {
+	const h, L, w = 0.02, 3.5, 1.0
+	g := chainGraph(L, int(L/h))
+	rho, buf := make([]float64, len(g.area)), make([]float64, len(g.area))
+	in := func(i int) bool { return math.Abs((float64(i)+0.5)*h-L/2) < w/2 }
+	for i := range rho {
+		if !in(i) {
+			rho[i] = 2700
+		}
+	}
+	open := func() (a float64) {
+		for i, v := range rho {
+			if v < 0.98*EndoCover {
+				a += g.area[i] * (1 - v/EndoCover)
+			}
+		}
+		return 100 * a / w
+	}
+	o2, zu := -1.0, 0.0
+	for d := 0.0; d < 30 && zu == 0; d += g.dt {
+		if o2 < 0 && d >= 2 {
+			o2 = open()
+		}
+		if open() < 5 {
+			zu = d
+		}
+		g.step(rho, buf, false)
+	}
+	s, n := 0.0, 0.0
+	for i := range rho {
+		if in(i) {
+			s, n = s+rho[i], n+1
+		}
+	}
+	t.Logf("nach 2 Tagen %.0f %% offen, zu nach %.1f Tagen, Dichte in der Wunde %.0f", o2, zu, s/n)
+	if o2 < 25 || o2 > 42 || zu < 3 || zu > 9 || math.Abs(s/n-719) > 60 {
+		t.Fatal("Streifenwunde weicht von Bhogal 2016 ab")
 	}
 }
 
@@ -53,17 +146,18 @@ func TestCXLDuenneHornhaut(t *testing.T) {
 	ribo := plan(func(c *cornea.CXL) { c.SwellToUm = 420 })
 	halt := plan(func(c *cornea.CXL) { c.SwellToUm, c.SwellHalfMin = 420, 0 })
 	wasser := plan(func(c *cornea.CXL) { c.SwellToUm, c.SwellRibo = 420, false })
-	t.Logf("340 µm – ohne %.2f J (%.1f %%), Riboflavin %.2f J (%.1f %%), nachgetropft %.2f J (%.1f %%), Wasser %.2f J (%.1f %%)",
-		ohne.B.EndoDose(), ohne.B.EndoLossPct(), ribo.B.EndoDose(), ribo.B.EndoLossPct(),
-		halt.B.EndoDose(), halt.B.EndoLossPct(), wasser.B.EndoDose(), wasser.B.EndoLossPct())
-	if !(halt.B.EndoDose() < ribo.B.EndoDose() && ribo.B.EndoDose() < ohne.B.EndoDose()) {
-		t.Fatal("Reihenfolge der Endotheldosis stimmt nicht")
+	t.Logf("340 µm, UV-Dosis/photodynamisch/Zelltod – ohne %.2f/%.2f J (%.1f %%), Riboflavin %.2f/%.2f (%.1f %%), nachgetropft %.2f/%.2f (%.1f %%), Wasser %.2f/%.2f (%.1f %%)",
+		ohne.B.EndoDose(), ohne.B.EndoPDT(), ohne.B.EndoLossPct(), ribo.B.EndoDose(), ribo.B.EndoPDT(), ribo.B.EndoLossPct(),
+		halt.B.EndoDose(), halt.B.EndoPDT(), halt.B.EndoLossPct(), wasser.B.EndoDose(), wasser.B.EndoPDT(), wasser.B.EndoLossPct())
+	if !(halt.B.EndoPDT() < ribo.B.EndoPDT() && ribo.B.EndoPDT() < wasser.B.EndoPDT() && wasser.B.EndoPDT() < ohne.B.EndoPDT()) {
+		t.Fatal("Reihenfolge der photodynamischen Dosis stimmt nicht")
 	}
 	if ribo.B.EndoLossPct() > 1 || ohne.B.EndoLossPct() < 3 {
-		t.Fatal("Quellung mit Riboflavin muss den Zellverlust deutlich senken")
+		t.Fatal("Quellung mit Riboflavin muss den Zelltod deutlich senken")
 	}
+	// Steriles Wasser verdünnt das Riboflavin: mehr UV am Endothel als ohne Quellung, aber weniger Riboflavin dort
 	if wasser.B.EndoDose() <= ohne.B.EndoDose() {
-		t.Fatal("steriles Wasser darf das Endothel nicht schützen")
+		t.Fatal("mit sterilem Wasser muss mehr UV am Endothel ankommen")
 	}
 	t.Logf("vernetzte Tiefe nach dem Entquellen: ohne %.0f, Riboflavin %.0f µm (Saum %.0f → %.0f)",
 		ohne.FinalUm, ribo.FinalUm, ohne.MarginUm, ribo.MarginUm)
@@ -82,7 +176,7 @@ func TestCXLSub400(t *testing.T) {
 	s := plan(func(c *cornea.CXL) { c.Minutes = p.SafeMin })
 	t.Logf("340 µm: %.1f min statt 30; Saum %.0f → %.0f µm, Verlust %.1f → %.1f %%, Tiefe %.0f → %.0f µm",
 		p.SafeMin, p.MarginUm, s.MarginUm, p.B.EndoLossPct(), s.B.EndoLossPct(), p.DepthUm, s.DepthUm)
-	if s.MarginUm < cornea.CXLMarginUm-2 || s.B.EndoLossPct() > 1 || s.DepthUm >= p.DepthUm {
+	if s.MarginUm < cornea.CXLMarginUm-2 || s.B.EndoLossPct() > 2 || s.DepthUm >= p.DepthUm {
 		t.Fatal("sub400-Dauer hält den Saum nicht ein oder vernetzt nicht flacher")
 	}
 	// Das übernommene Nomogramm (Hafezi 2021, Tab. 2) und die Optik des Zwillings sind zwei verschiedene Wege;

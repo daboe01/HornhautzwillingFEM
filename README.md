@@ -91,11 +91,12 @@ Ist Go installiert, wird gebaut und `http://127.0.0.1:8081/` im Browser geöffne
 
 ### Dünne Hornhäute beim Crosslinking
 
-Der Zwilling rechnet die UV-Dosis am Endothel, sagt daraus den Zellverlust voraus (Kurve an Kymionis 2012 angepasst)
-und zeigt, was Quellen mit hypoosmolarem Riboflavin bringt und kostet: bei 340 µm dünnstem Stroma sinkt die
-Endotheldosis von 0,44 auf 0,32 J/cm², die vernetzte Schicht schrumpft beim Entquellen aber von 300 auf 243 µm.
-Die Quellung geht während der Bestrahlung zurück (Nassaralla 2013), das ist einstellbar. Neuer Reiter
-**Crosslinking** mit beiden Verläufen; das sub400-Nomogramm (Hafezi 2021) steht als Vergleichswert daneben.
+Der Zwilling rechnet an jeder Stelle die photodynamische Dosis am Endothel (UV mal Riboflavin dort) und daraus den
+Zelltod (Kurve an Kymionis 2012 angepasst). Der neue Reiter **Crosslinking** zeigt Karten von Zelltod und Zelldichte
+und das Einwandern in den Schadensbereich: verklemmt bleibt die Dichte örtlich vermindert, erst unter
+719 Zellen/mm² wandern Zellen vom Rand ein; fließend gleicht sie sich aus. Quellen mit hypoosmolarem Riboflavin
+senkt den Zelltod bei 340 µm dünnstem Stroma von 7 auf unter 1 %, die vernetzte Schicht schrumpft beim Entquellen
+aber von 300 auf 243 µm. Das sub400-Nomogramm (Hafezi 2021) steht als Vergleichswert daneben.
 
 ### Schutz der validierten Eigenschaften
 

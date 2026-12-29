@@ -442,7 +442,7 @@ func cxlSVG(pl cornea.Plan) string {
 	mhi = math.Ceil(mhi*10) / 10
 	b := newChart(W, HH, 0, pl.B.Minutes, 0, mhi)
 	b.axes(ticks(0, pl.B.Minutes, 6), ticks(0, mhi, 6), fmtv(0), fmtv(2), "Minuten der Bestrahlung", "am Endothel (mW/cm²)",
-		fmt.Sprintf("Bestrahlung am Endothel: Dosis %s J/cm², vorhergesagter Zellverlust %s %%", f2(pl.B.EndoDose()), f1(pl.B.EndoLossPct())))
+		fmt.Sprintf("Bestrahlung am Endothel der dünnsten Stelle: Dosis %s J/cm², Zelltod dort %s %%", f2(pl.B.EndoDose()), f1(pl.B.EndoLossPct())))
 	b.line([]float64{0, pl.B.Minutes}, []float64{cornea.CXLEndoMWcm2, cornea.CXLEndoMWcm2}, cS2, "4 3", 1.6)
 	fmt.Fprintf(&b.b, `<text x="%.1f" y="%.1f" font-size="11" fill="%s" text-anchor="end" %s>Schwelle 0,35 mW/cm² (Wollensak 2003)</text>`, W-20, b.Y(cornea.CXLEndoMWcm2)-5, cS2, font)
 	b.line(mins, mw, cS1, "", 2.2)
