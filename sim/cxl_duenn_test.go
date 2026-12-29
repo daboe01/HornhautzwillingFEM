@@ -70,23 +70,33 @@ func TestCXLEndothelKarte(t *testing.T) {
 	}
 }
 
-// Sehr dünne Hornhaut ohne Quellung: Wo fast alle Zellen sterben, liegt die Descemet-Membran frei. Die Zellen vom
-// Rand wandern nach der Schwerpunktregel ein und breiten sich aus. Das Mosaik kommt aber zur Ruhe, bevor eine große
-// Lücke gedeckt ist: Der verklemmte Rand gibt nur einen Saum von Zellen frei. Vorgegeben ist das nicht, es folgt aus
-// den Regeln der einzelnen Zelle. Mit Quellung entsteht keine Lücke.
+// Sehr dünne Hornhaut ohne Quellung: Wo fast alle Zellen sterben, liegt die Descemet-Membran frei. Die Zellen am Rand
+// der Lücke wandern nach der Schwerpunktregel ein und breiten sich aus, bis das Mosaik ruht. Ob die Lücke gedeckt
+// wird, hängt allein daran, wie weit sich eine Zelle ausbreiten kann (EndoCoverMin): mit dem Standardwert aus der
+// geschlossenen Wunde (700 Zellen/mm², Bhogal 2016) wird sie fast gedeckt, mit einer engeren Grenze bleibt sie offen.
+// Vorgegeben ist nur die Ausbreitung der einzelnen Zelle, nicht das Verhalten der Lücke.
 func TestCXLEndothelMigration(t *testing.T) {
 	if testing.Short() {
 		t.Skip("lang")
 	}
 	r, mp := kcEndo(t, func(c *cornea.Config) { c.Eye.CCTUm = 310 })
-	n := len(r.Center) - 1
-	t.Logf("dünnstes Stroma %.0f µm: ungedeckt %.1f → %.1f mm², kleinste Dichte %.0f → %.0f, zentral %.0f → %.0f, Ruhe nach %.1f Tagen",
-		mp.Plan.StromaUm, r.Open[0], r.Open[n], r.MinAfter, r.MinEnd, r.Center[0], r.Center[n], r.RestDay)
-	if r.Open[0] < 3 || r.Open[n] > 0.7*r.Open[0] {
-		t.Fatal("Lücke entsteht nicht oder die Zellen wandern nicht ein")
+	n := len(r.Day) - 1
+	t.Logf("dünnstes Stroma %.0f µm: freie Descemet-Membran %.2f → %.2f mm², kleinste Dichte %.0f → %.0f, zentral %.0f → %.0f, gedeckt nach %.1f, Ruhe nach %.1f Tagen",
+		mp.Plan.StromaUm, r.Open[0], r.Open[n], r.MinAfter, r.MinEnd, r.Center[0], r.Center[n], r.CloseDay, r.RestDay)
+	if r.Open[0] < 1 || r.Open[n] > 0.2*r.Open[0] || r.CloseDay <= 0 {
+		t.Fatal("Lücke entsteht nicht oder wird nicht gedeckt")
 	}
-	if r.RestDay <= 0 || r.Open[n] < 0.5 || r.CloseDay >= 0 {
-		t.Fatal("eine Lücke dieser Größe darf sich im Zellmodell nicht ganz schließen")
+	if r.MinEnd <= r.MinAfter || r.Center[n] > 0.2*r.Rho0 {
+		t.Fatal("Zellen müssen einwandern, die Dichte muss weit unter der normalen bleiben")
+	}
+	if r.RestDay <= 0 || r.RestDay > 30 {
+		t.Fatal("das Mosaik muss in überschaubarer Zeit ruhen")
+	}
+	// Bis wohin eine Zelle decken kann, entscheidet über das Ergebnis – und nicht eine Regel über Lücken.
+	eng, _ := kcEndo(t, func(c *cornea.Config) { c.Eye.CCTUm = 310; c.CXL.EndoCoverMin = 1500 })
+	t.Logf("nur bis 1500/mm² deckbar: %.2f → %.2f mm² bleiben frei", eng.Open[0], eng.Open[len(eng.Day)-1])
+	if eng.Open[len(eng.Day)-1] < 1 || eng.CloseDay >= 0 {
+		t.Fatal("mit enger Ausbreitungsgrenze muss die Lücke offen bleiben")
 	}
 	s, _ := kcEndo(t, func(c *cornea.Config) { c.Eye.CCTUm = 310; c.CXL.SwellToUm = 420 })
 	if s.MinAfter < 0.9*s.Rho0 || s.Open[0] > 0.05 {

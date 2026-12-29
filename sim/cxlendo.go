@@ -15,9 +15,11 @@ import (
 // Endothel nach dem Crosslinking, ortsaufgelöst und auf Zellebene. Aus der Stromadicke folgt an jedem Ort die
 // photodynamische Dosis am Endothel und daraus die Wahrscheinlichkeit, mit der eine Zelle stirbt. Danach bewegen sich
 // die überlebenden Zellen nach der Schwerpunktregel des Zellmodells (endothel.go), bis das Mosaik zur Ruhe kommt.
-// Vorgegeben sind nur die Regeln der einzelnen Zelle (Ausbreitung höchstens EndoLUm, Schwelle EndoJam aus der Zellform,
-// Wandergeschwindigkeit aus der Wunde in Organkultur). Dass die Dichte bei teilweisem Zelltod örtlich vermindert
-// bleibt und eine Lücke sich mit weit ausgebreiteten Zellen schließt, ergibt sich daraus.
+// Vorgegeben sind nur die Regeln der einzelnen Zelle: Schwelle EndoJam aus der Zellform, Wandergeschwindigkeit aus der
+// Wunde in Organkultur und die größte Ausbreitung einer Zelle. Letztere wird als die kleinste Dichte angegeben, die
+// eine geschlossene Schicht noch decken kann (EndoCoverMin, Standard 700 Zellen/mm² nach der geschlossenen Wunde bei
+// Bhogal 2016); daraus folgt der Zellradius. Dass die Dichte bei teilweisem Zelltod örtlich vermindert bleibt und
+// dass eine große Lücke nicht gedeckt wird, ergibt sich daraus, nicht aus einer eigenen Regel.
 const endoMaxDays = 60.0
 
 // EndoMapResult: Endothel nach dem Crosslinking.
@@ -128,7 +130,9 @@ func RunCXLEndo(m *cornea.Model) *EndoMapResult {
 	// Mosaik über der ganzen Hornhaut (µm, Mitte der Hornhaut in der Mitte des Blatts; die Ecken sind Füllung)
 	rng := rand.New(rand.NewSource(11))
 	side := (2*ms.RL + 0.6) * 1000
-	a := newActiveSheet(tiledSheet(r.Rho0, side, side, rng))
+	sh := tiledSheet(r.Rho0, side, side, rng)
+	sh.L = math.Max(sh.L, 0.93*math.Sqrt(1e6/math.Max(c.EndoCoverMin, 100))) // größte Ausbreitung einer Zelle
+	a := newActiveSheet(sh)
 	ox, oy := a.W/2, a.H/2
 	ps := polarSampler{ms}
 	mm := func(i int) (float64, float64) { return (a.x[i] - ox) / 1000, (a.y[i] - oy) / 1000 }

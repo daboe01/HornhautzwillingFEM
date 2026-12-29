@@ -207,6 +207,7 @@ function AZFormTabs()
         ["num", "Bestrahlungsdauer (min, 0 = Protokoll)", "cxl.minutes", [0, 60]],
         ["sub", "Endothel nach der Bestrahlung"],
         ["num", "Endothelzelldichte vorher (Zellen/mm²)", "cxl.endoCellsPerMm", [500, 4000]],
+        ["num", "noch deckbare Dichte (Zellen/mm², größte Zellausbreitung)", "cxl.endoCoverMin", [200, 2000]],
         ["num", "hinnehmbarer Zelltod an der dünnsten Stelle (%)", "cxl.endoLossMaxPct", [0.1, 20]],
         ["num", "Schadensschwelle × (1 = an Kymionis 2012 angepasst)", "cxl.endoToleranceX", [0.25, 8]],
         ["chk", "Höchstdauer nach Reserve und Pupille beurteilen", "cxl.endoByReserve"],

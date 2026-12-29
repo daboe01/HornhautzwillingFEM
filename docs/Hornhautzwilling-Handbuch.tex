@@ -817,23 +817,28 @@ beschleunigten Protokollen fehlt im Gewebe Sauerstoff (Seiler et al.\ 2021); Ozg
 Wahrscheinlichkeit, mit der eine Zelle stirbt. Gerechnet wird das ganze Endothel als Mosaik einzelner Zellen (bei
 2700\,Zellen/mm² etwa 290\,000). Nach dem Zelltod bewegen sich die Überlebenden nach der Schwerpunktregel des
 Zellmodells (Abschnitt~\ref{sec:endothel}), bis das Mosaik zur Ruhe kommt. Vorgegeben sind nur die Regeln der einzelnen
-Zelle: größte Ausbreitung, Schwelle aus der Zellform, Wandergeschwindigkeit aus der Wunde in Organkultur. Der Reiter
-\ui{Crosslinking} zeigt den Zelltod als Karte, die Dichte gleich danach und in Ruhe, das Mosaik an der dünnsten
-Stelle und den Verlauf. Zwei Dinge ergeben sich von selbst (\texttt{TestCXLEndothelKarte},
-\texttt{TestCXLEndothelMigration}):
+Zelle: Schwelle aus der Zellform, Wandergeschwindigkeit aus der Wunde in Organkultur und die größte Ausbreitung einer
+Zelle. Letztere wird als die kleinste Dichte angegeben, die eine geschlossene Schicht noch decken kann
+(\ui{noch deckbare Dichte}, Standard 700\,Zellen/mm² nach der geschlossenen Wunde bei Bhogal et al.\ 2016; das
+entspricht einem Zellradius von 35\,µm). Der Reiter \ui{Crosslinking} zeigt den Zelltod als Karte, die Dichte gleich
+danach und in Ruhe, das Mosaik an der dünnsten Stelle und den Verlauf. Zwei Dinge ergeben sich von selbst
+(\texttt{TestCXLEndothelKarte}, \texttt{TestCXLEndothelMigration}):
 \begin{itemize}[leftmargin=*]
   \item \emph{Teilweiser Zelltod bleibt örtlich.} Die Nachbarn vergrößern sich, das Mosaik verklemmt nach Stunden,
         die Dichte gleicht sich nicht aus. Bei 319\,µm (wie Kymionis 2012) sinkt die zentrale Dichte von 2700 auf
         2390\,Zellen/mm² ($-11$\,\%) und bleibt dort; über 10\,\% Zelltod gibt es nur auf 1,1\,mm², vom ganzen Endothel
         gehen 1,4\,\% verloren.
-  \item \emph{Eine große Lücke schließt sich nicht.} Bei 260\,µm sterben im Zentrum über 90\,\% der Zellen. Die
-        Randzellen wandern ein und breiten sich aus, der verklemmte Rand gibt aber nur einen Saum von Zellen frei.
-        Nach gut einer Woche ruht das Mosaik; im Zentrum sitzen die Überlebenden einzeln und voll ausgebreitet, von
-        anfangs 10,4\,mm² bleiben 4,7\,mm² Descemet-Membran ungedeckt. Das entspräche einer bleibenden Dekompensation.
+  \item \emph{Eine Lücke wird durch Vergrößerung gedeckt, nicht durch Nachschub.} Bei 260\,µm sterben im Zentrum über
+        90\,\% der Zellen, anfangs liegen 4,3\,mm² Descemet-Membran frei. Die Randzellen wandern ein und breiten sich
+        aus; nach knapp drei Tagen ist die Fläche praktisch gedeckt, nach sieben Tagen ruht das Mosaik. Die Dichte
+        bleibt bei 240 bis 260\,Zellen/mm², also weit unter dem, was eine Hornhaut klar hält --- gedeckt heißt hier
+        nicht erholt.
 \end{itemize}
-Grenzen: Die größte Ausbreitung einer Zelle (Radius 24\,µm) und das Tempo stammen aus der Wunde in Organkultur über
-Tage (Bhogal et al.\ 2016). Über Monate können sich Endothelzellen in vivo vermutlich weiter vergrößern und langsam
-nachrücken; Zellteilung ist nicht angesetzt. Die ungedeckte Fläche ist deshalb eher eine obere Schranke.
+Das Ergebnis hängt ganz an der größten Zellausbreitung: Lässt man eine Zelle nur bis 1500\,Zellen/mm² decken, bleiben
+von anfangs 10,4\,mm² noch 4,7\,mm² frei. Eine Regel über Lücken gibt es im Modell nicht, nur diese eine Zahl --- und
+sie ist eine Messung aus der Organkultur über Tage. Über Monate können sich Endothelzellen in vivo vermutlich weiter
+vergrößern und langsam nachrücken; Zellteilung ist nicht angesetzt. Die freie Fläche ist deshalb eine obere, die
+Enddichte eine untere Schranke.
 
 \textbf{Reserve und Pupille.} Ob ein Zellverlust klinisch zählt, hängt davon ab, wo er liegt und wie viele Zellen
 vorher da waren. Mit dem Schalter \ui{Höchstdauer nach Reserve und Pupille beurteilen} richtet sich die zulässige

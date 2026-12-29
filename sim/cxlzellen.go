@@ -177,7 +177,7 @@ func (a *activeSheet) windowSVG(cx, cy, rho float64) string {
 	hh = math.Min(hh, (PH-top-24)/k)
 	gx, gy := a.grid()
 	var b strings.Builder
-	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="%.0f" height="%.0f" viewBox="0 0 %.0f %.0f"><rect width="100%%" height="100%%" fill="#ffffff"/><text x="52" y="18" font-size="13" font-weight="bold" fill="%s" %s>Mosaik an der dünnsten Stelle, wenn es zur Ruhe gekommen ist (dunkel = große Zellen, weiß = ungedeckt)</text>`, PW, PH, PW, PH, cInk, font)
+	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="%.0f" height="%.0f" viewBox="0 0 %.0f %.0f"><rect width="100%%" height="100%%" fill="#ffffff"/><text x="52" y="18" font-size="13" font-weight="bold" fill="%s" %s>Mosaik an der dünnsten Stelle in Ruhe (weiß = freie Descemet-Membran, Zellradius höchstens %s µm)</text>`, PW, PH, PW, PH, cInk, font, f0(a.L))
 	fmt.Fprintf(&b, `<clipPath id="cxm"><rect x="52" y="%.0f" width="%.0f" height="%.1f"/></clipPath><rect x="52" y="%.0f" width="%.0f" height="%.1f" fill="#ffffff" stroke="%s"/><g clip-path="url(#cxm)" stroke="#ffffff" stroke-width="0.8">`, top, PW-68, hh*k, top, PW-68, hh*k, cInk2)
 	b1, b2, b3 := make([][3]float64, 0, 64), make([][3]float64, 0, 64), make([][3]float64, 0, 128)
 	for i := range a.x {
