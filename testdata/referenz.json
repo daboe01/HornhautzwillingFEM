@@ -169,6 +169,14 @@
    "Irreguläre Brechkraft (dpt, 3-mm-Zone, ohne Sphäre und Zylinder)": "3,20 → 3,13  (−0,06)",
    "Zentrale Dicke (µm)": "461 → 468  (+7)",
    "Dünnste Stelle (µm)": "444 → 452  (+7)",
+   "CXL: Stroma an der dünnsten Stelle bei UV-Beginn (µm)": "405",
+   "CXL: vernetzte Tiefe / unvernetzter Saum über dem Endothel (µm)": "300 / 105",
+   "CXL: Bestrahlung am Endothel bei UV-Beginn / höchstens (mW/cm²)": "0,18 / 0,18",
+   "CXL: Dosis am Endothel (J/cm², Schwelle 0,65)": "0,32",
+   "CXL: vorhergesagter Endothelzellverlust (%)": "0,4",
+   "CXL: Anteil der Behandlungszone mit über 5 % Zellverlust (%)": "0",
+   "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "39,2 (eingestellt 30,0)",
+   "CXL: längste Bestrahlung unter der Endothelschwelle (min)": "61,6",
    "Apexlage (µm, gegenüber Ausgangszustand)": "-40,7",
    "Wahrer Augeninnendruck (mmHg)": "15,0",
    "Goldmann-Applanation (mmHg)": "13,9 → 20,6  (+6,7)",
@@ -211,6 +219,15 @@
    "Irreguläre Brechkraft (dpt, 3-mm-Zone, ohne Sphäre und Zylinder)": "4,43 → 4,40  (−0,03)",
    "Zentrale Dicke (µm)": "440 → 446  (+7)",
    "Dünnste Stelle (µm)": "417 → 424  (+7)",
+   "CXL: Stroma an der dünnsten Stelle bei UV-Beginn (µm)": "377",
+   "CXL: vernetzte Tiefe / unvernetzter Saum über dem Endothel (µm)": "300 / 77",
+   "CXL: Bestrahlung am Endothel bei UV-Beginn / höchstens (mW/cm²)": "0,20 / 0,20",
+   "CXL: Dosis am Endothel (J/cm², Schwelle 0,65)": "0,36",
+   "CXL: vorhergesagter Endothelzellverlust (%)": "1,1",
+   "CXL: Anteil der Behandlungszone mit über 5 % Zellverlust (%)": "0",
+   "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "31,7 (eingestellt 30,0)",
+   "CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)": "22,2",
+   "CXL: längste Bestrahlung unter der Endothelschwelle (min)": "53,6",
    "Apexlage (µm, gegenüber Ausgangszustand)": "-41,4",
    "Wahrer Augeninnendruck (mmHg)": "15,0",
    "Goldmann-Applanation (mmHg)": "13,9 → 20,8  (+6,9)",
@@ -237,7 +254,8 @@
    "  Membrankraft am Messort (N/m)": "5,88 → 5,93  (+0,05)"
   },
   "warnungen": [
-   "Dünnstes Stroma 377 µm < 400 µm: Endothelschutz bei epi-off-CXL nicht gegeben (ggf. hypoosmolares Riboflavin)."
+   "Endotheldosis 0.36 J/cm² nahe der Schwelle: vorhergesagter Zellverlust 1 %.",
+   "Dünnstes Stroma 377 µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen)."
   ]
  },
  "Keratokonus + ELZA-PACE (wie Frigelli 2026)": {
@@ -253,6 +271,15 @@
    "Irreguläre Brechkraft (dpt, 3-mm-Zone, ohne Sphäre und Zylinder)": "3,54 → 3,44  (−0,10)",
    "Zentrale Dicke (µm)": "440 → 446  (+7)",
    "Dünnste Stelle (µm)": "417 → 425  (+8)",
+   "CXL: Stroma an der dünnsten Stelle bei UV-Beginn (µm)": "377",
+   "CXL: vernetzte Tiefe / unvernetzter Saum über dem Endothel (µm)": "300 / 77",
+   "CXL: Bestrahlung am Endothel bei UV-Beginn / höchstens (mW/cm²)": "1,21 / 1,21",
+   "CXL: Dosis am Endothel (J/cm², Schwelle 0,65)": "1,01",
+   "CXL: vorhergesagter Endothelzellverlust (%)": "96,8",
+   "CXL: Anteil der Behandlungszone mit über 5 % Zellverlust (%)": "89",
+   "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "14,7 (eingestellt 13,9)",
+   "CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)": "22,2",
+   "CXL: längste Bestrahlung unter der Endothelschwelle (min)": "8,9",
    "Apexlage (µm, gegenüber Ausgangszustand)": "-40,5",
    "Wahrer Augeninnendruck (mmHg)": "15,0",
    "Goldmann-Applanation (mmHg)": "14,4 → 22,4  (+7,9)",
@@ -279,7 +306,8 @@
    "  Membrankraft am Messort (N/m)": "5,83 → 6,07  (+0,24)"
   },
   "warnungen": [
-   "Dünnstes Stroma 377 µm < 400 µm: Endothelschutz bei epi-off-CXL nicht gegeben (ggf. hypoosmolares Riboflavin)."
+   "Endotheldosis 1.01 J/cm²: vorhergesagter Zellverlust 97 % (Kurve an Kymionis 2012 angepasst). Unbedenklich wären hier 8.9 min Bestrahlung; menschliches Endothel ist ex vivo widerstandsfähiger (Mooren 2016), der Wert ist eher eine obere Schranke.",
+   "Dünnstes Stroma 377 µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen)."
   ]
  },
  "Exzentrischer Konus: Standard-CXL 9 mW zentriert (IOVS 2025)": {
@@ -295,11 +323,21 @@
    "Irreguläre Brechkraft (dpt, 3-mm-Zone, ohne Sphäre und Zylinder)": "3,12 → 2,98  (−0,14)",
    "Zentrale Dicke (µm)": "477 → 483  (+6)",
    "Dünnste Stelle (µm)": "411 → 416  (+5)",
+   "CXL: Stroma an der dünnsten Stelle bei UV-Beginn (µm)": "371",
+   "CXL: vernetzte Tiefe / unvernetzter Saum über dem Endothel (µm)": "250 / 121",
+   "CXL: Bestrahlung am Endothel bei UV-Beginn / höchstens (mW/cm²)": "0,63 / 0,63",
+   "CXL: Dosis am Endothel (J/cm², Schwelle 0,65)": "0,38",
+   "CXL: vorhergesagter Endothelzellverlust (%)": "1,5",
+   "CXL: Anteil der Behandlungszone mit über 5 % Zellverlust (%)": "0",
+   "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "15,1 (eingestellt 10,0)",
+   "CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)": "20,3",
+   "CXL: längste Bestrahlung unter der Endothelschwelle (min)": "17,3",
    "Apexlage (µm, gegenüber Ausgangszustand)": "-38,2",
    "Wahrer Augeninnendruck (mmHg)": "15,0"
   },
   "warnungen": [
-   "Dünnstes Stroma 371 µm < 400 µm: Endothelschutz bei epi-off-CXL nicht gegeben (ggf. hypoosmolares Riboflavin)."
+   "Endotheldosis 0.38 J/cm² nahe der Schwelle: vorhergesagter Zellverlust 1 %.",
+   "Dünnstes Stroma 371 µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen)."
   ]
  },
  "Exzentrischer Konus: ELZA-PACE auf dem Konus (IOVS 2025)": {
@@ -315,11 +353,21 @@
    "Irreguläre Brechkraft (dpt, 3-mm-Zone, ohne Sphäre und Zylinder)": "3,12 → 2,71  (−0,41)",
    "Zentrale Dicke (µm)": "477 → 483  (+6)",
    "Dünnste Stelle (µm)": "411 → 419  (+8)",
+   "CXL: Stroma an der dünnsten Stelle bei UV-Beginn (µm)": "371",
+   "CXL: vernetzte Tiefe / unvernetzter Saum über dem Endothel (µm)": "300 / 71",
+   "CXL: Bestrahlung am Endothel bei UV-Beginn / höchstens (mW/cm²)": "1,25 / 1,25",
+   "CXL: Dosis am Endothel (J/cm², Schwelle 0,65)": "1,05",
+   "CXL: vorhergesagter Endothelzellverlust (%)": "97,5",
+   "CXL: Anteil der Behandlungszone mit über 5 % Zellverlust (%)": "90",
+   "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "14,0 (eingestellt 13,9)",
+   "CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)": "20,3",
+   "CXL: längste Bestrahlung unter der Endothelschwelle (min)": "8,6",
    "Apexlage (µm, gegenüber Ausgangszustand)": "-36,6",
    "Wahrer Augeninnendruck (mmHg)": "15,0"
   },
   "warnungen": [
-   "Dünnstes Stroma 371 µm < 400 µm: Endothelschutz bei epi-off-CXL nicht gegeben (ggf. hypoosmolares Riboflavin)."
+   "Endotheldosis 1.05 J/cm²: vorhergesagter Zellverlust 97 % (Kurve an Kymionis 2012 angepasst). Unbedenklich wären hier 8.6 min Bestrahlung; menschliches Endothel ist ex vivo widerstandsfähiger (Mooren 2016), der Wert ist eher eine obere Schranke.",
+   "Dünnstes Stroma 371 µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen)."
   ]
  },
  "Keratokonus + beschleunigtes CXL 30 mW/cm²": {
@@ -335,6 +383,15 @@
    "Irreguläre Brechkraft (dpt, 3-mm-Zone, ohne Sphäre und Zylinder)": "4,43 → 4,17  (−0,26)",
    "Zentrale Dicke (µm)": "440 → 444  (+4)",
    "Dünnste Stelle (µm)": "417 → 422  (+4)",
+   "CXL: Stroma an der dünnsten Stelle bei UV-Beginn (µm)": "377",
+   "CXL: vernetzte Tiefe / unvernetzter Saum über dem Endothel (µm)": "150 / 227",
+   "CXL: Bestrahlung am Endothel bei UV-Beginn / höchstens (mW/cm²)": "2,02 / 2,02",
+   "CXL: Dosis am Endothel (J/cm², Schwelle 0,65)": "0,36",
+   "CXL: vorhergesagter Endothelzellverlust (%)": "1,1",
+   "CXL: Anteil der Behandlungszone mit über 5 % Zellverlust (%)": "0",
+   "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "11,6 (eingestellt 3,0)",
+   "CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)": "22,2",
+   "CXL: längste Bestrahlung unter der Endothelschwelle (min)": "5,4",
    "Apexlage (µm, gegenüber Ausgangszustand)": "-23,6",
    "Wahrer Augeninnendruck (mmHg)": "15,0",
    "Goldmann-Applanation (mmHg)": "13,9 → 17,8  (+4,0)",
@@ -361,7 +418,8 @@
    "  Membrankraft am Messort (N/m)": "5,88 → 6,02  (+0,13)"
   },
   "warnungen": [
-   "Dünnstes Stroma 377 µm < 400 µm: Endothelschutz bei epi-off-CXL nicht gegeben (ggf. hypoosmolares Riboflavin)."
+   "Endotheldosis 0.36 J/cm² nahe der Schwelle: vorhergesagter Zellverlust 1 %.",
+   "Dünnstes Stroma 377 µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen)."
   ]
  },
  "Keratokonus + CXL mit Riboflavin-Dextran": {
@@ -377,6 +435,15 @@
    "Irreguläre Brechkraft (dpt, 3-mm-Zone, ohne Sphäre und Zylinder)": "4,43 → 4,53  (+0,10)",
    "Zentrale Dicke (µm)": "440 → 447  (+7)",
    "Dünnste Stelle (µm)": "417 → 425  (+8)",
+   "CXL: Stroma an der dünnsten Stelle bei UV-Beginn (µm)": "377",
+   "CXL: vernetzte Tiefe / unvernetzter Saum über dem Endothel (µm)": "300 / 77",
+   "CXL: Bestrahlung am Endothel bei UV-Beginn / höchstens (mW/cm²)": "0,20 / 0,20",
+   "CXL: Dosis am Endothel (J/cm², Schwelle 0,65)": "0,36",
+   "CXL: vorhergesagter Endothelzellverlust (%)": "1,1",
+   "CXL: Anteil der Behandlungszone mit über 5 % Zellverlust (%)": "0",
+   "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "31,7 (eingestellt 30,0)",
+   "CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)": "22,2",
+   "CXL: längste Bestrahlung unter der Endothelschwelle (min)": "53,6",
    "Apexlage (µm, gegenüber Ausgangszustand)": "-47,5",
    "Wahrer Augeninnendruck (mmHg)": "15,0",
    "Goldmann-Applanation (mmHg)": "13,9 → 22,8  (+8,9)",
@@ -403,7 +470,8 @@
    "  Membrankraft am Messort (N/m)": "5,88 → 5,87  (−0,02)"
   },
   "warnungen": [
-   "Dünnstes Stroma 377 µm < 400 µm: Endothelschutz bei epi-off-CXL nicht gegeben (ggf. hypoosmolares Riboflavin)."
+   "Endotheldosis 0.36 J/cm² nahe der Schwelle: vorhergesagter Zellverlust 1 %.",
+   "Dünnstes Stroma 377 µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen)."
   ]
  },
  "LASIK −4 dpt, PTA < 40 % (Verlauf 5 J.)": {
@@ -806,6 +874,98 @@
   },
   "warnungen": []
  },
+ "Dünne Hornhaut 340 µm: Dresden-CXL ohne Quellung (Endothel)": {
+  "kennzahlen": {
+   "Zustand": "Ausgangszustand → nach Eingriff(en)",
+   "Kmax tangential (dpt)": "55,43 → 55,13  (−0,30)",
+   "KmaxZonalMean 1 mm (dpt)": "54,00 → 53,18  (−0,82)",
+   "KmaxZonalMean 3 mm (dpt)": "48,26 → 47,06  (−1,21)",
+   "KmaxZonalMean 5 mm (dpt)": "42,17 → 40,74  (−1,43)",
+   "Δ Krümmung außerhalb des Konus (dpt, 6 mm)": "-0,91",
+   "Sim-K steil / flach (dpt, 3-mm-Zone)": "47,56 / 46,59  →  46,43 / 45,57",
+   "Hornhautastigmatismus (dpt × Achse °)": "0,97 × 32  →  0,86 × 32",
+   "Irreguläre Brechkraft (dpt, 3-mm-Zone, ohne Sphäre und Zylinder)": "5,66 → 5,77  (+0,11)",
+   "Zentrale Dicke (µm)": "380 → 386  (+7)",
+   "Dünnste Stelle (µm)": "379 → 386  (+7)",
+   "CXL: Stroma an der dünnsten Stelle bei UV-Beginn (µm)": "340",
+   "CXL: vernetzte Tiefe / unvernetzter Saum über dem Endothel (µm)": "300 / 40",
+   "CXL: Bestrahlung am Endothel bei UV-Beginn / höchstens (mW/cm²)": "0,25 / 0,25",
+   "CXL: Dosis am Endothel (J/cm², Schwelle 0,65)": "0,44",
+   "CXL: vorhergesagter Endothelzellverlust (%)": "5,1",
+   "CXL: Anteil der Behandlungszone mit über 5 % Zellverlust (%)": "0",
+   "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "23,6 (eingestellt 30,0)",
+   "CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)": "14,0",
+   "CXL: längste Bestrahlung unter der Endothelschwelle (min)": "43,9",
+   "Apexlage (µm, gegenüber Ausgangszustand)": "-51,3",
+   "Wahrer Augeninnendruck (mmHg)": "15,0",
+   "Goldmann-Applanation (mmHg)": "11,4 → 17,5  (+6,1)",
+   "  Plattenkraft (mN) / Druckanstieg beim Messen (mmHg)": "26,35 / 1,93"
+  },
+  "warnungen": [
+   "Endotheldosis 0.44 J/cm²: vorhergesagter Zellverlust 5 % (Kurve an Kymionis 2012 angepasst). Unbedenklich wären hier 43.9 min Bestrahlung; menschliches Endothel ist ex vivo widerstandsfähiger (Mooren 2016), der Wert ist eher eine obere Schranke.",
+   "Unvernetzter Saum über dem Endothel nur 40 µm statt 70 µm: 23.6 statt 30.0 min Bestrahlung würden ihn einhalten (Optik des Zwillings). Das sub400-Nomogramm nennt bei 340 µm und 3 mW/cm² 14.0 min (Hafezi 2021).",
+   "Dünnstes Stroma 340 µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen)."
+  ]
+ },
+ "Dünne Hornhaut 340 µm: auf 420 µm gequollen (hypoosmolares Riboflavin)": {
+  "kennzahlen": {
+   "Zustand": "Ausgangszustand → nach Eingriff(en)",
+   "Kmax tangential (dpt)": "55,43 → 55,14  (−0,29)",
+   "KmaxZonalMean 1 mm (dpt)": "54,00 → 53,21  (−0,79)",
+   "KmaxZonalMean 3 mm (dpt)": "48,26 → 47,09  (−1,17)",
+   "KmaxZonalMean 5 mm (dpt)": "42,17 → 40,82  (−1,36)",
+   "Δ Krümmung außerhalb des Konus (dpt, 6 mm)": "-0,79",
+   "Sim-K steil / flach (dpt, 3-mm-Zone)": "47,56 / 46,59  →  46,52 / 45,67",
+   "Hornhautastigmatismus (dpt × Achse °)": "0,97 × 32  →  0,85 × 32",
+   "Irreguläre Brechkraft (dpt, 3-mm-Zone, ohne Sphäre und Zylinder)": "5,66 → 5,72  (+0,06)",
+   "Zentrale Dicke (µm)": "380 → 385  (+6)",
+   "Dünnste Stelle (µm)": "379 → 385  (+6)",
+   "CXL: Stroma an der dünnsten Stelle bei UV-Beginn (µm)": "420 (gequollen von 340)  →  am Ende der Bestrahlung 389",
+   "CXL: vernetzte Tiefe / unvernetzter Saum über dem Endothel (µm)": "300 / 89  →  nach dem Entquellen 243 µm",
+   "CXL: Bestrahlung am Endothel bei UV-Beginn / höchstens (mW/cm²)": "0,16 / 0,19",
+   "CXL: Dosis am Endothel (J/cm², Schwelle 0,65)": "0,32",
+   "CXL: vorhergesagter Endothelzellverlust (%)": "0,4",
+   "CXL: Anteil der Behandlungszone mit über 5 % Zellverlust (%)": "0",
+   "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "33,9 (eingestellt 30,0)",
+   "CXL: längste Bestrahlung unter der Endothelschwelle (min)": "57,5",
+   "Apexlage (µm, gegenüber Ausgangszustand)": "-46,1",
+   "Wahrer Augeninnendruck (mmHg)": "15,0",
+   "Goldmann-Applanation (mmHg)": "11,4 → 16,1  (+4,7)",
+   "  Plattenkraft (mN) / Druckanstieg beim Messen (mmHg)": "24,96 / 1,84"
+  },
+  "warnungen": []
+ },
+ "Dünne Hornhaut 340 µm: sub400 ohne Quellung (3 mW/cm², 23 min)": {
+  "kennzahlen": {
+   "Zustand": "Ausgangszustand → nach Eingriff(en)",
+   "Kmax tangential (dpt)": "55,43 → 55,10  (−0,33)",
+   "KmaxZonalMean 1 mm (dpt)": "54,00 → 53,18  (−0,82)",
+   "KmaxZonalMean 3 mm (dpt)": "48,26 → 47,11  (−1,16)",
+   "KmaxZonalMean 5 mm (dpt)": "42,17 → 40,89  (−1,28)",
+   "Δ Krümmung außerhalb des Konus (dpt, 6 mm)": "-0,68",
+   "Sim-K steil / flach (dpt, 3-mm-Zone)": "47,56 / 46,59  →  46,53 / 45,68",
+   "Hornhautastigmatismus (dpt × Achse °)": "0,97 × 32  →  0,85 × 32",
+   "Irreguläre Brechkraft (dpt, 3-mm-Zone, ohne Sphäre und Zylinder)": "5,66 → 5,68  (+0,02)",
+   "Zentrale Dicke (µm)": "380 → 385  (+6)",
+   "Dünnste Stelle (µm)": "379 → 385  (+6)",
+   "CXL: Stroma an der dünnsten Stelle bei UV-Beginn (µm)": "340",
+   "CXL: vernetzte Tiefe / unvernetzter Saum über dem Endothel (µm)": "267 / 73",
+   "CXL: Bestrahlung am Endothel bei UV-Beginn / höchstens (mW/cm²)": "0,25 / 0,25",
+   "CXL: Dosis am Endothel (J/cm², Schwelle 0,65)": "0,34",
+   "CXL: vorhergesagter Endothelzellverlust (%)": "0,7",
+   "CXL: Anteil der Behandlungszone mit über 5 % Zellverlust (%)": "0",
+   "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "23,6 (eingestellt 23,0)",
+   "CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)": "14,0",
+   "CXL: längste Bestrahlung unter der Endothelschwelle (min)": "43,9",
+   "Apexlage (µm, gegenüber Ausgangszustand)": "-43,5",
+   "Wahrer Augeninnendruck (mmHg)": "15,0",
+   "Goldmann-Applanation (mmHg)": "11,4 → 15,8  (+4,4)",
+   "  Plattenkraft (mN) / Druckanstieg beim Messen (mmHg)": "24,67 / 1,83"
+  },
+  "warnungen": [
+   "Dünnstes Stroma 340 µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen)."
+  ]
+ },
  "PKP mit Restkonus: Rezidiv am Transplantatrand (10 J.)": {
   "kennzahlen": {
    "Zustand": "Ausgangszustand (keine Eingriffe aktiv)",
@@ -999,6 +1159,14 @@
    "Irreguläre Brechkraft (dpt, 3-mm-Zone, ohne Sphäre und Zylinder)": "0,05 → 0,33  (+0,28)",
    "Zentrale Dicke (µm)": "533 → 533  (+0)",
    "Dünnste Stelle (µm)": "444 → 451  (+7)",
+   "CXL: Stroma an der dünnsten Stelle bei UV-Beginn (µm)": "405",
+   "CXL: vernetzte Tiefe / unvernetzter Saum über dem Endothel (µm)": "300 / 105",
+   "CXL: Bestrahlung am Endothel bei UV-Beginn / höchstens (mW/cm²)": "0,18 / 0,18",
+   "CXL: Dosis am Endothel (J/cm², Schwelle 0,65)": "0,32",
+   "CXL: vorhergesagter Endothelzellverlust (%)": "0,4",
+   "CXL: Anteil der Behandlungszone mit über 5 % Zellverlust (%)": "0",
+   "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "39,4 (eingestellt 30,0)",
+   "CXL: längste Bestrahlung unter der Endothelschwelle (min)": "61,8",
    "Apexlage (µm, gegenüber Ausgangszustand)": "-8,4",
    "Wahrer Augeninnendruck (mmHg)": "15,0",
    "Goldmann-Applanation (mmHg)": "18,1 → 20,1  (+2,1)",

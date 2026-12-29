@@ -422,3 +422,29 @@ func ablDepth(corrD, oz, r float64) float64 {
 	q := r / Rt
 	return d0 * (1 - q*q) * (1 - q*q)
 }
+
+// cxlSVG: Stromadicke und Bestrahlung am Endothel über die Bestrahlungszeit.
+func cxlSVG(pl cornea.Plan) string {
+	mins, um, mw := pl.B.EndoCourse(120)
+	const W, HH = 720.0, 290.0
+	lo, hi := math.Floor(pl.EndUm/50)*50-50, math.Ceil(pl.UVStartUm/50)*50+50
+	a := newChart(W, HH, 0, pl.B.Minutes, lo, hi)
+	a.axes(ticks(0, pl.B.Minutes, 6), ticks(lo, hi, 6), fmtv(0), fmtv(0), "Minuten der Bestrahlung", "dünnstes Stroma (µm)", "Crosslinking: Stromadicke während der Bestrahlung")
+	a.line([]float64{0, pl.B.Minutes}, []float64{pl.DepthUm, pl.DepthUm}, cS2, "4 3", 1.6)
+	fmt.Fprintf(&a.b, `<text x="%.1f" y="%.1f" font-size="11" fill="%s" text-anchor="end" %s>vernetzte Tiefe %.0f µm</text>`, W-20, a.Y(pl.DepthUm)-5, cS2, font, pl.DepthUm)
+	a.line([]float64{0, pl.B.Minutes}, []float64{pl.DepthUm + cornea.CXLMarginUm, pl.DepthUm + cornea.CXLMarginUm}, cInk2, "2 3", 1.2)
+	fmt.Fprintf(&a.b, `<text x="%.1f" y="%.1f" font-size="11" fill="%s" %s>+70 µm Saum (sub400)</text>`, a.X(0)+6, a.Y(pl.DepthUm+cornea.CXLMarginUm)-5, cInk2, font)
+	a.line(mins, um, cS1, "", 2.2)
+	mhi := cornea.CXLEndoMWcm2
+	for _, v := range mw {
+		mhi = math.Max(mhi, v)
+	}
+	mhi = math.Ceil(mhi*10) / 10
+	b := newChart(W, HH, 0, pl.B.Minutes, 0, mhi)
+	b.axes(ticks(0, pl.B.Minutes, 6), ticks(0, mhi, 6), fmtv(0), fmtv(2), "Minuten der Bestrahlung", "am Endothel (mW/cm²)",
+		fmt.Sprintf("Bestrahlung am Endothel: Dosis %s J/cm², vorhergesagter Zellverlust %s %%", f2(pl.B.EndoDose()), f1(pl.B.EndoLossPct())))
+	b.line([]float64{0, pl.B.Minutes}, []float64{cornea.CXLEndoMWcm2, cornea.CXLEndoMWcm2}, cS2, "4 3", 1.6)
+	fmt.Fprintf(&b.b, `<text x="%.1f" y="%.1f" font-size="11" fill="%s" text-anchor="end" %s>Schwelle 0,35 mW/cm² (Wollensak 2003)</text>`, W-20, b.Y(cornea.CXLEndoMWcm2)-5, cS2, font)
+	b.line(mins, mw, cS1, "", 2.2)
+	return stack(a.end(), b.end())
+}

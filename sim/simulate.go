@@ -29,6 +29,7 @@ type Result struct {
 	NISVG        string   `json:"niSvg"`
 	ProgressSVG  string   `json:"progressSvg"`
 	CultureSVG   string   `json:"cultureSvg"`
+	CXLSVG       string   `json:"cxlSvg"`
 	Metrics      []KV     `json:"metrics"`
 	Notes        []string `json:"notes"`
 	Warnings     []string `json:"warnings"`
@@ -226,6 +227,17 @@ func Simulate(cfg cornea.Config) (*Result, error) {
 			g[t] = s / n
 		}
 		specs = append(specs, mapSpec{Title: "CXL: mittlerer k1-Faktor (ganze Dicke)", Vals: elemToNode(post.m, g), Lo: 1, Hi: 8, Scale: scaleSeq, Unit: "×"})
+		if pl := post.m.Plan; pl != nil && !pl.Pr.EpiOn {
+			d := make([]float64, len(post.m.Mesh.Tris))
+			hi := cornea.CXLEndoJcm2
+			for t := range d {
+				if b, ok := endoBeam(post.m, t); ok {
+					d[t] = b.EndoDose()
+					hi = math.Max(hi, d[t])
+				}
+			}
+			specs = append(specs, mapSpec{Title: "UV-Dosis am Endothel, Schwelle " + f2(cornea.CXLEndoJcm2) + " J/cm²", Vals: elemToNode(post.m, d), Lo: 0, Hi: math.Ceil(hi*10) / 10, Scale: scaleSeq, Unit: "J/cm²"})
+		}
 	}
 	var dm *DMResult
 	if c.Edema.Enable {
@@ -273,6 +285,24 @@ func Simulate(cfg cornea.Config) (*Result, error) {
 		}
 		if c.Edema.OrganCult {
 			res.Notes = append(res.Notes, "Descemet: ohne Augendruck gerechnet (Organkultur); Topographie und Messungen gelten weiter beim eingestellten IOP.")
+		}
+	}
+	if pl := post.cxlPlan(); pl != nil && !pl.Pr.EpiOn {
+		res.CXLSVG = cxlSVG(*pl)
+	}
+	if pl := post.cxlPlan(); pl != nil {
+		kv("CXL: Stroma an der dünnsten Stelle bei UV-Beginn (µm)", f0(pl.UVStartUm)+map[bool]string{true: " (gequollen von " + f0(pl.StromaUm) + ")  →  am Ende der Bestrahlung " + f0(pl.EndUm), false: ""}[pl.Swollen])
+		kv("CXL: vernetzte Tiefe / unvernetzter Saum über dem Endothel (µm)", f0(pl.DepthUm)+" / "+f0(pl.MarginUm)+map[bool]string{true: "  →  nach dem Entquellen " + f0(pl.FinalUm) + " µm", false: ""}[pl.Swollen])
+		if !pl.Pr.EpiOn {
+			kv("CXL: Bestrahlung am Endothel bei UV-Beginn / höchstens (mW/cm²)", f2(pl.B.EndoIrrad())+" / "+f2(pl.B.EndoIrradMax()))
+			kv("CXL: Dosis am Endothel (J/cm², Schwelle 0,65)", f2(pl.B.EndoDose()))
+			kv("CXL: vorhergesagter Endothelzellverlust (%)", f1(pl.B.EndoLossPct()))
+			kv("CXL: Anteil der Behandlungszone mit über 5 % Zellverlust (%)", f0(100*endoShare(post.m)))
+			kv("CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)", f1(pl.SafeMin)+" (eingestellt "+f1(pl.B.Minutes)+")")
+			if pl.Sub400Min > 0 {
+				kv("CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)", f1(pl.Sub400Min))
+			}
+			kv("CXL: längste Bestrahlung unter der Endothelschwelle (min)", f1(pl.B.MaxMinutes()))
 		}
 	}
 	kv("Apexlage (µm, gegenüber Ausgangszustand)", map[bool]string{true: f1((a.T.ApexZ - b.T.ApexZ) * 1000), false: "0"}[P])
@@ -420,4 +450,48 @@ func smoothNodes(m *cornea.Model, v []float64, passes int) []float64 {
 		cur = nx
 	}
 	return cur
+}
+
+// endoBeam: Bestrahlung am Endothel eines Dreiecks – örtliche Stromadicke, gleiche Quellung wie an der dünnsten
+// Stelle; außerhalb der Behandlungszone trifft kein UV.
+func endoBeam(m *cornea.Model, t int) (cornea.Beam, bool) {
+	pl := m.Plan
+	if pl == nil {
+		return cornea.Beam{}, false
+	}
+	x0, y0 := m.CXLCenter()
+	cx, cy := m.Centroid(t)
+	if math.Hypot(cx-x0, cy-y0) > m.Cfg.CXL.ZoneMm/2 {
+		return cornea.Beam{}, false
+	}
+	st := m.StromaElemUm(t)
+	uv := st + pl.UVStartUm - pl.StromaUm
+	b := pl.B
+	b.StromaUm, b.Ribo = uv, cornea.SwellRibo(st, uv, m.Cfg.CXL.SwellRibo)
+	return b, true
+}
+
+// endoShare: Flächenanteil der Behandlungszone, in dem die Endotheldosis die Schwelle erreicht.
+func endoShare(m *cornea.Model) float64 {
+	n, k := 0, 0
+	for t := range m.Mesh.Tris {
+		if b, ok := endoBeam(m, t); ok {
+			n++
+			if b.EndoLossPct() >= 5 {
+				k++
+			}
+		}
+	}
+	if n == 0 {
+		return 0
+	}
+	return float64(k) / float64(n)
+}
+
+// cxlPlan: der CXL-Plan des gerechneten Zustands.
+func (s *state) cxlPlan() *cornea.Plan {
+	if s == nil || s.m == nil {
+		return nil
+	}
+	return s.m.Plan
 }

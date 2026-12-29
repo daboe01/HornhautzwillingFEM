@@ -3,10 +3,13 @@ fem/TestDihedralGradient 871a9821cffe7ab9
 fem/TestNewtonMatchesFIRE 919293d27725ec9c
 fem/TestRelaxFlatDisc f52c90124e98c700
 fem/TestViscRelaxation 85f8c06979a2a0bc
+sim/TestCXLDuenneHornhaut 7afb101b6d7e9c47
+sim/TestCXLEndothelLiteratur 68ee779c47c2eadc
 sim/TestCXLFrigelli 32cbaf088f9eef5c
 sim/TestCXLHydratation 2b47502b58959004
 sim/TestCXLProtokolle d7871d3b29ba1d8b
 sim/TestCXLStandardVsIndividualisiert 410518e5ee4b6faf
+sim/TestCXLSub400 85ea7c1a5685b00a
 sim/TestCorvisHornhautdicke 351dc8f74ecd713a
 sim/TestCorvisViskositaet 0bb4f188329b30a5
 sim/TestCorvisVorNachCXL e7634a48190a0a14

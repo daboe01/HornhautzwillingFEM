@@ -291,7 +291,12 @@ type CXL struct {
 	CenterOnCone bool    `json:"centerOnCone"`
 	XMm          float64 `json:"xMm"`
 	YMm          float64 `json:"yMm"`
-	DepthUm      float64 `json:"depthUm"` // 0 = Demarkationstiefe des Protokolls
+	DepthUm      float64 `json:"depthUm"`      // 0 = Demarkationstiefe des Protokolls
+	SwellToUm    float64 `json:"swellToUm"`    // Stroma vor der Bestrahlung auf diese Dicke quellen (0 = nicht)
+	SwellRibo    bool    `json:"swellRibo"`    // mit hypoosmolarem Riboflavin statt mit sterilem Wasser gequollen
+	SwellHalfMin float64 `json:"swellHalfMin"` // Halbwertszeit des Quellungsrückgangs während der Bestrahlung (min; 0 = hält an)
+	IrradMWcm2   float64 `json:"irradMWcm2"`   // Bestrahlungsstärke (0 = Protokoll)
+	Minutes      float64 `json:"minutes"`      // Bestrahlungsdauer (0 = Protokoll)
 }
 
 // Refractive: LASIK, PRK oder SMILE (myope Korrektur).
@@ -370,7 +375,7 @@ func Default() Config {
 		Graft: Graft{DiamMm: 7.5, DonorAgeY: 65, DonorCCTUm: 540, ScarFactor: 0.5, HostKC: true, Card1AxisDeg: 90,
 			Suture: PKSuture{Bites: 8, DonorMm: 1.0, HostMm: 1.0, DepthPct: 80, TensionG: 0.5, ObliqueDeg: 15, Seed: 1},
 			Femto:  PKFemto{PostMm: 9.0, Applanation: "flat", DistortPct: 50, ManualPosDeg: 90}},
-		CXL:         CXL{Protocol: "dresden", ZoneMm: 9, CenterOnCone: true},
+		CXL:         CXL{Protocol: "dresden", ZoneMm: 9, CenterOnCone: true, SwellRibo: true, SwellHalfMin: CXLSwellHalf},
 		Refractive:  Refractive{Kind: "lasik", CorrD: -6, OZMm: 6.5, FlapUm: 110, FlapMm: 9, CapUm: 120},
 		Incisions:   Incisions{RadiusMm: 3.75, DepthPct: 85, ArcDeg: 60, AxisDeg: 90, Paired: true},
 		Sutures:     Sutures{AxisDeg: 0, Count: 2, SpacingDeg: 20, RInMm: 3.0, ROutMm: 4.5, TightenUm: 20, Paired: true},
@@ -388,6 +393,7 @@ type Protocol struct {
 	DepthUm   float64 // Demarkationstiefe (Annahme/Literatur)
 	EpiOn     bool
 	ELZA      bool
+	IrradMW   float64 // UV-Bestrahlungsstärke (mW/cm²)
 	UVMin     float64 // UV-Bestrahlungsdauer (min)
 	SwellT2   float64 // Dickenfaktor während der Behandlung (ex vivo Schwein, Lohmüller 2025 Tab. 4); 0 = unbekannt
 }
@@ -396,15 +402,15 @@ type Protocol struct {
 // 3 mW/cm² mit 0,1 % Riboflavin + 1,1 % HPMC (23,8 kPa). Tiefen: 300 µm Dresden (Frigelli 2026),
 // beschleunigte Protokolle flacher (Modellannahme), ELZA-PACE 400 µm im Konusfleck.
 var Protocols = []Protocol{
-	{"dresden", "Dresden 3 mW/cm² · 30 min · Riboflavin + HPMC", 1.0, 300, false, false, 30, 519.13 / 420.25},
-	{"iso", "Dresden 3 mW/cm² · Riboflavin 0,1 % ohne Zusatz", 27.64 / 23.82, 300, false, false, 30, 630.08 / 480.33},
-	{"dextran", "Dresden 3 mW/cm² · Riboflavin + 20 % Dextran", 35.07 / 23.82, 300, false, false, 30, 338.59 / 437.36},
-	{"acc6", "beschleunigt 6 mW/cm² · 15 min", 27.52 / 23.75, 280, false, false, 15, 0},
-	{"acc9", "beschleunigt 9 mW/cm² · 10 min", 18.74 / 23.75, 250, false, false, 10, 0},
-	{"acc18", "beschleunigt 18 mW/cm² · 5–6 min", 23.52 / 23.75, 200, false, false, 5, 0},
-	{"acc30", "beschleunigt 30 mW/cm² · 3 min", 13.77 / 23.75, 150, false, false, 3, 0},
-	{"epion", "epi-on (transepithelial), Annahme", 0.4, 150, true, false, 0, 0},
-	{"elza", "ELZA-PACE (4 mm 14–15 J/cm² epi-off, 9 mm 8,1 J/cm² epi-on)", 1.0, 300, false, true, 0, 0},
+	{"dresden", "Dresden 3 mW/cm² · 30 min · Riboflavin + HPMC", 1.0, 300, false, false, 3, 30, 519.13 / 420.25},
+	{"iso", "Dresden 3 mW/cm² · Riboflavin 0,1 % ohne Zusatz", 27.64 / 23.82, 300, false, false, 3, 30, 630.08 / 480.33},
+	{"dextran", "Dresden 3 mW/cm² · Riboflavin + 20 % Dextran", 35.07 / 23.82, 300, false, false, 3, 30, 338.59 / 437.36},
+	{"acc6", "beschleunigt 6 mW/cm² · 15 min", 27.52 / 23.75, 280, false, false, 6, 15, 0},
+	{"acc9", "beschleunigt 9 mW/cm² · 10 min", 18.74 / 23.75, 250, false, false, 9, 10, 0},
+	{"acc18", "beschleunigt 18 mW/cm² · 5–6 min", 23.52 / 23.75, 200, false, false, 18, 5, 0},
+	{"acc30", "beschleunigt 30 mW/cm² · 3 min", 13.77 / 23.75, 150, false, false, 30, 3, 0},
+	{"epion", "epi-on (transepithelial), Annahme", 0.4, 150, true, false, 3, 30, 0},
+	{"elza", "ELZA-PACE (4 mm 14–15 J/cm² epi-off, 9 mm 8,1 J/cm² epi-on)", 1.0, 300, false, true, 18, 13.9, 0},
 }
 
 // ProtocolByKey sucht ein Protokoll.

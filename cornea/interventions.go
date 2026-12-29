@@ -630,19 +630,49 @@ func (m *Model) applyCXL() {
 	c := m.Cfg
 	pr := ProtocolByKey(c.CXL.Protocol)
 	eta := pr.Eta
-	depth := pr.DepthUm / 1000
+	pl := NewPlan(c.CXL, pr, m.StromaMin)
+	depth := pl.FinalUm / 1000
 	if c.CXL.DepthUm > 0 {
 		depth = c.CXL.DepthUm / 1000
 	}
-	if !pr.EpiOn && m.StromaMin < 400 {
-		m.Warn = append(m.Warn, fmt.Sprintf("Dünnstes Stroma %.0f µm < 400 µm: Endothelschutz bei epi-off-CXL nicht gegeben (ggf. hypoosmolares Riboflavin).", m.StromaMin))
-		if m.StromaMin < 330 {
-			eta *= 0.5
-			m.Warn = append(m.Warn, "Stroma < 330 µm: Wirksamkeit halbiert angesetzt (Modellannahme nach Hafezi 2011, Lohmüller 2025).")
+	eta *= pl.KFactor
+	m.Plan = &pl
+	if pl.Swollen {
+		m.Events = append(m.Events, fmt.Sprintf("Quellung vor der Bestrahlung: dünnstes Stroma %.0f → %.0f µm mit %s, am Ende der Bestrahlung noch %.0f µm (Halbwertszeit %s). Vernetzte Schicht %.0f µm, nach dem Entquellen %.0f µm. Wirksamkeit ×%.2f (Kling 2015).",
+			pl.StromaUm, pl.UVStartUm, map[bool]string{true: "hypoosmolarem Riboflavin", false: "sterilem Wasser"}[c.CXL.SwellRibo], pl.EndUm,
+			map[bool]string{true: fmt.Sprintf("%.0f min, Nassaralla 2013", c.CXL.SwellHalfMin), false: "kein Rückgang, wird nachgetropft"}[c.CXL.SwellHalfMin > 0], pl.DepthUm, pl.FinalUm, pl.KFactor))
+		if !c.CXL.SwellRibo {
+			m.Warn = append(m.Warn, "Mit sterilem Wasser gequollen: das Riboflavin im Stroma verdünnt sich, die UV-Schwächung bleibt fast gleich – die Dicke schützt das Endothel dann kaum (Modellannahme).")
+		}
+		if pl.FinalUm < 200 {
+			m.Warn = append(m.Warn, fmt.Sprintf("Nach dem Entquellen bleiben nur %.0f µm vernetztes Stroma: Quellen macht die Behandlung sicher, aber flacher – Fortschreiten trotz CXL ist möglich (Hafezi 2011).", pl.FinalUm))
+		}
+	}
+	if pl.B.Minutes != pr.UVMin || pl.B.IrradMW != pr.IrradMW {
+		m.Events = append(m.Events, fmt.Sprintf("Bestrahlung abweichend vom Protokoll: %.1f mW/cm² über %.1f min (Fluenz %.1f J/cm²); Wirksamkeit ×%.2f, vernetzte Tiefe %.0f µm.",
+			pl.B.IrradMW, pl.B.Minutes, pl.B.IrradMW*pl.B.Minutes*60/1000, pl.KFactor, pl.FinalUm))
+	}
+	if !pr.EpiOn {
+		m.Events = append(m.Events, fmt.Sprintf("Endothel: %.2f mW/cm² bei UV-Beginn (höchstens %.2f), Dosis %.2f J/cm² (Schwellen 0,35 mW/cm² und 0,65 J/cm², Wollensak 2003/2004; Spoerl 2007 zur Kalibrierung), unvernetzter Saum am Ende %.0f µm.",
+			pl.B.EndoIrrad(), pl.B.EndoIrradMax(), pl.B.EndoDose(), pl.MarginUm))
+		if v := pl.B.EndoLossPct(); v >= 5 {
+			m.Warn = append(m.Warn, fmt.Sprintf("Endotheldosis %.2f J/cm²: vorhergesagter Zellverlust %.0f %% (Kurve an Kymionis 2012 angepasst). Unbedenklich wären hier %.1f min Bestrahlung; menschliches Endothel ist ex vivo widerstandsfähiger (Mooren 2016), der Wert ist eher eine obere Schranke.",
+				pl.B.EndoDose(), v, pl.B.MaxMinutes()))
+		} else if v >= 1 {
+			m.Warn = append(m.Warn, fmt.Sprintf("Endotheldosis %.2f J/cm² nahe der Schwelle: vorhergesagter Zellverlust %.0f %%.", pl.B.EndoDose(), v))
+		}
+		if pl.MarginUm < CXLMarginUm {
+			w := fmt.Sprintf("Unvernetzter Saum über dem Endothel nur %.0f µm statt %.0f µm: %.1f statt %.1f min Bestrahlung würden ihn einhalten (Optik des Zwillings).", pl.MarginUm, CXLMarginUm, pl.SafeMin, pl.B.Minutes)
+			if pl.Sub400Min > 0 {
+				w += fmt.Sprintf(" Das sub400-Nomogramm nennt bei %.0f µm und 3 mW/cm² %.1f min (Hafezi 2021).", pl.UVStartUm, pl.Sub400Min)
+			}
+			m.Warn = append(m.Warn, w)
+		}
+		if m.StromaMin < 400 && !pl.Swollen {
+			m.Warn = append(m.Warn, fmt.Sprintf("Dünnstes Stroma %.0f µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen).", m.StromaMin))
 		}
 	}
 	if pr.SwellT2 > 0 {
-		// Quellung/Entquellung durch die Riboflavinlösung (ex vivo Schwein ohne Endothelpumpe: obere Schranke).
 		st := m.StromaMin * pr.SwellT2
 		m.Events = append(m.Events, fmt.Sprintf("Riboflavinlösung: Dickenfaktor ×%.2f während der Behandlung (ex vivo, Lohmüller 2025 Tab. 4), dünnstes Stroma ≈ %.0f → %.0f µm.", pr.SwellT2, m.StromaMin, st))
 		if !pr.EpiOn && pr.SwellT2 < 1 && m.StromaMin >= 400 && st < 400 {

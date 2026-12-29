@@ -57,6 +57,7 @@ type Model struct {
 	Abl       []float64 // Abtrag je Dreieck (PRK, mm)
 	PTA       float64
 	StromaMin float64
+	Plan      *Plan   // CXL: Quellung, UV-Optik, Tiefe (nil = kein CXL)
 	BendF     float64 // Faktor auf die Biegekopplung (Ödem)
 }
 
@@ -570,6 +571,20 @@ func (m *Model) Posterior(x []fem.Vec) []fem.Vec {
 		out[i] = fem.Add(x[i], fem.Scale(nrm[i], m.POff[i]))
 	}
 	return out
+}
+
+// StromaElemUm: Stromadicke eines Dreiecks (µm, ohne Epithel, nach Abtrag).
+func (m *Model) StromaElemUm(t int) float64 {
+	L := m.Lay[t]
+	if len(L) == 0 {
+		return m.StromaMin
+	}
+	last := L[len(L)-1]
+	d := last.Depth0 + last.Dz - m.Cfg.Eye.EpiUm/1000
+	if m.Abl != nil {
+		d -= m.Abl[t]
+	}
+	return math.Max(d, 0) * 1000
 }
 
 // Centroid: Grundrissmitte eines Dreiecks.

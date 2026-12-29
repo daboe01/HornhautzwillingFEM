@@ -89,6 +89,14 @@ Ist Go installiert, wird gebaut und `http://127.0.0.1:8081/` im Browser geöffne
 (mit `-short` ohne die langen Läufe). Neukalibrierung der empirischen Konstanten:
 `HHZ_KALIBRIERUNG=1 go test -run Kalibrierung -v ./sim`.
 
+### Dünne Hornhäute beim Crosslinking
+
+Der Zwilling rechnet die UV-Dosis am Endothel, sagt daraus den Zellverlust voraus (Kurve an Kymionis 2012 angepasst)
+und zeigt, was Quellen mit hypoosmolarem Riboflavin bringt und kostet: bei 340 µm dünnstem Stroma sinkt die
+Endotheldosis von 0,44 auf 0,32 J/cm², die vernetzte Schicht schrumpft beim Entquellen aber von 300 auf 243 µm.
+Die Quellung geht während der Bestrahlung zurück (Nassaralla 2013), das ist einstellbar. Neuer Reiter
+**Crosslinking** mit beiden Verläufen; das sub400-Nomogramm (Hafezi 2021) steht als Vergleichswert daneben.
+
 ### Schutz der validierten Eigenschaften
 
 [![Prüfung](https://github.com/daboe01/HornhautzwillingFEM/actions/workflows/pruefung.yml/badge.svg)](https://github.com/daboe01/HornhautzwillingFEM/actions/workflows/pruefung.yml)

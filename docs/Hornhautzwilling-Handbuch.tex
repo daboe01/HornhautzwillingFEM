@@ -766,8 +766,7 @@ Hertz-Moduls aus Lohmüller et al.\ 2025 skaliert ($\eta$): Riboflavin ohne Zusa
 6\,mW/cm² 1,16, 9\,mW/cm² 0,79, 18\,mW/cm² 0,99, 30\,mW/cm² 0,58 (Tab.~3 und~5 dort);
 $K = 1+15{,}3\,\eta$. Demarkationstiefen der beschleunigten Protokolle und das epi-on-Protokoll ($\eta = 0{,}4$)
 sind Modellannahmen. Neue Biegesteifigkeit entsteht in der belasteten Lage (Vernetzungen bilden sich spannungsfrei).
-Unter 400\,µm Stroma warnt das Programm (Endothelschutz); unter 330\,µm wird die Wirkung halbiert
-(Modellannahme nach Hafezi 2011 und Lohmüller 2025).
+Unter 400\,µm Stroma warnt das Programm (Endothelschutz); was dann geschieht, steht im folgenden Abschnitt.
 
 \textbf{Sättigung:} Bei starker Versteifung nähert sich die vernetzte Kappe ihrer spannungsfreien Form; die Abflachung
 wächst dann kaum noch. Im Zwilling flacht Dextran-Riboflavin ($\eta=1{,}47$) etwa gleich stark ab wie Dresden
@@ -787,6 +786,48 @@ $-0{,}05$\,dpt, ELZA bei 13/20\,mmHg $-1{,}38$/$-1{,}72$\,dpt (\texttt{TestCXLSt
 stimmt überall; das Aufsteilen außerhalb des Konus nach ELZA ist schwächer als im Paper. Zur Abstimmung wurde die
 Matrix von 0,03 auf 0,10\,MPa versteift (kleinere Standardwirkung, sonst $-1{,}5$\,dpt) und die gleitende Lagerung
 eingeführt. Ein gleichmäßig statt gaußförmig versteifter 4-mm-Fleck ergäbe $-4$\,dpt und wurde verworfen.
+
+\subsection*{Dünne Hornhäute: Endothel, Quellen und Wirksamkeit}\label{abs:duenn}
+Die Dresden-Grenze von 400\,µm Reststroma soll über dem Endothel einen unvernetzten Saum von etwa 70\,µm lassen.
+Der Zwilling rechnet beides aus: wie viel UV am Endothel ankommt und wie tief vernetzt wird.
+
+\textbf{Optik.} Das riboflavingetränkte Stroma schwächt das UV nach Lambert-Beer. Der Gehalt an Riboflavin fällt nach
+hinten ab (Zwei-Photonen-Messung am Menschen, Seiler et al.\ 2019: vorn 0,05--0,09\,\%, hinteres Stroma 0,035\,\%,
+Endothel 0,015\,\%), im Zwilling als Exponentialgradient mit 500\,µm Abklinglänge. Die Absorption ist so eingestellt,
+dass in einer 400\,µm dicken, gesättigten Hornhaut von 3\,mW/cm² noch 0,18\,mW/cm² am Endothel ankommen
+(Spoerl et al.\ 2007).
+
+\textbf{Schaden.} Wollensak et al.\ fanden in Zellkultur und am Kaninchen eine scharfe Schwelle bei 0,35\,mW/cm² bzw.
+0,65\,J/cm². Der Zwilling sagt daraus einen Zellverlust voraus: eine steile Schwellenkurve um 0,65\,J/cm², deren
+Steilheit an Kymionis et al.\ 2012 angepasst ist (374\,µm dünnstes Stroma ohne Quellung, $-10{,}7$\,\% Zellen nach einem
+Jahr; Zwilling 11,7\,\%). Für die Serien mit hypoosmolarer Quellung sagt er unter 1\,\% voraus, passend dazu, dass
+Raiskup 2011, Gu 2014 und Nassaralla 2013 keine Abnahme sahen (\texttt{TestCXLEndothelLiteratur}). Menschliches
+Endothel ist ex vivo deutlich widerstandsfähiger als diese Schwelle (Mooren et al.\ 2016: achtfache Dosis ohne
+Zellverlust), der vorhergesagte Verlust ist deshalb eher eine obere Schranke.
+
+\textbf{Quellen.} Hypoosmolares Riboflavin quillt das Stroma vor der Bestrahlung auf (Hafezi et al.\ 2009). Die Quellung
+geht während der Bestrahlung zurück: Nassaralla et al.\ 2013 maßen 330\,→\,418\,µm und am Ende der 30\,min noch 384\,µm;
+daraus die Halbwertszeit von 42\,min im Standardwert. Kaya et al.\ 2012 sahen unter durchgehend isoosmolarer
+Dextranlösung einen viel schnelleren Rückgang; wer hypoosmolar nachtropft, hält die Dicke. Beides lässt sich im Feld
+\ui{Halbwertszeit des Quellungsrückgangs} einstellen (0 = hält an). Wird mit sterilem Wasser statt mit
+riboflavinhaltiger Lösung gequollen, verdünnt sich das Riboflavin im Stroma; die UV-Schwächung bleibt dann fast gleich
+und die größere Dicke schützt kaum --- eine Modellannahme, die der Zwilling als Warnung ausgibt.
+
+\textbf{Was es kostet.} Bei 340\,µm dünnstem Stroma und Dresden-CXL rechnet der Zwilling 0,44\,J/cm² am Endothel
+(5\,\% Zellverlust); nach Quellung auf 420\,µm sind es 0,32\,J/cm² (0,4\,\%), bei Nachtropfen 0,29\,J/cm² (0,2\,\%).
+Die Abflachung ändert sich dabei kaum ($-1{,}27$ gegenüber $-1{,}22$\,dpt), denn vernetzt wird in beiden Fällen das
+vordere Stroma. Bezahlt wird mit der Tiefe: die vernetzte Schicht von 300\,µm schrumpft beim Entquellen auf 243\,µm,
+dazu kommen $-6$\,\% Wirksamkeit (Kling et al.\ 2015, Langzeitmodul nach Quellung; Wollensak 2018 fand im
+Streifenversuch keinen Unterschied zwischen iso- und hypoosmolar). Genau das erklärt den Versager von Hafezi 2011:
+268\,→\,406\,µm war für das Endothel sicher (Zwilling 1,2\,\%), ließ nach dem Entquellen aber nur 198\,µm vernetztes
+Stroma zurück (\texttt{TestCXLDuenneHornhaut}).
+
+\textbf{Statt zu quellen.} Das sub400-Protokoll verkürzt die Bestrahlung, bis der 70-µm-Saum eingehalten ist
+(Hafezi et al.\ 2021). Dessen Nomogramm wird übernommen und nicht nachgerechnet: es stammt aus einem kinetischen Modell
+mit Sauerstoff- und Riboflavinverbrauch (Kling \& Hafezi 2017), während der Zwilling nur die Optik rechnet und bei
+langer Bestrahlung systematisch längere Zeiten nennt (bei 340\,µm 23,6 statt 14\,min, \texttt{TestCXLSub400}). Beide
+Zahlen stehen nebeneinander unter Kennzahlen. Einzelne Werte der Tabelle waren im gelesenen Exemplar schlecht lesbar
+und sollten vor einer Verwendung in der Arbeit gegen die Veröffentlichung geprüft werden.
 
 \subsection*{Hydratation während der Behandlung (Sci Rep 2024/2025)}
 Frigelli, Büchler und Kling (Sci Rep 2024) haben die Dehnung von Schweinehornhäuten mit OCE alle 20\,s gemessen. Ab
@@ -1170,6 +1211,21 @@ Bereichs setzt die Oberfläche auf die Grenze und meldet das in der Statuszeile.
 \item Doughty MJ, Zaman ML. Human corneal thickness and its impact on intraocular pressure measures: a review and meta-analysis approach. Surv Ophthalmol 2000;44:367--408. doi:10.1016/s0039-6257(00)00110-7
 \item Joda AA, Shervin MMS, Kook D, Elsheikh A. Development and validation of a correction equation for Corvis tonometry. Comput Methods Biomech Biomed Engin 2016;19:943--953. doi:10.1080/10255842.2015.1077515
 \item Li Y, Tian L, Guo LL, Hao Y, Jie Y. In vivo corneal biomechanical properties in a selected Chinese population, measured using the Corneal Visualization Scheimpflug Technology. Front Bioeng Biotechnol 2022;10:863240. doi:10.3389/fbioe.2022.863240
+\item Wollensak G, Spörl E, Reber F, Seiler T. Endothelial cell damage after riboflavin-ultraviolet-A treatment in the rabbit. J Cataract Refract Surg 2003;29:1786--1790. doi:10.1016/s0886-3350(03)00343-2
+\item Wollensak G, Spörl E, Reber F, Pillunat L, Funk R. Corneal endothelial cytotoxicity of riboflavin/UVA treatment in vitro. Ophthalmic Res 2003;35:324--328. doi:10.1159/000074071
+\item Spoerl E, Mrochen M, Sliney D, Trokel S, Seiler T. Safety of UVA-riboflavin cross-linking of the cornea. Cornea 2007;26:385--389. doi:10.1097/ICO.0b013e3180334f78
+\item Seiler TG, Batista A, Frueh BE, Koenig K. Riboflavin concentrations at the endothelium during corneal cross-linking in humans. Invest Ophthalmol Vis Sci 2019;60:2140--2145. doi:10.1167/iovs.19-26686
+\item Mooren P, Gobin L, Bostan N, et al. Evaluation of UVA cytotoxicity for human endothelium in an ex vivo corneal cross-linking experimental setting. J Refract Surg 2016;32:41--46. doi:10.3928/\allowbreak 1081597X-20151207-05
+\item Hafezi F, Mrochen M, Iseli HP, Seiler T.\ Collagen crosslinking with ultraviolet-A and hypoosmolar riboflavin solution in thin corneas. J Cataract Refract Surg 2009;35:621--624. doi:10.1016/\allowbreak j.jcrs.2008.10.060
+\item Raiskup F, Spoerl E. Corneal cross-linking with hypo-osmolar riboflavin solution in thin keratoconic corneas. Am J Ophthalmol 2011;152:28--32. doi:10.1016/j.ajo.2011.01.016
+\item Kymionis GD, Portaliou DM, Diakonis VF, et al. Corneal collagen cross-linking with riboflavin and ultraviolet-A irradiation in patients with thin corneas. Am J Ophthalmol 2012;153:24--28. doi:10.1016/\allowbreak j.ajo.2011.05.036
+\item Kaya V, Utine CA, Yılmaz ÖF. Intraoperative corneal thickness measurements during corneal collagen cross-linking with hypoosmolar riboflavin solution in thin corneas. Cornea 2012;31:486--490. doi:10.1097/\allowbreak ICO.0b013e31821e4286
+\item Nassaralla BA, Vieira DM, Machado ML, Figueiredo MN, Nassaralla JJ. Corneal thickness changes during corneal collagen cross-linking with UV-A irradiation and hypo-osmolar riboflavin in thin corneas. Arq Bras Oftalmol 2013;76:155--158. doi:10.1590/\allowbreak s0004-27492013000300005
+\item Gu S, Fan Z, Wang L, Tao X, Zhang Y, Wang C. Corneal collagen cross-linking with hypoosmolar riboflavin solution in keratoconic corneas. Biomed Res Int 2014;2014:754182. doi:10.1155/2014/754182
+\item Wollensak G, Hammer CM, Spörl E, Klenke J, Skerl K. Biomechanical efficacy of corneal cross-linking using hypoosmolar riboflavin solution. Eur J Ophthalmol 2019;29:474--481. doi:10.1177/\allowbreak 1120672118801130
+\item Kling S, Hafezi F. Biomechanical efficacy of corneal cross-linking in thin corneas due to higher oxygen availability. J Refract Surg 2015;31:840--846. doi:10.3928/1081597X-20151111-08
+\item Kling S, Hafezi F. An algorithm to predict the biomechanical stiffening effect in corneal cross-linking. J Refract Surg 2017;33:128--136. doi:10.3928/1081597X-20161206-01
+\item Hafezi F, Kling S, Gilardoni F, et al. Individualized corneal cross-linking with riboflavin and UV-A in ultrathin corneas: the sub400 protocol. Am J Ophthalmol 2021;224:133--142. doi:10.1016/\allowbreak j.ajo.2020.12.011
 \item Hafezi F. Limitation of collagen cross-linking with hypoosmolar riboflavin solution: failure in an extremely thin cornea. Cornea 2011;30:917--919. doi:10.1097/ICO.0b013e31820143d1
 \item Kymionis GD, et al. Corneal stromal demarcation line depth following standard and a modified high intensity corneal cross-linking protocol. J Refract Surg 2016;32:218--222. doi:10.3928/1081597X-20160216-01
 \item Studer HP, Riedwyl H, Amstutz CA, Hanson JVM, Büchler P. Patient-specific finite-element simulation of the human cornea: a clinical validation study on cataract surgery. J Biomech 2013;46:751--758. doi:10.1016/j.jbiomech.2012.11.018
