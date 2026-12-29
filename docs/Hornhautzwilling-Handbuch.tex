@@ -847,6 +847,27 @@ Streifenversuch keinen Unterschied zwischen iso- und hypoosmolar). Das passt zum
 268\,→\,406\,µm war für das Endothel sicher (Zwilling unter 1\,\%), ließ nach dem Entquellen aber nur 198\,µm vernetztes
 Stroma zurück (\texttt{TestCXLDuenneHornhaut}). Auch Nassaralla et al.\ fanden nach Quellung unveränderte Zellzahlen (2228 gegenüber 2287\,Zellen/mm² nach einem Jahr).
 
+\textbf{Individuelle Grenze statt der pauschalen Regel.} Die 400-µm-Regel ist für einen Durchschnittsfall gedacht:
+3\,mW/cm², 30\,min, gesättigtes Riboflavin. Sobald eines davon anders ist, passt sie nicht mehr. Der Zwilling rechnet
+die Grenze deshalb für den Einzelfall: Aus Protokoll, Dicke, Quellung und dem \ui{hinnehmbaren Zelltod an der
+dünnsten Stelle} folgt, bis zu welcher Stromadicke das volle Protokoll vertretbar ist und wie lange hier höchstens
+bestrahlt werden darf. Der Reiter \ui{Crosslinking} zeigt das als Kurve über der Stromadicke, mit der 400-µm-Regel,
+der Protokolldauer und dem sub400-Nomogramm zum Vergleich.
+
+Für Dresden-CXL und höchstens 1\,\% Zelltod nennt der Zwilling 369\,µm; bei 5\,\% wären es 346\,µm, bei 0,5\,\%
+379\,µm. Bei 340\,µm dürfte nach dieser Rechnung 24,2 statt 30\,min bestrahlt werden (4,4 statt 5,4\,J/cm²), und es
+blieben 273 statt 300\,µm vernetzt --- der Preis der Sicherheit ist hier klein. Bei gleicher Fluenz hängt die Grenze
+nicht von der Bestrahlungsstärke ab: 9\,mW/cm² ergibt dieselben 369\,µm, nur mit 8,1 statt 10\,min
+(\texttt{TestCXLIndividuelleGrenze}). Nach Quellung auf 420\,µm liegt die Grenze bei etwa 190\,µm Ausgangsdicke.
+
+\begin{achtung}
+Entscheidend ist die Breite des Bandes, nicht die Zahl in der Mitte. Verschiebt man die Schadensschwelle um den
+Faktor zwei nach oben oder unten, wandert die Grenze auf 278 bzw.\ 469\,µm --- die pauschalen 400\,µm liegen mitten
+darin. Die Schwelle stammt aus Kaninchen und Zellkultur, die Steilheit der Kurve aus einer einzigen klinischen Serie,
+und am menschlichen Endothel war ex vivo auch die achtfache Dosis folgenlos (Mooren 2016). Die Rechnung taugt
+deshalb dazu, Protokolle und Einflussgrößen zu vergleichen, nicht dazu, eine Behandlung zu planen.
+\end{achtung}
+
 \textbf{Statt zu quellen.} Das sub400-Protokoll verkürzt die Bestrahlung, bis der 70-µm-Saum eingehalten ist
 (Hafezi et al.\ 2021). Dessen Nomogramm wird übernommen und nicht nachgerechnet: es stammt aus einem kinetischen Modell
 mit Sauerstoff- und Riboflavinverbrauch (Kling \& Hafezi 2017), während der Zwilling nur die Optik rechnet und bei

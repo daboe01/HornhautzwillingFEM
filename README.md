@@ -98,6 +98,11 @@ und das Einwandern in den Schadensbereich: verklemmt bleibt die Dichte örtlich 
 senkt den Zelltod bei 340 µm dünnstem Stroma von 7 auf unter 1 %, die vernetzte Schicht schrumpft beim Entquellen
 aber von 300 auf 243 µm. Das sub400-Nomogramm (Hafezi 2021) steht als Vergleichswert daneben.
 
+Statt der pauschalen 400-µm-Regel rechnet der Zwilling die Grenze für den Einzelfall: Bis zu welcher Stromadicke hält
+dieses Protokoll den hinnehmbaren Zelltod ein, wie lange darf hier höchstens bestrahlt werden, und wie viel vernetzte
+Tiefe kostet das? Für Dresden und 1 % Zelltod sind es 369 µm. Das Band aus der Unsicherheit der Schadensschwelle
+reicht von 278 bis 469 µm – die pauschalen 400 µm liegen mitten darin.
+
 ### Schutz der validierten Eigenschaften
 
 [![Prüfung](https://github.com/daboe01/HornhautzwillingFEM/actions/workflows/pruefung.yml/badge.svg)](https://github.com/daboe01/HornhautzwillingFEM/actions/workflows/pruefung.yml)

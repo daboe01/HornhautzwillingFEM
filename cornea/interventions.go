@@ -672,7 +672,8 @@ func (m *Model) applyCXL() {
 			m.Warn = append(m.Warn, w)
 		}
 		if m.StromaMin < 400 && !pl.Swollen {
-			m.Warn = append(m.Warn, fmt.Sprintf("Dünnstes Stroma %.0f µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen).", m.StromaMin))
+			m.Events = append(m.Events, fmt.Sprintf("Dünnstes Stroma %.0f µm < 400 µm (pauschale Regel). Nach dieser Rechnung hielte das Protokoll in voller Länge %.1f %% Zelltod bis %.0f µm ein; hier sind höchstens %.1f min vertretbar.",
+				m.StromaMin, pl.LossMax, pl.SafeUm, pl.EndoMin))
 		}
 	}
 	if pr.SwellT2 > 0 {

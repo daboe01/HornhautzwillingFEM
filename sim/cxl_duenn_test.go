@@ -197,3 +197,47 @@ func TestCXLSub400(t *testing.T) {
 		t.Fatal("außerhalb der Tabelle muss 0 zurückkommen")
 	}
 }
+
+// Individuelle Grenze statt der pauschalen 400-µm-Regel: Aus Protokoll, Dicke, Quellung und hinnehmbarem Zelltod
+// folgt, bis zu welcher Stromadicke das volle Protokoll vertretbar ist und wie lange hier höchstens bestrahlt
+// werden darf. Die 400-µm-Regel liegt im Band, das die Unsicherheit der Schadensschwelle aufspannt.
+func TestCXLIndividuelleGrenze(t *testing.T) {
+	pr := cornea.ProtocolByKey("dresden")
+	grenze := func(f func(c *cornea.CXL)) cornea.Plan {
+		x := cornea.Default().CXL
+		f(&x)
+		return cornea.NewPlan(x, pr, 340)
+	}
+	p := grenze(func(c *cornea.CXL) {})
+	t.Logf("Dresden, höchstens %.0f %% Zelltod: sicher bis %.0f µm (Band %.0f…%.0f µm); bei 340 µm höchstens %.1f min statt %.0f, vernetzt %.0f statt %.0f µm",
+		p.LossMax, p.SafeUm, p.SafeUmLo, p.SafeUmHi, p.EndoMin, p.B.Minutes, p.EndoDepthUm, p.FinalUm)
+	if p.SafeUm < 330 || p.SafeUm > 400 {
+		t.Fatalf("individuelle Grenze %.0f µm unplausibel", p.SafeUm)
+	}
+	if !(p.SafeUmLo < 400 && 400 < p.SafeUmHi) {
+		t.Fatal("die 400-µm-Regel muss im Unsicherheitsband liegen")
+	}
+	if p.EndoMin >= p.B.Minutes || p.EndoDepthUm >= p.FinalUm {
+		t.Fatal("unter der Grenze muss kürzer bestrahlt und flacher vernetzt werden")
+	}
+	// Die beiden Rechnungen müssen zusammenpassen: genau an der Grenze ist die volle Protokolldauer zulässig.
+	q := cornea.NewPlan(cornea.Default().CXL, pr, p.SafeUm)
+	if math.Abs(q.EndoMin-q.B.Minutes) > 0.5 {
+		t.Fatalf("an der Grenze %.0f µm wären %.1f statt %.0f min zulässig", p.SafeUm, q.EndoMin, q.B.Minutes)
+	}
+	// strenger ⇒ dickeres Stroma nötig; Quellung ⇒ viel dünneres zulässig
+	streng, mild := grenze(func(c *cornea.CXL) { c.EndoLossMaxPct = 0.5 }), grenze(func(c *cornea.CXL) { c.EndoLossMaxPct = 5 })
+	quell := grenze(func(c *cornea.CXL) { c.SwellToUm = 420 })
+	t.Logf("0,5 %% → %.0f µm, 5 %% → %.0f µm, mit Quellung auf 420 µm → %.0f µm", streng.SafeUm, mild.SafeUm, quell.SafeUm)
+	if !(mild.SafeUm < p.SafeUm && p.SafeUm < streng.SafeUm) || quell.SafeUm > 250 {
+		t.Fatal("Reihenfolge der Grenzen stimmt nicht")
+	}
+	// Gleiche Fluenz, andere Bestrahlungsstärke: dieselbe Grenze, aber entsprechend kürzere Höchstdauer
+	for _, k := range []string{"acc9", "acc30"} {
+		a := cornea.NewPlan(cornea.Default().CXL, cornea.ProtocolByKey(k), 340)
+		t.Logf("%s: sicher bis %.0f µm, bei 340 µm höchstens %.1f von %.0f min", k, a.SafeUm, a.EndoMin, a.B.Minutes)
+		if math.Abs(a.SafeUm-p.SafeUm) > 3 || a.EndoMin/a.B.Minutes > p.EndoMin/p.B.Minutes+0.05 {
+			t.Fatalf("%s passt nicht zur Grenze des Standardprotokolls", k)
+		}
+	}
+}

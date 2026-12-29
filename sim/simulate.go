@@ -301,6 +301,12 @@ func Simulate(cfg cornea.Config) (*Result, error) {
 				kv("CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)", f1(pl.Sub400Min))
 			}
 			kv("CXL: längste Bestrahlung mit unter 1 % Zelltod an der dünnsten Stelle (min)", f1(pl.B.MaxMinutes()))
+			kv(fmt.Sprintf("CXL: Protokoll in voller Länge hält %s %% Zelltod ein bis (µm Stroma)", fmtv(1)(pl.LossMax)),
+				f0(pl.SafeUm)+"  (bei doppelt/halb so widerstandsfähigem Endothel "+f0(pl.SafeUmLo)+" / "+f0(pl.SafeUmHi)+"; pauschale Regel 400)")
+			kv(fmt.Sprintf("CXL: Höchstdauer an dieser Stelle für %s %% Zelltod (min / J/cm²)", fmtv(1)(pl.LossMax)),
+				f1(pl.EndoMin)+" / "+f1(pl.EndoMin*pl.B.IrradMW*60/1000)+"  (eingestellt "+f1(pl.B.Minutes)+" min)")
+			kv("CXL: vernetzte Tiefe bei dieser Höchstdauer (µm, nach dem Entquellen)", f0(pl.EndoDepthUm)+"  (volles Protokoll "+f0(pl.FinalUm)+")")
+			res.CXLSVG = stack(res.CXLSVG, safeSVG(c.CXL, *pl))
 			if em := RunCXLEndo(post.m, 365); em != nil {
 				res.CXLSVG = stack(res.CXLSVG, em.svg(post.m))
 				res.Metrics = append(res.Metrics, em.metrics()...)

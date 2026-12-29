@@ -271,3 +271,48 @@ func (r *EndoMapResult) svg(m *cornea.Model) string {
 	ch.legend([][3]string{{"Zentrum (Messfeld des Spiegelmikroskops)", cS1, ""}, {"dünnste Stelle", cS2, "6 3"}}, 66, 40)
 	return stack(maps, ch.end())
 }
+
+// safeSVG: ab welcher Stromadicke dieses Protokoll den eingestellten Zelltod einhält und wie lange an dieser Stelle
+// höchstens bestrahlt werden darf – die individuelle Fassung der pauschalen 400-µm-Regel.
+func safeSVG(c cornea.CXL, pl cornea.Plan) string {
+	const W, HH = 720.0, 300.0
+	lo, hi := 200.0, 480.0
+	mins := func(st, tol float64) float64 {
+		p := cornea.NewPlan(c, pl.Pr, st)
+		return math.Min(p.B.MinutesForLoss(pl.LossMax, tol), 60)
+	}
+	var xs, a, b, d []float64
+	for st := lo; st <= hi+0.1; st += 5 {
+		xs = append(xs, st)
+		a = append(a, mins(st, pl.Tol))
+		b = append(b, mins(st, 2*pl.Tol))
+		d = append(d, mins(st, pl.Tol/2))
+	}
+	ymax := 60.0
+	ch := newChart(W, HH, lo, hi, 0, ymax)
+	ch.axes(ticks(lo, hi, 8), ticks(0, ymax, 6), fmtv(0), fmtv(0), "dünnstes Stroma bei UV-Beginn (µm)", "Bestrahlung (min)",
+		fmt.Sprintf("Wie lange darf bestrahlt werden? (%s mW/cm², höchstens %s %% Zelltod am Endothel)", f1(pl.B.IrradMW), fmtv(1)(pl.LossMax)))
+	// pauschale 400-µm-Regel und Protokolldauer
+	ch.line([]float64{400, 400}, []float64{0, ymax}, cInk2, "2 3", 1.2)
+	fmt.Fprintf(&ch.b, `<text x="%.1f" y="%.1f" font-size="11" fill="%s" %s>400-µm-Regel</text>`, ch.X(400)+5, ch.Y(ymax)+14, cInk2, font)
+	ch.line([]float64{lo, hi}, []float64{pl.B.Minutes, pl.B.Minutes}, cInk2, "6 3", 1.4)
+	fmt.Fprintf(&ch.b, `<text x="%.1f" y="%.1f" font-size="11" fill="%s" text-anchor="end" %s>Protokoll: %s min</text>`, W-20, ch.Y(pl.B.Minutes)-5, cInk2, font, f0(pl.B.Minutes))
+	ch.line(xs, b, cS2, "3 3", 1.4)
+	ch.line(xs, d, cS2, "3 3", 1.4)
+	ch.line(xs, a, cS1, "", 2.4)
+	// sub400-Nomogramm zum Vergleich
+	var nx, ny []float64
+	for st := 210.0; st <= 400; st += 10 {
+		if v := cornea.Sub400Minutes(st); v > 0 {
+			nx, ny = append(nx, st), append(ny, v)
+		}
+	}
+	ch.line(nx, ny, cInk, "1 4", 1.6)
+	// dieses Auge
+	x := math.Max(math.Min(pl.UVStartUm, hi), lo)
+	y := math.Min(pl.EndoMin, ymax)
+	fmt.Fprintf(&ch.b, `<circle cx="%.1f" cy="%.1f" r="5" fill="none" stroke="%s" stroke-width="2"/><text x="%.1f" y="%.1f" font-size="11" fill="%s" %s>dieses Auge: %s µm, %s min</text>`,
+		ch.X(x), ch.Y(y), cS1, ch.X(x)+9, ch.Y(y)+4, cS1, font, f0(pl.UVStartUm), f1(pl.EndoMin))
+	ch.legend([][3]string{{"Höchstdauer (Standardschwelle)", cS1, ""}, {"bei halber / doppelter Schadensschwelle", cS2, "3 3"}, {"sub400-Nomogramm (Hafezi 2021)", cInk, "1 4"}}, 66, 40)
+	return ch.end()
+}

@@ -207,6 +207,8 @@ function AZFormTabs()
         ["num", "Bestrahlungsdauer (min, 0 = Protokoll)", "cxl.minutes", [0, 60]],
         ["sub", "Endothel nach der Bestrahlung"],
         ["num", "Endothelzelldichte vorher (Zellen/mm²)", "cxl.endoCellsPerMm", [500, 4000]],
+        ["num", "hinnehmbarer Zelltod an der dünnsten Stelle (%)", "cxl.endoLossMaxPct", [0.1, 20]],
+        ["num", "Schadensschwelle × (1 = an Kymionis 2012 angepasst)", "cxl.endoToleranceX", [0.25, 8]],
         ["chk", "Mosaik fließend (Dichte gleicht sich aus)", "cxl.endoFlow"],
         ["note", "Wirkung: k1 der Kollagenfasern × 16,3 bei Dresden (Frigelli 2026), linear bis zur Demarkationslinie abfallend, radial gaußförmig. Andere Protokolle skaliert nach ΔE_HZ (Lohmüller 2025)."],
         ["sec", "Refraktive Chirurgie (LASIK / PRK / SMILE)"],

@@ -175,6 +175,9 @@
    "CXL: UV-Dosis am Endothel / photodynamisch wirksam (J/cm², Schwelle 0,65)": "0,32 / 0,31",
    "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "39,2 (eingestellt 30,0)",
    "CXL: längste Bestrahlung mit unter 1 % Zelltod an der dünnsten Stelle (min)": "38,7",
+   "CXL: Protokoll in voller Länge hält 1,0 % Zelltod ein bis (µm Stroma)": "369  (bei doppelt/halb so widerstandsfähigem Endothel 278 / 469; pauschale Regel 400)",
+   "CXL: Höchstdauer an dieser Stelle für 1,0 % Zelltod (min / J/cm²)": "38,7 / 7,0  (eingestellt 30,0 min)",
+   "CXL: vernetzte Tiefe bei dieser Höchstdauer (µm, nach dem Entquellen)": "333  (volles Protokoll 300)",
    "CXL-Endothel: Zelltod an der dünnsten Stelle / im Zentrum (%)": "0,0 / 0,0",
    "CXL-Endothel: Fläche mit über 10 % Zelltod (mm²) / Verlust des ganzen Endothels (%)": "0,0 / 0,0",
    "CXL-Endothel: zentrale Zelldichte vorher → 1 Monat → 12 Monate (Zellen/mm²)": "2700 → 2700 → 2700  (−0,0 %)",
@@ -228,6 +231,9 @@
    "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "31,7 (eingestellt 30,0)",
    "CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)": "22,2",
    "CXL: längste Bestrahlung mit unter 1 % Zelltod an der dünnsten Stelle (min)": "31,9",
+   "CXL: Protokoll in voller Länge hält 1,0 % Zelltod ein bis (µm Stroma)": "369  (bei doppelt/halb so widerstandsfähigem Endothel 278 / 469; pauschale Regel 400)",
+   "CXL: Höchstdauer an dieser Stelle für 1,0 % Zelltod (min / J/cm²)": "31,9 / 5,7  (eingestellt 30,0 min)",
+   "CXL: vernetzte Tiefe bei dieser Höchstdauer (µm, nach dem Entquellen)": "308  (volles Protokoll 300)",
    "CXL-Endothel: Zelltod an der dünnsten Stelle / im Zentrum (%)": "0,2 / 0,0",
    "CXL-Endothel: Fläche mit über 10 % Zelltod (mm²) / Verlust des ganzen Endothels (%)": "0,0 / 0,0",
    "CXL-Endothel: zentrale Zelldichte vorher → 1 Monat → 12 Monate (Zellen/mm²)": "2700 → 2699 → 2699  (−0,0 %)",
@@ -257,9 +263,7 @@
    "Nanoindentation Kriechen C_IT (%)": "16,21 → 15,74  (−0,48)",
    "  Membrankraft am Messort (N/m)": "5,88 → 5,93  (+0,05)"
   },
-  "warnungen": [
-   "Dünnstes Stroma 377 µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen)."
-  ]
+  "warnungen": []
  },
  "Keratokonus + ELZA-PACE (wie Frigelli 2026)": {
   "kennzahlen": {
@@ -281,6 +285,9 @@
    "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "14,7 (eingestellt 13,9)",
    "CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)": "22,2",
    "CXL: längste Bestrahlung mit unter 1 % Zelltod an der dünnsten Stelle (min)": "5,3",
+   "CXL: Protokoll in voller Länge hält 1,0 % Zelltod ein bis (µm Stroma)": "521  (bei doppelt/halb so widerstandsfähigem Endothel 415 / 638; pauschale Regel 400)",
+   "CXL: Höchstdauer an dieser Stelle für 1,0 % Zelltod (min / J/cm²)": "5,3 / 5,7  (eingestellt 13,9 min)",
+   "CXL: vernetzte Tiefe bei dieser Höchstdauer (µm, nach dem Entquellen)": "186  (volles Protokoll 300)",
    "CXL-Endothel: Zelltod an der dünnsten Stelle / im Zentrum (%)": "96,9 / 84,6",
    "CXL-Endothel: Fläche mit über 10 % Zelltod (mm²) / Verlust des ganzen Endothels (%)": "13,5 / 7,1",
    "CXL-Endothel: zentrale Zelldichte vorher → 1 Monat → 12 Monate (Zellen/mm²)": "2700 → 718 → 719  (−73,4 %)",
@@ -313,8 +320,7 @@
   },
   "warnungen": [
    "Endothel an der dünnsten Stelle: photodynamische Dosis 1.06 J/cm², dort sterben voraussichtlich 99 % der Zellen (Schwelle 0,65 J/cm² nach Wollensak 2003, Kurve an Kymionis 2012 angepasst). Unter 1 % Zelltod blieben 5.3 min Bestrahlung; menschliches Endothel war ex vivo widerstandsfähiger (Mooren 2016), der Wert ist eher eine obere Schranke.",
-   "Beschleunigtes Protokoll: Der Endothelschaden ist nur nach der Dosis gerechnet. Bei hoher Bestrahlungsstärke fehlt im Gewebe Sauerstoff (Seiler 2021), der Schaden dürfte kleiner sein; Ozgurhan 2015 sah bei 30 mW/cm² in dünnen Hornhäuten keinen Zellverlust.",
-   "Dünnstes Stroma 377 µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen)."
+   "Beschleunigtes Protokoll: Der Endothelschaden ist nur nach der Dosis gerechnet. Bei hoher Bestrahlungsstärke fehlt im Gewebe Sauerstoff (Seiler 2021), der Schaden dürfte kleiner sein; Ozgurhan 2015 sah bei 30 mW/cm² in dünnen Hornhäuten keinen Zellverlust."
   ]
  },
  "Exzentrischer Konus: Standard-CXL 9 mW zentriert (IOVS 2025)": {
@@ -337,6 +343,9 @@
    "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "15,1 (eingestellt 10,0)",
    "CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)": "20,3",
    "CXL: längste Bestrahlung mit unter 1 % Zelltod an der dünnsten Stelle (min)": "10,2",
+   "CXL: Protokoll in voller Länge hält 1,0 % Zelltod ein bis (µm Stroma)": "369  (bei doppelt/halb so widerstandsfähigem Endothel 278 / 469; pauschale Regel 400)",
+   "CXL: Höchstdauer an dieser Stelle für 1,0 % Zelltod (min / J/cm²)": "10,2 / 5,5  (eingestellt 10,0 min)",
+   "CXL: vernetzte Tiefe bei dieser Höchstdauer (µm, nach dem Entquellen)": "252  (volles Protokoll 250)",
    "CXL-Endothel: Zelltod an der dünnsten Stelle / im Zentrum (%)": "0,2 / 0,0",
    "CXL-Endothel: Fläche mit über 10 % Zelltod (mm²) / Verlust des ganzen Endothels (%)": "0,0 / 0,0",
    "CXL-Endothel: zentrale Zelldichte vorher → 1 Monat → 12 Monate (Zellen/mm²)": "2700 → 2700 → 2700  (−0,0 %)",
@@ -345,8 +354,7 @@
    "Wahrer Augeninnendruck (mmHg)": "15,0"
   },
   "warnungen": [
-   "Beschleunigtes Protokoll: Der Endothelschaden ist nur nach der Dosis gerechnet. Bei hoher Bestrahlungsstärke fehlt im Gewebe Sauerstoff (Seiler 2021), der Schaden dürfte kleiner sein; Ozgurhan 2015 sah bei 30 mW/cm² in dünnen Hornhäuten keinen Zellverlust.",
-   "Dünnstes Stroma 371 µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen)."
+   "Beschleunigtes Protokoll: Der Endothelschaden ist nur nach der Dosis gerechnet. Bei hoher Bestrahlungsstärke fehlt im Gewebe Sauerstoff (Seiler 2021), der Schaden dürfte kleiner sein; Ozgurhan 2015 sah bei 30 mW/cm² in dünnen Hornhäuten keinen Zellverlust."
   ]
  },
  "Exzentrischer Konus: ELZA-PACE auf dem Konus (IOVS 2025)": {
@@ -369,6 +377,9 @@
    "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "14,0 (eingestellt 13,9)",
    "CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)": "20,3",
    "CXL: längste Bestrahlung mit unter 1 % Zelltod an der dünnsten Stelle (min)": "5,1",
+   "CXL: Protokoll in voller Länge hält 1,0 % Zelltod ein bis (µm Stroma)": "521  (bei doppelt/halb so widerstandsfähigem Endothel 415 / 638; pauschale Regel 400)",
+   "CXL: Höchstdauer an dieser Stelle für 1,0 % Zelltod (min / J/cm²)": "5,1 / 5,5  (eingestellt 13,9 min)",
+   "CXL: vernetzte Tiefe bei dieser Höchstdauer (µm, nach dem Entquellen)": "181  (volles Protokoll 300)",
    "CXL-Endothel: Zelltod an der dünnsten Stelle / im Zentrum (%)": "97,8 / 35,3",
    "CXL-Endothel: Fläche mit über 10 % Zelltod (mm²) / Verlust des ganzen Endothels (%)": "13,6 / 7,3",
    "CXL-Endothel: zentrale Zelldichte vorher → 1 Monat → 12 Monate (Zellen/mm²)": "2700 → 1529 → 1527  (−43,4 %)",
@@ -379,8 +390,7 @@
   },
   "warnungen": [
    "Endothel an der dünnsten Stelle: photodynamische Dosis 1.11 J/cm², dort sterben voraussichtlich 99 % der Zellen (Schwelle 0,65 J/cm² nach Wollensak 2003, Kurve an Kymionis 2012 angepasst). Unter 1 % Zelltod blieben 5.1 min Bestrahlung; menschliches Endothel war ex vivo widerstandsfähiger (Mooren 2016), der Wert ist eher eine obere Schranke.",
-   "Beschleunigtes Protokoll: Der Endothelschaden ist nur nach der Dosis gerechnet. Bei hoher Bestrahlungsstärke fehlt im Gewebe Sauerstoff (Seiler 2021), der Schaden dürfte kleiner sein; Ozgurhan 2015 sah bei 30 mW/cm² in dünnen Hornhäuten keinen Zellverlust.",
-   "Dünnstes Stroma 371 µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen)."
+   "Beschleunigtes Protokoll: Der Endothelschaden ist nur nach der Dosis gerechnet. Bei hoher Bestrahlungsstärke fehlt im Gewebe Sauerstoff (Seiler 2021), der Schaden dürfte kleiner sein; Ozgurhan 2015 sah bei 30 mW/cm² in dünnen Hornhäuten keinen Zellverlust."
   ]
  },
  "Keratokonus + beschleunigtes CXL 30 mW/cm²": {
@@ -403,6 +413,9 @@
    "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "11,6 (eingestellt 3,0)",
    "CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)": "22,2",
    "CXL: längste Bestrahlung mit unter 1 % Zelltod an der dünnsten Stelle (min)": "3,2",
+   "CXL: Protokoll in voller Länge hält 1,0 % Zelltod ein bis (µm Stroma)": "369  (bei doppelt/halb so widerstandsfähigem Endothel 278 / 469; pauschale Regel 400)",
+   "CXL: Höchstdauer an dieser Stelle für 1,0 % Zelltod (min / J/cm²)": "3,2 / 5,7  (eingestellt 3,0 min)",
+   "CXL: vernetzte Tiefe bei dieser Höchstdauer (µm, nach dem Entquellen)": "156  (volles Protokoll 150)",
    "CXL-Endothel: Zelltod an der dünnsten Stelle / im Zentrum (%)": "0,2 / 0,0",
    "CXL-Endothel: Fläche mit über 10 % Zelltod (mm²) / Verlust des ganzen Endothels (%)": "0,0 / 0,0",
    "CXL-Endothel: zentrale Zelldichte vorher → 1 Monat → 12 Monate (Zellen/mm²)": "2700 → 2699 → 2699  (−0,0 %)",
@@ -433,8 +446,7 @@
    "  Membrankraft am Messort (N/m)": "5,88 → 6,02  (+0,13)"
   },
   "warnungen": [
-   "Beschleunigtes Protokoll: Der Endothelschaden ist nur nach der Dosis gerechnet. Bei hoher Bestrahlungsstärke fehlt im Gewebe Sauerstoff (Seiler 2021), der Schaden dürfte kleiner sein; Ozgurhan 2015 sah bei 30 mW/cm² in dünnen Hornhäuten keinen Zellverlust.",
-   "Dünnstes Stroma 377 µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen)."
+   "Beschleunigtes Protokoll: Der Endothelschaden ist nur nach der Dosis gerechnet. Bei hoher Bestrahlungsstärke fehlt im Gewebe Sauerstoff (Seiler 2021), der Schaden dürfte kleiner sein; Ozgurhan 2015 sah bei 30 mW/cm² in dünnen Hornhäuten keinen Zellverlust."
   ]
  },
  "Keratokonus + CXL mit Riboflavin-Dextran": {
@@ -457,6 +469,9 @@
    "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "31,7 (eingestellt 30,0)",
    "CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)": "22,2",
    "CXL: längste Bestrahlung mit unter 1 % Zelltod an der dünnsten Stelle (min)": "31,9",
+   "CXL: Protokoll in voller Länge hält 1,0 % Zelltod ein bis (µm Stroma)": "369  (bei doppelt/halb so widerstandsfähigem Endothel 278 / 469; pauschale Regel 400)",
+   "CXL: Höchstdauer an dieser Stelle für 1,0 % Zelltod (min / J/cm²)": "31,9 / 5,7  (eingestellt 30,0 min)",
+   "CXL: vernetzte Tiefe bei dieser Höchstdauer (µm, nach dem Entquellen)": "308  (volles Protokoll 300)",
    "CXL-Endothel: Zelltod an der dünnsten Stelle / im Zentrum (%)": "0,2 / 0,0",
    "CXL-Endothel: Fläche mit über 10 % Zelltod (mm²) / Verlust des ganzen Endothels (%)": "0,0 / 0,0",
    "CXL-Endothel: zentrale Zelldichte vorher → 1 Monat → 12 Monate (Zellen/mm²)": "2700 → 2699 → 2699  (−0,0 %)",
@@ -486,9 +501,7 @@
    "Nanoindentation Kriechen C_IT (%)": "16,21 → 15,56  (−0,65)",
    "  Membrankraft am Messort (N/m)": "5,88 → 5,87  (−0,02)"
   },
-  "warnungen": [
-   "Dünnstes Stroma 377 µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen)."
-  ]
+  "warnungen": []
  },
  "LASIK −4 dpt, PTA < 40 % (Verlauf 5 J.)": {
   "kennzahlen": {
@@ -910,6 +923,9 @@
    "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "23,6 (eingestellt 30,0)",
    "CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)": "14,0",
    "CXL: längste Bestrahlung mit unter 1 % Zelltod an der dünnsten Stelle (min)": "24,2",
+   "CXL: Protokoll in voller Länge hält 1,0 % Zelltod ein bis (µm Stroma)": "369  (bei doppelt/halb so widerstandsfähigem Endothel 278 / 469; pauschale Regel 400)",
+   "CXL: Höchstdauer an dieser Stelle für 1,0 % Zelltod (min / J/cm²)": "24,2 / 4,4  (eingestellt 30,0 min)",
+   "CXL: vernetzte Tiefe bei dieser Höchstdauer (µm, nach dem Entquellen)": "273  (volles Protokoll 300)",
    "CXL-Endothel: Zelltod an der dünnsten Stelle / im Zentrum (%)": "2,4 / 2,4",
    "CXL-Endothel: Fläche mit über 10 % Zelltod (mm²) / Verlust des ganzen Endothels (%)": "0,0 / 0,3",
    "CXL-Endothel: zentrale Zelldichte vorher → 1 Monat → 12 Monate (Zellen/mm²)": "2700 → 2636 → 2636  (−2,4 %)",
@@ -921,8 +937,7 @@
   },
   "warnungen": [
    "Endothel an der dünnsten Stelle: photodynamische Dosis 0.50 J/cm², dort sterben voraussichtlich 7 % der Zellen (Schwelle 0,65 J/cm² nach Wollensak 2003, Kurve an Kymionis 2012 angepasst). Unter 1 % Zelltod blieben 24.2 min Bestrahlung; menschliches Endothel war ex vivo widerstandsfähiger (Mooren 2016), der Wert ist eher eine obere Schranke.",
-   "Unvernetzter Saum über dem Endothel nur 40 µm statt 70 µm: 23.6 statt 30.0 min Bestrahlung würden ihn einhalten (Optik des Zwillings). Das sub400-Nomogramm nennt bei 340 µm und 3 mW/cm² 14.0 min (Hafezi 2021).",
-   "Dünnstes Stroma 340 µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen)."
+   "Unvernetzter Saum über dem Endothel nur 40 µm statt 70 µm: 23.6 statt 30.0 min Bestrahlung würden ihn einhalten (Optik des Zwillings). Das sub400-Nomogramm nennt bei 340 µm und 3 mW/cm² 14.0 min (Hafezi 2021)."
   ]
  },
  "Dünne Hornhaut 340 µm: auf 420 µm gequollen (hypoosmolares Riboflavin)": {
@@ -944,6 +959,9 @@
    "CXL: UV-Dosis am Endothel / photodynamisch wirksam (J/cm², Schwelle 0,65)": "0,32 / 0,32",
    "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "33,9 (eingestellt 30,0)",
    "CXL: längste Bestrahlung mit unter 1 % Zelltod an der dünnsten Stelle (min)": "37,3",
+   "CXL: Protokoll in voller Länge hält 1,0 % Zelltod ein bis (µm Stroma)": "191  (bei doppelt/halb so widerstandsfähigem Endothel 120 / 469; pauschale Regel 400)",
+   "CXL: Höchstdauer an dieser Stelle für 1,0 % Zelltod (min / J/cm²)": "37,3 / 6,7  (eingestellt 30,0 min)",
+   "CXL: vernetzte Tiefe bei dieser Höchstdauer (µm, nach dem Entquellen)": "266  (volles Protokoll 243)",
    "CXL-Endothel: Zelltod an der dünnsten Stelle / im Zentrum (%)": "0,0 / 0,0",
    "CXL-Endothel: Fläche mit über 10 % Zelltod (mm²) / Verlust des ganzen Endothels (%)": "0,0 / 0,0",
    "CXL-Endothel: zentrale Zelldichte vorher → 1 Monat → 12 Monate (Zellen/mm²)": "2700 → 2699 → 2699  (−0,0 %)",
@@ -975,6 +993,9 @@
    "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "11,9 (eingestellt 30,0)",
    "CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)": "3,5",
    "CXL: längste Bestrahlung mit unter 1 % Zelltod an der dünnsten Stelle (min)": "12,9",
+   "CXL: Protokoll in voller Länge hält 1,0 % Zelltod ein bis (µm Stroma)": "369  (bei doppelt/halb so widerstandsfähigem Endothel 278 / 469; pauschale Regel 400)",
+   "CXL: Höchstdauer an dieser Stelle für 1,0 % Zelltod (min / J/cm²)": "12,9 / 2,3  (eingestellt 30,0 min)",
+   "CXL: vernetzte Tiefe bei dieser Höchstdauer (µm, nach dem Entquellen)": "199  (volles Protokoll 300)",
    "CXL-Endothel: Zelltod an der dünnsten Stelle / im Zentrum (%)": "92,8 / 92,7",
    "CXL-Endothel: Fläche mit über 10 % Zelltod (mm²) / Verlust des ganzen Endothels (%)": "52,7 / 27,9",
    "CXL-Endothel: zentrale Zelldichte vorher → 1 Monat → 12 Monate (Zellen/mm²)": "2700 → 581 → 719  (−73,4 %)",
@@ -987,8 +1008,7 @@
   },
   "warnungen": [
    "Endothel an der dünnsten Stelle: photodynamische Dosis 0.94 J/cm², dort sterben voraussichtlich 97 % der Zellen (Schwelle 0,65 J/cm² nach Wollensak 2003, Kurve an Kymionis 2012 angepasst). Unter 1 % Zelltod blieben 12.9 min Bestrahlung; menschliches Endothel war ex vivo widerstandsfähiger (Mooren 2016), der Wert ist eher eine obere Schranke.",
-   "Unvernetzter Saum über dem Endothel nur 0 µm statt 70 µm: 11.9 statt 30.0 min Bestrahlung würden ihn einhalten (Optik des Zwillings). Das sub400-Nomogramm nennt bei 260 µm und 3 mW/cm² 3.5 min (Hafezi 2021).",
-   "Dünnstes Stroma 260 µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen)."
+   "Unvernetzter Saum über dem Endothel nur 0 µm statt 70 µm: 11.9 statt 30.0 min Bestrahlung würden ihn einhalten (Optik des Zwillings). Das sub400-Nomogramm nennt bei 260 µm und 3 mW/cm² 3.5 min (Hafezi 2021)."
   ]
  },
  "Dünne Hornhaut 340 µm: sub400 ohne Quellung (3 mW/cm², 23 min)": {
@@ -1011,6 +1031,9 @@
    "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "23,6 (eingestellt 23,0)",
    "CXL: Dauer nach sub400-Nomogramm bei 3 mW/cm² (min, Hafezi 2021)": "14,0",
    "CXL: längste Bestrahlung mit unter 1 % Zelltod an der dünnsten Stelle (min)": "24,2",
+   "CXL: Protokoll in voller Länge hält 1,0 % Zelltod ein bis (µm Stroma)": "333  (bei doppelt/halb so widerstandsfähigem Endothel 246 / 430; pauschale Regel 400)",
+   "CXL: Höchstdauer an dieser Stelle für 1,0 % Zelltod (min / J/cm²)": "24,2 / 4,4  (eingestellt 23,0 min)",
+   "CXL: vernetzte Tiefe bei dieser Höchstdauer (µm, nach dem Entquellen)": "273  (volles Protokoll 267)",
    "CXL-Endothel: Zelltod an der dünnsten Stelle / im Zentrum (%)": "0,2 / 0,2",
    "CXL-Endothel: Fläche mit über 10 % Zelltod (mm²) / Verlust des ganzen Endothels (%)": "0,0 / 0,0",
    "CXL-Endothel: zentrale Zelldichte vorher → 1 Monat → 12 Monate (Zellen/mm²)": "2700 → 2695 → 2695  (−0,2 %)",
@@ -1020,9 +1043,7 @@
    "Goldmann-Applanation (mmHg)": "11,4 → 15,8  (+4,4)",
    "  Plattenkraft (mN) / Druckanstieg beim Messen (mmHg)": "24,67 / 1,83"
   },
-  "warnungen": [
-   "Dünnstes Stroma 340 µm < 400 µm: der Mindestdickenregel ist nicht genügt (hypoosmolares Riboflavin oder angepasste Fluenz erwägen)."
-  ]
+  "warnungen": []
  },
  "PKP mit Restkonus: Rezidiv am Transplantatrand (10 J.)": {
   "kennzahlen": {
@@ -1223,6 +1244,9 @@
    "CXL: UV-Dosis am Endothel / photodynamisch wirksam (J/cm², Schwelle 0,65)": "0,32 / 0,31",
    "CXL: Bestrahlungsdauer für 70 µm Saum (min, Optik des Zwillings)": "39,4 (eingestellt 30,0)",
    "CXL: längste Bestrahlung mit unter 1 % Zelltod an der dünnsten Stelle (min)": "38,9",
+   "CXL: Protokoll in voller Länge hält 1,0 % Zelltod ein bis (µm Stroma)": "369  (bei doppelt/halb so widerstandsfähigem Endothel 278 / 469; pauschale Regel 400)",
+   "CXL: Höchstdauer an dieser Stelle für 1,0 % Zelltod (min / J/cm²)": "38,9 / 7,0  (eingestellt 30,0 min)",
+   "CXL: vernetzte Tiefe bei dieser Höchstdauer (µm, nach dem Entquellen)": "334  (volles Protokoll 300)",
    "CXL-Endothel: Zelltod an der dünnsten Stelle / im Zentrum (%)": "0,0 / 0,0",
    "CXL-Endothel: Fläche mit über 10 % Zelltod (mm²) / Verlust des ganzen Endothels (%)": "0,0 / 0,0",
    "CXL-Endothel: zentrale Zelldichte vorher → 1 Monat → 12 Monate (Zellen/mm²)": "2700 → 2700 → 2700  (−0,0 %)",

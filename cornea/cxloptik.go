@@ -29,11 +29,27 @@ const (
 // Schwellenkurve um 0,65 J/cm² (Wollensak 2003: am Kaninchen ab dieser Dosis deutliche Nekrose und Apoptose, in
 // Zellkultur eine abrupte Schwelle); die Steilheit ist an Kymionis et al. 2012 angepasst (siehe TestCXLEndothelKarte).
 // Menschliches Endothel war ex vivo deutlich widerstandsfähiger (Mooren 2016), die Kurve ist eher eine obere Schranke.
-func EndoLoss(p float64) float64 {
-	if p <= 0 {
+func EndoLoss(p float64) float64 { return EndoLossX(p, 1) }
+
+// EndoLossX rechnet mit einer um tol verschobenen Schwelle: tol = 1 ist die an Kymionis 2012 angepasste Kurve,
+// größere Werte stehen für widerstandsfähigeres Gewebe (Mooren 2016 fand am menschlichen Endothel ex vivo auch bei
+// der achtfachen Dosis keinen Zellverlust).
+func EndoLossX(p, tol float64) float64 {
+	if p <= 0 || tol <= 0 {
 		return 0
 	}
-	return 100 / (1 + math.Pow(CXLEndoJcm2/p, CXLEndoSteep))
+	return 100 / (1 + math.Pow(tol*CXLEndoJcm2/p, CXLEndoSteep))
+}
+
+// EndoDoseFor: photodynamische Dosis (J/cm²), bei der an einer Stelle gerade loss Prozent der Zellen sterben.
+func EndoDoseFor(loss, tol float64) float64 {
+	switch {
+	case loss <= 0:
+		return 0
+	case loss >= 100:
+		return math.Inf(1)
+	}
+	return tol * CXLEndoJcm2 / math.Pow(100/loss-1, 1/CXLEndoSteep)
 }
 
 // EndoRibo: Riboflavin am Endothel relativ zu einer gesättigten, 400 µm dicken Hornhaut – dem Zustand, für den die
@@ -148,7 +164,13 @@ func (b Beam) EndoPDT() float64 {
 }
 
 // EndoLossPct: Anteil der Endothelzellen, der an dieser Stelle abstirbt (%).
-func (b Beam) EndoLossPct() float64 { return EndoLoss(b.EndoPDT()) }
+func (b Beam) EndoLossPct() float64             { return EndoLoss(b.EndoPDT()) }
+func (b Beam) EndoLossPctX(tol float64) float64 { return EndoLossX(b.EndoPDT(), tol) }
+
+// MinutesForLoss: längste Bestrahlungsdauer, bei der an dieser Stelle höchstens loss Prozent der Zellen sterben.
+func (b Beam) MinutesForLoss(loss, tol float64) float64 {
+	return b.minutesFor(func(c Beam) float64 { return c.EndoPDT() }, EndoDoseFor(loss, tol))
+}
 
 // EndoRisk: Dosis am Endothel ÷ Schwelle (≥ 1 = Schaden möglich). Die Dosis ist das belastbarere Maß: Wollensaks
 // Schwellen 0,35 mW/cm² und 0,65 J/cm² sind dieselbe Messung bei 30 min Bestrahlung. EndoRiskIrrad vergleicht
@@ -175,8 +197,24 @@ func (b Beam) DepthFor(y float64) float64 {
 }
 
 // MaxMinutes: längste Bestrahlungsdauer, bei der an dieser Stelle weniger als 1 % der Endothelzellen absterben (min).
-func (b Beam) MaxMinutes() float64 {
-	return b.minutesFor(func(c Beam) float64 { return c.EndoPDT() }, CXLEndoJcm2/math.Pow(99, 1/CXLEndoSteep))
+func (b Beam) MaxMinutes() float64 { return b.MinutesForLoss(1, 1) }
+
+// SafeStromaUm: dünnstes Stroma, bei dem dieses Protokoll in voller Länge höchstens loss Prozent Zelltod macht (µm).
+// Das ist die individuelle Fassung der pauschalen 400-µm-Regel: sie hängt an Protokoll, Quellung und Toleranz.
+func SafeStromaUm(c CXL, pr Protocol, loss, tol float64) float64 {
+	lo, hi := 120.0, 900.0
+	if newPlanCore(c, pr, hi).B.EndoLossPctX(tol) > loss {
+		return hi
+	}
+	for i := 0; i < 60; i++ {
+		m := (lo + hi) / 2
+		if newPlanCore(c, pr, m).B.EndoLossPctX(tol) <= loss {
+			hi = m
+		} else {
+			lo = m
+		}
+	}
+	return hi
 }
 
 // sub400Tab: Bestrahlungsdauer (min) bei 3 mW/cm² je dünnstem Stroma (µm) nach Hafezi et al. 2021, Tab. 2.
@@ -240,19 +278,26 @@ func SwellRibo(d0, d1 float64, ribo bool) float64 {
 
 // Plan: was bei einer Hornhaut dieser Dicke mit diesem Protokoll geschieht – Quellung, Optik, Tiefe und Wirksamkeit.
 type Plan struct {
-	Pr        Protocol
-	StromaUm  float64 // dünnstes Stroma vor der Quellung (ohne Epithel)
-	UVStartUm float64 // dünnstes Stroma bei UV-Beginn
-	Swollen   bool
-	B         Beam
-	DepthUm   float64 // vernetzte Tiefe bei UV-Beginn
-	FinalUm   float64 // vernetzte Tiefe nach dem Entquellen
-	KFactor   float64 // Faktor auf die Wirksamkeit gegenüber dem Protokoll
-	MarginUm  float64 // unvernetzter Saum über dem Endothel am Ende der Bestrahlung
-	EndUm     float64 // Stromadicke am Ende der Bestrahlung (Quellung teilweise zurückgegangen)
-	SafeMin   float64 // Bestrahlungsdauer, die nach der Optik des Zwillings 70 µm Saum einhält
-	Sub400Min float64 // Bestrahlungsdauer nach dem sub400-Nomogramm (Hafezi 2021; 0 = außerhalb der Tabelle)
-	YieldCrit float64 // Ausbeute an der Demarkationslinie
+	Pr          Protocol
+	StromaUm    float64 // dünnstes Stroma vor der Quellung (ohne Epithel)
+	UVStartUm   float64 // dünnstes Stroma bei UV-Beginn
+	Swollen     bool
+	B           Beam
+	DepthUm     float64 // vernetzte Tiefe bei UV-Beginn
+	FinalUm     float64 // vernetzte Tiefe nach dem Entquellen
+	KFactor     float64 // Faktor auf die Wirksamkeit gegenüber dem Protokoll
+	MarginUm    float64 // unvernetzter Saum über dem Endothel am Ende der Bestrahlung
+	EndUm       float64 // Stromadicke am Ende der Bestrahlung (Quellung teilweise zurückgegangen)
+	SafeMin     float64 // Bestrahlungsdauer, die nach der Optik des Zwillings 70 µm Saum einhält
+	Sub400Min   float64 // Bestrahlungsdauer nach dem sub400-Nomogramm (Hafezi 2021; 0 = außerhalb der Tabelle)
+	LossMax     float64 // hinnehmbarer Zelltod an der dünnsten Stelle (%)
+	Tol         float64 // Faktor auf die Schadensschwelle
+	EndoMin     float64 // Höchstdauer, die diesen Zelltod einhält (min)
+	EndoDepthUm float64 // vernetzte Tiefe nach dem Entquellen bei dieser Dauer (µm)
+	SafeUm      float64 // dünnstes Stroma, bei dem das volle Protokoll den Zelltod einhält (µm)
+	SafeUmLo    float64 // dasselbe bei doppelter Schadensschwelle (toleranteres Gewebe)
+	SafeUmHi    float64 // dasselbe bei halber Schadensschwelle
+	YieldCrit   float64 // Ausbeute an der Demarkationslinie
 }
 
 // yieldCrit: Ausbeute, die das Protokoll an seiner eigenen Demarkationstiefe in einer 400 µm dicken Hornhaut erreicht.
@@ -262,8 +307,22 @@ func yieldCrit(pr Protocol) float64 {
 	return Beam{IrradMW: pr.IrradMW, Minutes: pr.UVMin, StromaUm: 400, Ribo: 1}.Yield(pr.DepthUm)
 }
 
-// NewPlan rechnet Quellung, UV-Optik und Wirksamkeit für ein dünnstes Stroma von stromaUm.
+// NewPlan rechnet Quellung, UV-Optik, Wirksamkeit und die individuellen Grenzen für ein dünnstes Stroma von stromaUm.
 func NewPlan(c CXL, pr Protocol, stromaUm float64) Plan {
+	p := newPlanCore(c, pr, stromaUm)
+	loss, tol := math.Max(c.EndoLossMaxPct, 0.01), math.Max(c.EndoToleranceX, 0.01)
+	p.LossMax, p.Tol = loss, tol
+	p.EndoMin = p.B.MinutesForLoss(loss, tol)
+	p.SafeUm = SafeStromaUm(c, pr, loss, tol)
+	p.SafeUmLo, p.SafeUmHi = SafeStromaUm(c, pr, loss, 2*tol), SafeStromaUm(c, pr, loss, tol/2)
+	eb := p.B
+	eb.Minutes = p.EndoMin
+	p.EndoDepthUm = eb.DepthFor(p.YieldCrit) * stromaUm / math.Max(p.UVStartUm, 1)
+	return p
+}
+
+// newPlanCore rechnet alles außer den individuellen Grenzen (die sonst im Kreis riefen).
+func newPlanCore(c CXL, pr Protocol, stromaUm float64) Plan {
 	// Gerechnet wird mit der gemessenen Stromadicke; der Dickenfaktor der Riboflavinlösung (pr.SwellT2) ist eine
 	// ex-vivo-Obergrenze und geht nur als Hinweis ein, nicht in die Geometrie.
 	p := Plan{Pr: pr, StromaUm: stromaUm, UVStartUm: stromaUm}
