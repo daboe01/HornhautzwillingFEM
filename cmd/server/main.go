@@ -184,8 +184,8 @@ func main() {
 			fail(w, fmt.Errorf("zustand: eingerastet, fliessend oder bewegung"))
 			return
 		}
-		c, p, um, b, h := sim.MosaicExample(z, time.Now().UnixNano())
-		writeJSON(w, map[string]interface{}{"cells": c, "points": p, "umPerPx": um, "width": b, "height": h})
+		c, p, um, k, b, h := sim.MosaicExample(z, time.Now().UnixNano())
+		writeJSON(w, map[string]interface{}{"cells": c, "points": p, "umPerPx": um, "clickPx": k, "width": b, "height": h})
 	})
 	// Pentacam-Ausdruck → Auge und individuelle Crosslinking-Grenze
 	mux.HandleFunc("/api/pentacam", pentacamHandler)
@@ -204,6 +204,7 @@ func main() {
 		log.Printf("Warnung: Verzeichnis web/ nicht gefunden – nur die API ist erreichbar.")
 	}
 	url := fmt.Sprintf("http://%s/", *addr)
+	go sim.PrepareMosaic()
 	log.Printf("Oberfläche: %s", url)
 	if *open {
 		go func() { time.Sleep(400 * time.Millisecond); openBrowser(url) }()

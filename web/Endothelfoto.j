@@ -44,11 +44,12 @@ function AZEndoView(host, useDensity)
         var k = ex.value;
         ex.value = "";
         if (!k) return;
+        hint.textContent = "Beispiel wird gerechnet …";
         fetch("api/endothel/beispiel?zustand=" + k).then(function(r) { return r.json(); }).then(function(j)
         {
             if (j.error) { hint.textContent = j.error; return; }
             reset();
-            S.cells = j.cells; S.w = j.width; S.h = j.height; S.pts = j.points; S.um = j.umPerPx; S.click = 0;
+            S.cells = j.cells; S.w = j.width; S.h = j.height; S.pts = j.points; S.um = j.umPerPx; S.click = j.clickPx;
             um.value = AZFmt(S.um, 3);
             fit();
             setMode("zelle");
@@ -216,7 +217,7 @@ function AZEndoView(host, useDensity)
             el("div", side, "color:#666", "Beurteilt wird, ob das Mosaik fließend (ausgeglichen), eingerastet (in Ruhe) oder noch in Bewegung ist. Dafür vergleicht das Programm die Zellform mit Mosaiken des Zellmodells in bekanntem Zustand. Der Maßstab ist nur für die Dichte nötig.");
             return;
         }
-        var col = { fliessend: "#1f6fc4", eingerastet: "#2b7a3f", bewegung: "#b8461c", unklar: "#7a6a00", fremd: "#666" }[r.state];
+        var col = { fliessend: "#1f6fc4", eingerastet: "#2b7a3f", bewegung: "#b8461c", ausgeglichen: "#1b6b78", unklar: "#7a6a00", fremd: "#666" }[r.state];
         el("div", side, "font-size:15px;font-weight:bold;line-height:1.3;color:#fff;background:" + col + ";padding:8px 10px;border-radius:5px", r.title);
         var w = r.weights.map(function(v) { return v > 0.99 ? "> 99" : (v < 0.01 ? "< 1" : AZFmt(100 * v, 0)); });
         if (r.state !== "fremd")
@@ -235,14 +236,14 @@ function AZEndoView(host, useDensity)
             var b = el("button", side, "font:inherit;padding:4px 10px;margin-top:8px", "Dichte für Crosslinking und Organkultur übernehmen");
             b.onclick = function() { useDensity(Math.round(r.density / 10) * 10); };
         }
-        el("div", side, "color:#666;margin-top:12px;border-top:1px solid #ddd;padding-top:8px", "Forschung und Lehre, kein Befund. Ein einzelnes Foto zeigt keine Bewegung; die Aussage ist ein Vergleich der Zellform mit dem Modell. An echten Fotos ist sie noch nicht geprüft.");
+        el("div", side, "color:#666;margin-top:12px;border-top:1px solid #ddd;padding-top:8px", "Forschung und Lehre, kein Befund. Ein einzelnes Foto zeigt keine Bewegung; die Aussage ist ein Vergleich der Zellform mit dem Modell. Ein Abgleich mit dem wirklichen Zustand echter Hornhäute fehlt.");
     };
 
     evaluate = function()
     {
         var id = ++S.seq;
         S.res = null;
-        side.textContent = "Rechnet …";
+        side.textContent = "Rechnet … (kurz nach dem Programmstart bis zu einer Minute)";
         fetch("api/endothel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ points: S.pts, umPerPx: S.um, clickPx: S.click }) })
             .then(function(r) { return r.json(); })
             .then(function(j) { if (id !== S.seq) return; if (j.error) { info(j.error); return; } S.res = j; info(); draw(); }, function(e) { if (id === S.seq) info("Server nicht erreichbar: " + e); });

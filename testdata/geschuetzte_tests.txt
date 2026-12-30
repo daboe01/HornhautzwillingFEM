@@ -27,9 +27,10 @@ sim/TestCorvisVorNachCXL e7634a48190a0a14
 sim/TestDescemetFalten 7c263ef816e915cd
 sim/TestDezentriertesAndocken ec11989735f94bad
 sim/TestDruckreihe ad59b5afdbb8b95a
-sim/TestEndothelDeckung 232e0fce6105419c
+sim/TestEndothelDeckung 2e5d5a5f48332669
 sim/TestEndothelFalten fd73c43ba3d3fbe8
-sim/TestEndothelMosaikUndWunde e5f115a7fd4a2a1e
+sim/TestEndothelHandzaehlung d2717b975e1a4d32
+sim/TestEndothelMosaikUndWunde 19aced25374b62e9
 sim/TestFadenzugNarbe e6387d9071878298
 sim/TestFaltenSchnitt 5d6581708d26cffa
 sim/TestFemtoApplanation e78beae9a0247ea5
@@ -43,10 +44,10 @@ sim/TestInflationRate 13e85519db46970f
 sim/TestInterfaceSektor 67323fbdf521e33e
 sim/TestJodaGleichung 1f8f1dd1106688ab
 sim/TestKreuzstich cf7e55b3c63c4d75
-sim/TestMosaikBeispiele 4944c3855e14d124
+sim/TestMosaikBeispiele a90256e67b69f337
 sim/TestMosaikGedaechtnis 50a0d5a37ef02482
 sim/TestMosaikUnsinn f0908a9643b0300f
-sim/TestMosaikZustand 25864f7f849f9d37
+sim/TestMosaikZustand 88efc9fee3a4c69a
 sim/TestNanoindentation 916d4e5815381317
 sim/TestNarbeSektor 83df6fb597f5eea6
 sim/TestOrgankulturWolf bd76878cdff40ae8

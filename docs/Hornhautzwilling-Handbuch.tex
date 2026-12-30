@@ -167,7 +167,7 @@ bestätigt, sonst die Karte.
 werden deshalb die Epitheldicke (50\,µm) und die Entquellung unter Riboflavin (55\,µm, Kaya et al.\ 2012; derselbe Wert wie bei der
 Eichung an Kymionis et al.\ 2012). Die Entquellung steht als Feld \ui{Entquellung bis UV-Beginn} im Reiter
 \ui{Crosslinking}; ohne Ausdruck ist sie 0. Mit diesen Werten entspricht die Grenze von 342\,µm bei UV-Beginn 397\,µm nach dem
-Abrasio und 447\,µm dünnster Stelle im Ausdruck. Mit Dextran-freien Lösungen, die das Stroma nicht entquellen, wäre sie kleiner. Über
+Abrasio und 447\,µm dünnster Stelle im Ausdruck. Der Wert gilt für Dextran. Bei Lösungen, unter denen das Stroma quillt (etwa HPMC), ist ein negativer Wert einzutragen; die Grenze im Ausdruck sinkt dann um denselben Betrag. Über
 dem Konus ist das Epithel oft dünner als 50\,µm.
 
 \textbf{Viele Augen.} \texttt{cmd/pentacam} liest ganze Ordner oder eine Liste, die API \texttt{POST /api/pentacam} einzelne
@@ -474,23 +474,28 @@ Zellbewegungen nach Verletzung am Katzenendothel mit einer verwandten Regel (Ver
 gibt es im Modell nicht. Gerechnet wird auf der abgewickelten Fläche: Falten biegen die Schicht, dehnen sie aber nicht.
 
 \paragraph{Verklemmtes Mosaik.} Die Regel allein führt zu fast 90\,\% Sechsecken und zu einem ständigen Ausgleich der Dichte.
-Beides passt nicht zu Messungen: In organkultivierten Hornhäuten beträgt das Verhältnis von Umfang zu Wurzel der Fläche
-3,87 (Brookes 2018), und in der Mitte geschlossener Wunden blieb die Zelle bis Tag~15 so groß wie beim Schluss
-(1940 und 1910\,µm², Hoppenreijs 1992). Eine Zelle bewegt sich im Modell deshalb nur, wenn der Schwerpunkt um mehr als 6,5\,\% von
-$\sqrt{\text{Fläche}}$ verschoben ist. Diese Schwelle ist an 3,87 angepasst. Mit \ui{Mosaik fließt dauerhaft} entfällt sie. An einer
+Beides passt nicht zu Messungen: Von Hand gezählte Zellen der Hornhautbank sind ungleicher, und in der Mitte geschlossener Wunden blieb die Zelle bis Tag~15 so groß wie beim Schluss
+(1940 und 1910\,µm², Hoppenreijs 1992). Eine Zelle bewegt sich im Modell deshalb nur, wenn der Schwerpunkt um mehr als 1,5\,\% von
+$\sqrt{\text{Fläche}}$ verschoben ist. Diese Schwelle ist an Handzählungen von 96 Bildern angepasst; das Modell durchläuft dafür dieselbe Messung mit den gemessenen
+Zählfehlern (Klickfehler 8,3\,\% des Zellabstands, 9,8\,\% fehlende und 4,4\,\% doppelte Zellen). Mit \ui{Mosaik fließt dauerhaft} entfällt sie. An einer
 Verletzung wandern die Zellen frei, bis sie geschlossen ist.
 \begin{center}\small
 \begin{tabular}{L{7.0cm}L{2.8cm}L{4.6cm}}
 \toprule
 Größe (\texttt{TestEndothelMosaikUndWunde}) & Zwilling & gemessen \\
 \midrule
-Umfang/$\sqrt{\text{Fläche}}$ (angepasst) & 3,87 & 3,87 (Brookes 2018) \\
-1-mm-Wunde nach 2 Tagen offen (angepasst) & 33\,\% & 39 und 31\,\% (Bhogal 2016, zwei Medien) \\
-geschlossen (angepasst) & nach 3,8--4,4 Tagen (je nach Startmosaik) & nach 4 Tagen \\
-Dichte in der Wunde (angepasst) & 682/mm² & 719\,$\pm$\,150/mm² \\
+Umfang/$\sqrt{\text{Fläche}}$, gezeichnete Zellgrenzen & 3,80 & 3,87 (Brookes 2018): nicht erreicht \\
+gezählt: Streuung der Zellfläche (angepasst) & 0,218 & 0,208 und 0,219 (zwei Auswertungen) \\
+gezählt: Sechsecke (angepasst) & 49\,\% & 47,8 und 45,7\,\% \\
+1-mm-Wunde nach 2 Tagen offen (angepasst) & 34\,\% & 39 und 31\,\% (Bhogal 2016, zwei Medien) \\
+geschlossen (angepasst) & nach 4,2 Tagen & nach 4 Tagen \\
+Dichte in der Wunde (angepasst) & 674/mm² & 719\,$\pm$\,150/mm² \\
 \bottomrule
 \end{tabular}
 \end{center}
+Bis Dezember 2026 betrug die Schwelle 6,5\,\% und war an die Form 3,87 angepasst. Damit wären die gezählten Zellen deutlich
+ungleicher als gemessen, mit einer Streuung von 0,29 (\texttt{TestEndothelHand\-zaehlung}). Warum gezeichnete Zellgrenzen und Zellmitten
+verschiedene Schwellen verlangen, ist offen. Wundschluss und die Ergebnisse zum Crosslinking hängen kaum daran.
 
 \paragraph{Zelltod an Falten.} Albon et al.\ 2000 fanden sterbende Zellen in 28 organkultivierten Hornhäuten überall, an Falten aber
 gehäuft. Aus ihrer Abbildung~2 abgelesen sind es zentral im Mittel 326 gegen 88 je mm², also das 3,7-fache (peripher 3,4). Das Messfeld war
@@ -501,7 +506,8 @@ auch Zählunterschiede zwischen den Medien, und Hornhäute ohne zweite Zählung 
 
 Im Standardfall fehlen nach 22 Tagen auf flachen Stellen 11\,\% der Zellen, auf der ganzen Fläche 17\,\%. Der Gesamtverlust hängt stark
 am angenommenen Faltenmuster: Mit einem Streifen von 100 statt 250\,µm oder mit doppeltem Faltenabstand sind es 13 bis 14\,\%. Im
-fließenden Mosaik ist die Falte eine Senke für die ganze Fläche: Die Zählung sieht rund 90\,\% des Verlusts
+dauerhaft fließenden Mosaik ist die Falte eine Senke für die ganze Fläche: Die Zählung sieht rund 90\,\% des Verlusts, im verklemmten
+bei jeder geprüften Schwelle (1,2 bis 6,5\,\%) nur 50 bis 65\,\%. Wie regelmäßig die Zellen sind, sagt also nicht, wie viel die Zählung sieht
 (\texttt{TestEndothelFalten}).
 
 \paragraph{Falten und Quellung.} Der Faltenbeginn in Abschnitt~\ref{sec:falten} folgt allein aus der Quellung. In Organkultur sind
@@ -529,15 +535,16 @@ Schwerpunkt ihres Gebiets liegt.}
 
 \paragraph{Vergleich.} Aus den Punkten entstehen Voronoi-Gebiete. Vier Größen beschreiben ihre Form: Anteil der Sechsecke, Streuung der
 Fläche, Umfang/$\sqrt{\text{Fläche}}$ und Versatz der Mitte gegen den Schwerpunkt. Verglichen wird mit Mosaiken des Zellmodells in
-bekanntem Zustand, die dieselbe Messung durchlaufen: gleicher Ausschnitt, gleiche Zellzahl, geklickte Mitte der sichtbaren Zelle, gleicher
-Klickfehler. Feste Grenzwerte gibt es deshalb nicht.
+bekanntem Zustand, die dieselbe Messung durchlaufen: gleicher Ausschnitt, gleiche Zellzahl, geklickte Mitte der sichtbaren Zelle, gleiche
+Zählfehler. Feste Grenzwerte gibt es deshalb nicht.
 \begin{center}\small
 \begin{tabular}{L{2.6cm}L{5.6cm}L{6.2cm}}
 \toprule
 Zustand & Kennzeichen & Folge im Modell \\
 \midrule
-fließend & gleichmäßige Zellen, überwiegend Sechsecke & örtlicher Verlust verteilt sich, eine Zählstelle steht für die Umgebung \\
-eingerastet & rund die Hälfte Sechsecke, Form 3,87 & örtlicher Verlust bleibt örtlich, eine Zählung daneben übersieht ihn \\
+fließend & gleichmäßige Zellen, überwiegend Sechsecke & örtlicher Verlust verteilt sich, solange die Zellen weiter wandern \\
+eingerastet & Flächen etwas ungleicher, weniger Sechsecke & örtlicher Verlust bleibt örtlich, eine Zählung daneben übersieht ihn \\
+ausgeglichen & geordnet, passt zu beiden & fließend oder eingerastet, am Foto nicht zu trennen \\
 in Bewegung & ungleiche Flächen, Mitten versetzt & wie nach frischem Zellverlust, dessen Anteil geschätzt wird \\
 \bottomrule
 \end{tabular}
@@ -545,18 +552,21 @@ in Bewegung & ungleiche Flächen, Mitten versetzt & wie nach frischem Zellverlus
 Passt das Foto zu mehreren Zuständen oder zu keinem, sagt das Programm das. Mit Maßstab kommen Dichte und Reserve bis zur
 Deckungsgrenze hinzu; die Dichte lässt sich für Crosslinking und Organkultur übernehmen.
 
-\paragraph{Klickfehler.} Schon ein Klick, der 5\,\% des Zellabstands danebenliegt (rund 1\,µm), verändert den gemessenen Versatz.
+\paragraph{Zählfehler.} Schon ein Klick, der 5\,\% des Zellabstands danebenliegt (rund 1\,µm), verändert den gemessenen Versatz.
 \ui{Klickfehler messen} lässt zwölf Zellen ein zweites Mal anklicken und rechnet mit dem gemessenen Wert. Ohne Messung mittelt das
-Programm über 1 bis 8\,\%.
+Programm über 3 bis 8\,\%. Auch vergessene und doppelte Zellen machen ein Mosaik scheinbar ungleicher. Zwei Handzählungen derselben 96
+Bilder ergaben 9,8\,\% verstreut fehlende und 4,4\,\% doppelte Zellen. Das Programm rechnet deshalb mit drei Stufen, von „nichts
+vergessen“ bis zu diesen Werten, und mittelt darüber.
 
 \paragraph{Was das Mosaik vergisst.} Kommt es nach einem Zellverlust zur Ruhe, ist der Verlust an der Form nicht mehr zu erkennen: Nach
 40\,\% Verlust hat das beruhigte Mosaik dieselbe Form wie zuvor (\texttt{TestMosaikGedaechtnis}). Darüber sagt dann nur noch die Dichte etwas.
 
-\paragraph{Prüfung.} In \texttt{TestMosaikZustand} wurde bei 80 künstlichen Fotos aus neu erzeugten Mosaiken keines falsch
-zugeordnet, eines blieb unklar.
+\paragraph{Prüfung.} In \texttt{TestMosaikZustand} wurde von 120 künstlichen Fotos aus neu erzeugten Mosaiken keines falsch zugeordnet.
+Sorgfältig geklickt waren 48 von 60 genau erkannt, 5 „ausgeglichen“, 7 unklar. Mit den Zählfehlern der Routine waren es nur 13,
+dazu 20 „ausgeglichen“ und 27 unklar: Fließend und eingerastet lassen sich dann kaum trennen.
 
 \begin{achtung}
-An echten Fotos ist die Zuordnung noch nicht geprüft. Ein einzelnes Foto zeigt keine Bewegung: „Fließend“ heißt, dass die Form nur bei freier
+Ein Abgleich mit dem wirklichen Zustand echter Hornhäute fehlt. Ein einzelnes Foto zeigt keine Bewegung: „Fließend“ heißt, dass die Form nur bei freier
 Verschiebung entsteht. Zellen im Auge sind außerdem nur ungefähr Voronoi-Gebiete, und Kontaktlinsen, Diabetes oder Guttae
 machen Zellen ungleich, ohne dass gerade welche verloren gehen. In der Theorie von Bi et al.\ 2015 (Nat Phys 11:1074,
 \url{https://doi.org/10.1038/nphys3471}) bedeutet ein kleiner Formwert dagegen ein \emph{festes} Gewebe. Hier zeigt er an, dass sich
@@ -940,12 +950,12 @@ dünnsten Stelle und den Verlauf. Zwei Dinge ergeben sich von selbst (\texttt{Te
 \begin{itemize}[leftmargin=*]
   \item \emph{Teilweiser Zelltod bleibt örtlich.} Die Nachbarn vergrößern sich, das Mosaik verklemmt nach Stunden,
         die Dichte gleicht sich nicht aus. Bei 300\,µm dünnstem Stroma sterben an der dünnsten Stelle 20\,\% der Zellen;
-        die zentrale Dichte sinkt von 2700 auf 2140\,Zellen/mm² und bleibt dort. Über 10\,\% Zelltod gibt es auf
+        die zentrale Dichte sinkt von 2700 auf 2160\,Zellen/mm² und bleibt dort. Über 10\,\% Zelltod gibt es auf
         9,9\,mm², vom ganzen Endothel gehen 2,6\,\% verloren. Karte und Punktrechnung stimmen an der dünnsten Stelle
         überein (\texttt{TestCXLEndothelKarte}).
   \item \emph{Eine Lücke wird durch Vergrößerung gedeckt, nicht durch Nachschub.} Bei 260\,µm sterben im Zentrum fast
         90\,\% der Zellen, anfangs liegen 1,9\,mm² Descemet-Membran frei. Die Überlebenden breiten sich aus, nach
-        Stunden ist die Fläche gedeckt, nach knapp zwei Tagen ruht das Mosaik. Die Dichte bleibt bei 340 bis
+        Stunden ist die Fläche gedeckt, nach rund einem Tag ruht das Mosaik. Die Dichte bleibt bei 340 bis
         370\,Zellen/mm², also an der Grenze dessen, was die Zellen decken können --- gedeckt heißt hier nicht erholt.
 \end{itemize}
 Das Ergebnis hängt ganz an der größten Zellausbreitung: Bleiben die Zellen so klein wie in der Wunde nach vier Tagen
@@ -1247,8 +1257,9 @@ Protokolle\newline{\scriptsize\texttt{TestCXLProtokolle}} & Steifigkeit ×9,4 / 
 Descemet-Falten\newline{\scriptsize\texttt{TestDescemetFalten}} & 1194\,µm ohne Druck: Stauchung 10,9\,\% > 6,0\,\%, Falten 100\,\%; +71\,µm: 1,1\,\% < 8,1\,\%; 510\,µm: 0,7\,\% & Falten in Organkultur, keine nach Entquellung (Wolf 2009, Zhao 2008) \\
 Organkultur, Dicke\newline{\scriptsize\texttt{TestOrgankulturWolf}} & 19 Tage 1289\,µm; Entquellung 22/44\,h 600/513\,µm & 1194\,$\pm$\,227; 601/513\,µm (Wolf 2009; Entquellung angepasst) \\
 Organkultur, Zelldichte\newline{\scriptsize\texttt{TestOrgankultur\-Zelldichte}} & nach 24/30\,h $-9{,}7$/$-10{,}8$\,\% & $-7{,}0$/$-7{,}4$\,\% (Wolf 2009) \\
-Endothelmosaik und Wunde\newline{\scriptsize\texttt{TestEndothelMosaik\-UndWunde}} & Form 3,87; 1-mm-Wunde zu nach 4,4 Tagen, 682/mm² & 3,87 (Brookes 2018); 4 Tage, 719/mm² (Bhogal 2016) \\
-Endothelfoto\newline{\scriptsize\texttt{TestMosaikZustand}} & 80 künstliche Fotos: 79 richtig, 1 unklar, 0 falsch & bekannter Zustand im Modell; keine echten Fotos \\
+Endothelmosaik und Wunde\newline{\scriptsize\texttt{TestEndothelMosaik\-UndWunde}} & Form 3,80; 1-mm-Wunde zu nach 4,2 Tagen, 674/mm² & 3,87 (Brookes 2018), nicht erreicht; 4 Tage, 719/mm² (Bhogal 2016) \\
+Zellform gegen Handzählung\newline{\scriptsize\texttt{TestEndothelHand\-zaehlung}} & Streuung 0,218; Sechsecke 49\,\% & 0,208 und 0,219; 47,8 und 45,7\,\% (96 Bilder, angepasst) \\
+Endothelfoto\newline{\scriptsize\texttt{TestMosaikZustand}} & 120 künstliche Fotos: 86 richtig, 34 unklar, 0 falsch & bekannter Zustand im Modell; keine echten Fotos \\
 Ödem, Spenderhornhäute\newline{\scriptsize\texttt{TestGATNeuburger}} & 10–50\,mmHg → 10,8 / 17,5 / 23,7 / 29,4 / 34,7\,mmHg & 10,4 / 16,5 / 21,9 / 29,8 / 35,1 (Neuburger 2013) \\
 Hydratation\newline{\scriptsize\texttt{TestCXLHydratation}} & 470\,µm CCT: Warnung bei Dextran (×0,77), nicht bei HPMC & Lohmüller 2025 Tab.~4 \\
 Goldmann und Dicke\newline{\scriptsize\texttt{TestGATHornhautdicke}} & 520\,µm: 15,0; 450: 13,8; 650: 17,2\,mmHg (0,17\,mmHg/10\,µm) & gesunde Augen ca.\ 0,2\,mmHg/10\,µm (Doughty \& Zaman 2000) \\
@@ -1341,7 +1352,7 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
         Ausgangsdicke und dasselbe Endothel haben. Die reine Formänderung sagt mehr Abnahme der Zelldichte voraus, als Wolf gezählt hat (10 statt 7\,\%).
   \item Endothel auf Zellebene: Dass das Mosaik nach dem Schluss erstarrt, stützt sich auf wenige Messwerte; eine runde Wunde von
         4,9\,mm² schließt der Zwilling mit denselben Werten etwas zu langsam (9 bis 10 statt 4 bis 9 Tage) und mit zu dichter Mitte
-        (rund 650 statt 515/mm²). Die Sterberate ist nur der Größenordnung nach bekannt, der Faltenabstand nicht gemessen. Ob das Mosaik im Auge über Jahre fließt, ist offen.
+        (rund 650 statt 515/mm²). Die Sterberate ist nur der Größenordnung nach bekannt, der Faltenabstand nicht gemessen. Ob das Mosaik im Auge über Jahre fließt, ist offen. Die Schwelle passt zu Handzählungen, nicht aber zur Form gezeichneter Zellgrenzen (3,80 statt 3,87).
   \item Kein Epithelremodelling, keine Hydratation (außer Ödem und Organkultur), keine Sklera (Limbus gleitend gelagert statt Sklera).
 \end{itemize}
 

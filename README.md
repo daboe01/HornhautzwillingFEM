@@ -23,7 +23,8 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
 ## Highlights
 
 - **Endothelfoto beurteilen:** Foto laden, Zellmitten anklicken, und das Programm vergleicht die Zellform mit Mosaiken des
-  Zellmodells in bekanntem Zustand: fließend (ausgeglichen), eingerastet (in Ruhe) oder in Bewegung (frisch gestört). Mit
+  Zellmodells in bekanntem Zustand: fließend, eingerastet (in Ruhe), ausgeglichen (beides möglich) oder in Bewegung (frisch gestört).
+  Klickfehler, vergessene und doppelte Zellen sind eingerechnet. Mit
   Maßstab dazu Dichte und Reserve. Das Foto bleibt im Browser. Auch über `POST /api/endothel`
   (`{"points": [[x, y], …], "umPerPx": 0.5, "clickPx": 1.2}`, Maßstab und Klickfehler wahlweise).
 - **Aufgeräumte Oberfläche:** Crosslinking und Organkultur haben Einstellungen und Ergebnis jetzt zusammen in ihrem Reiter;

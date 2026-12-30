@@ -17,11 +17,14 @@ import (
 // Endothel auf Zellebene. Jede Zelle ist ein Voronoi-Gebiet mit begrenzter Ausbreitung (Scheibe mit Radius L); ihr
 // Mittelpunkt wandert schrittweise zum Schwerpunkt des Gebiets, dabei nimmt der Zellumfang ab (verwandt mit Honda 1982).
 // Verklemmt: Eine Zelle bewegt sich nur, wenn der Schwerpunkt um mehr als EndoJam·√Fläche verschoben ist; die Schwelle ist
-// so gewählt, dass das ruhende Mosaik die gemessene Zellform hat (Umfang/√Fläche 3,87; Brookes 2018, Organkultur).
+// so gewählt, dass das ruhende Mosaik, mit denselben Zählfehlern gemessen, die Zellform von Hand gezählter Endothelien der
+// Hornhautbank hat (96 Bilder, TestEndothelHandzaehlung). Verglichen wird Gleiches mit Gleichem: Zellgrenzen aus
+// Zellmitten auf beiden Seiten. Die an gezeichneten Zellgrenzen gemessene Form (Umfang/√Fläche 3,87; Brookes 2018), an die
+// die Schwelle bis Dezember 2026 angepasst war (0,065), wird damit nicht mehr erreicht (3,80); der Unterschied ist offen.
 // Wandergeschwindigkeit und Ausbreitung sind an 1-mm-Wunden in Organkultur angepasst (Bhogal 2016).
 // Gerechnet wird auf der abgewickelten Fläche (Falten sind biegbar, nicht dehnbar), Ränder periodisch.
 var (
-	EndoJam    = 0.065
+	EndoJam    = 0.015
 	EndoSweeps = 330.0 / 0.86 // Schritte je Tag bei freier Wanderung (je Schritt 86 % des Wegs zum Schwerpunkt)
 	EndoStep   = 0.86
 	EndoLUm    = 24.0 // größte Ausbreitung einer Zelle am Wundrand (µm)
@@ -52,6 +55,11 @@ type endoCell struct {
 }
 
 func newEndoSheet(rho, W, H float64, rng *rand.Rand) *endoSheet {
+	return restSheet(rho, W, H, EndoJam, rng)
+}
+
+// restSheet: ruhendes Mosaik mit eigener Schwelle. Je kleiner die Schwelle, desto länger dauert es bis zur Ruhe.
+func restSheet(rho, W, H, jam float64, rng *rand.Rand) *endoSheet {
 	n := int(math.Round(rho * W * H / 1e6))
 	s := &endoSheet{W: W, H: H, L: math.Max(EndoLUm, 0.93*math.Sqrt(1e6/rho))}
 	for i := 0; i < n; i++ {
@@ -59,11 +67,11 @@ func newEndoSheet(rho, W, H float64, rng *rand.Rand) *endoSheet {
 	}
 	l := s.L
 	s.L = 2.5 * l // zufälliger Anfang mit Lücken
-	for i := 0; i < 100; i++ {
+	for i := 0; i < 250; i++ {
 		if i == 30 {
 			s.L = 1.5 * l
 		}
-		s.sweep(EndoJam, 1)
+		s.sweep(jam, 1)
 	}
 	s.L = l
 	return s

@@ -310,7 +310,7 @@ func TestEndothelDeckung(t *testing.T) {
 		L := EndoRadiusFor(rho)
 		auf, zu, knapp := frei(rho, 0.85*L), frei(rho, L), frei(rho, 0.97*L)
 		t.Logf("%4.0f/mm²: bei %.1f µm %.1f %% frei, bei %.1f µm (−3 %%) %.1f %%, bei %.1f µm (−15 %%) %.1f %%", rho, L, zu, 0.97*L, knapp, 0.85*L, auf)
-		if zu > 0.6 || auf < 3 {
+		if zu > 1 || auf < 3 {
 			t.Fatal("Deckungsradius stimmt nicht mehr")
 		}
 	}

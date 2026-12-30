@@ -37,7 +37,7 @@ type MosaicCell struct {
 
 // MosaicResult: Zustand gemäß Zellmodell.
 type MosaicResult struct {
-	State     string       `json:"state"` // fliessend, eingerastet, bewegung, unklar, fremd
+	State     string       `json:"state"` // fliessend, eingerastet, ausgeglichen (beides möglich), bewegung, unklar, fremd
 	Title     string       `json:"title"`
 	Weights   [3]float64   `json:"weights"` // fließend, eingerastet, in Bewegung
 	Fit       float64      `json:"fit"`     // Wahrscheinlichkeit einer so großen Abweichung vom besten Modellzustand
@@ -55,9 +55,15 @@ type MosaicResult struct {
 	Cells     []MosaicCell `json:"cells"`
 }
 
-// clickRange: Klickfehler je Achse ÷ √Fläche, über die gemittelt wird, wenn er nicht gemessen ist (5 % sind rund 1 µm bei
-// 2700 Zellen/mm²)
-var clickRange = []float64{0.01, 0.03, 0.05, 0.08}
+// countErr: Zählfehler. click: Klickfehler je Achse ÷ √Fläche (5 % sind rund 1 µm bei 2700 Zellen/mm²), miss: Anteil
+// übersehener, twice: Anteil doppelt markierter Zellen.
+type countErr struct{ click, miss, twice float64 }
+
+// handErr: gemessene Zählfehler der Routine (zwei Handzählungen derselben 96 Bilder der Hornhautbank)
+var handErr = countErr{0.083, 0.098, 0.044}
+
+// errRange: Über diese Zählfehler wird gemittelt, von sorgfältig bis zur Routine. Ein gemessener Klickfehler ersetzt click.
+var errRange = []countErr{{0.03, 0, 0}, {0.055, 0.05, 0.02}, handErr}
 
 const (
 	mosFlow = iota
@@ -78,11 +84,28 @@ var (
 	mosRefs []mosRef
 )
 
-// refSheet: Mosaik in bekanntem Zustand. kind mosFlow: v freie Schritte nach der Ruhe; mosMove: Anteil v frisch verloren.
+// PrepareMosaic rechnet die Vergleichsmosaike im Voraus, sonst wartet die erste Auswertung einige Sekunden.
+func PrepareMosaic() { references() }
+
+// refSheet: Mosaik in bekanntem Zustand. kind mosFlow: v freie Schritte nach der Ruhe; mosRest: ruhend mit Schwelle v (0 =
+// EndoJam); mosMove: Anteil v frisch verloren.
 func refSheet(kind int, v float64, n int, rng *rand.Rand) mosRef {
+	jam := EndoJam
+	if kind == mosRest && v > 0 {
+		jam = v
+	}
+	return refFrom(mosBase(jam, n, rng), kind, v, rng)
+}
+
+func mosBase(jam float64, n int, rng *rand.Rand) *endoSheet {
 	const rho = 2700.0
 	W := math.Sqrt(float64(n) / rho * 1e6)
-	s := newEndoSheet(rho, W, W, rng)
+	return restSheet(rho, W, W, jam, rng)
+}
+
+// refFrom: wie refSheet, aus einem ruhenden Mosaik, das selbst unverändert bleibt.
+func refFrom(base *endoSheet, kind int, v float64, rng *rand.Rand) mosRef {
+	s := &endoSheet{W: base.W, H: base.H, x: append([]float64{}, base.x...), y: append([]float64{}, base.y...)}
 	s.L = 80 // die Nachbarn haben Lücken schon gedeckt
 	switch kind {
 	case mosFlow:
@@ -94,8 +117,8 @@ func refSheet(kind int, v float64, n int, rng *rand.Rand) mosRef {
 	}
 	px, py := append([]float64{}, s.x...), append([]float64{}, s.y...)
 	s.sweep(0, 1) // sichtbar ist die Mitte der Zelle, nicht der rechnende Punkt
-	k := math.Sqrt(float64(len(s.x))) / W
-	r := mosRef{kind: kind, loss: v, T: W * k}
+	k := math.Sqrt(float64(len(s.x))) / s.W
+	r := mosRef{kind: kind, loss: v, T: s.W * k}
 	for i := range s.x {
 		r.x, r.y = append(r.x, s.x[i]*k), append(r.y, s.y[i]*k)
 		r.px, r.py = append(r.px, px[i]*k), append(r.py, py[i]*k)
@@ -105,19 +128,20 @@ func refSheet(kind int, v float64, n int, rng *rand.Rand) mosRef {
 
 func references() []mosRef {
 	mosOnce.Do(func() {
-		type job struct {
-			k int
-			v float64
+		rng := rand.New(rand.NewSource(100))
+		const n = 1800
+		add := func(b *endoSheet, kind int, v float64) { mosRefs = append(mosRefs, refFrom(b, kind, v, rng)) }
+		base := mosBase(EndoJam, n, rng)
+		add(base, mosRest, EndoJam) // steht vorn: Vergleich für „versetzte“ Zellen
+		// Wirkliche Hornhäute unterscheiden sich stärker als Ausschnitte eines Mosaiks; deshalb mehrere Schwellen
+		for _, v := range []float64{0.006, 0.03, 0.045} {
+			add(mosBase(v, n, rng), mosRest, v)
 		}
-		J := []job{{mosRest, 0}}
-		for _, v := range []float64{5, 10, 20, 50, 200} {
-			J = append(J, job{mosFlow, v})
+		for _, v := range []float64{50, 150} {
+			add(base, mosFlow, v)
 		}
-		for _, v := range []float64{.1, .15, .2, .3, .4, .5, .6, .7} {
-			J = append(J, job{mosMove, v})
-		}
-		for i, j := range J {
-			mosRefs = append(mosRefs, refSheet(j.k, j.v, 2500, rand.New(rand.NewSource(int64(100+i)))))
+		for _, v := range []float64{.1, .2, .3, .4, .5, .6} {
+			add(base, mosMove, v)
 		}
 	})
 	return mosRefs
@@ -133,8 +157,8 @@ func inHull(H [][2]float64, x, y float64) bool {
 	return true
 }
 
-// window: Ausschnitt in der Form H (Zellfläche 1, um null) an zufälliger Stelle und Drehung, mit Klickfehler e
-func (r *mosRef) window(H [][2]float64, rad, e float64, rng *rand.Rand) (X, Y []float64) {
+// window: Ausschnitt in der Form H (Zellfläche 1, um null) an zufälliger Stelle und Drehung, mit Zählfehlern e
+func (r *mosRef) window(H [][2]float64, rad float64, e countErr, rng *rand.Rand) (X, Y []float64) {
 	x0, y0 := rng.Float64()*r.T, rng.Float64()*r.T
 	sn, cs := math.Sincos(rng.Float64() * 2 * math.Pi)
 	for i := range r.x {
@@ -142,7 +166,16 @@ func (r *mosRef) window(H [][2]float64, rad, e float64, rng *rand.Rand) (X, Y []
 			for b := math.Ceil((y0 - rad - r.y[i]) / r.T); r.y[i]+b*r.T < y0+rad; b++ {
 				dx, dy := r.x[i]+a*r.T-x0, r.y[i]+b*r.T-y0
 				if u, v := cs*dx+sn*dy, cs*dy-sn*dx; inHull(H, u, v) {
-					X, Y = append(X, u+rng.NormFloat64()*e), append(Y, v+rng.NormFloat64()*e)
+					if rng.Float64() < e.miss {
+						continue
+					}
+					u, v = u+rng.NormFloat64()*e.click, v+rng.NormFloat64()*e.click
+					X, Y = append(X, u), append(Y, v)
+					if rng.Float64() < e.twice {
+						d := 0.3 + 0.3*rng.Float64()
+						s, c := math.Sincos(rng.Float64() * 2 * math.Pi)
+						X, Y = append(X, u+d*c), append(Y, v+d*s)
+					}
 				}
 			}
 		}
@@ -180,10 +213,13 @@ func AnalyzeMosaic(q MosaicRequest) (*MosaicResult, error) {
 	r := &MosaicResult{N: n, Used: st.N, Warnings: []string{}}
 	l := math.Sqrt(st.Area)
 	r.ClickRel = q.ClickPx / l
-	errs := []float64{r.ClickRel}
-	if q.ClickPx == 0 {
-		errs = clickRange
-		r.Warnings = append(r.Warnings, "Klickfehler nicht gemessen: gerechnet mit 1 bis 8 % des Zellabstands. „Klickfehler messen“ macht das Ergebnis genauer.")
+	errs := append([]countErr{}, errRange...)
+	if q.ClickPx > 0 {
+		for i := range errs {
+			errs[i].click = r.ClickRel
+		}
+	} else {
+		r.Warnings = append(r.Warnings, "Klickfehler nicht gemessen: gerechnet mit 3 bis 8 % des Zellabstands. „Klickfehler messen“ macht das Ergebnis genauer.")
 	}
 	if r.ClickRel > 0.15 {
 		return nil, fmt.Errorf("Klickfehler %.0f %% des Zellabstands: zu ungenau für eine Aussage. Bitte stärker vergrößern", 100*r.ClickRel)
@@ -225,8 +261,8 @@ func AnalyzeMosaic(q MosaicRequest) (*MosaicResult, error) {
 	}
 	const M = 64
 	base := references()
-	var refs []mosRef // jeder Zustand mit jedem in Frage kommenden Klickfehler
-	var es []float64
+	var refs []mosRef // jeder Zustand mit jedem in Frage kommenden Zählfehler
+	var es []countErr
 	for _, e := range errs {
 		for _, b := range base {
 			refs, es = append(refs, b), append(es, e)
@@ -236,7 +272,6 @@ func AnalyzeMosaic(q MosaicRequest) (*MosaicResult, error) {
 		m    [4]float64
 		s    [4][4]float64
 		area float64 // Streuung der mittleren Zellfläche zwischen Ausschnitten (Anteil)
-		offs []float64
 	}
 	S := make([]sum, len(refs))
 	var wg sync.WaitGroup
@@ -258,13 +293,6 @@ func AnalyzeMosaic(q MosaicRequest) (*MosaicResult, error) {
 				}
 				V = append(V, t.vec())
 				a1, a2 = a1+t.Area, a2+t.Area*t.Area
-				if refs[i].kind == mosRest {
-					for _, z := range c {
-						if z.ok && !z.big {
-							S[i].offs = append(S[i].offs, z.off)
-						}
-					}
-				}
 			}
 			if k := float64(len(V)); k > 0 {
 				S[i].area = math.Sqrt(math.Max(a2*k/a1/a1-1, 0))
@@ -303,9 +331,7 @@ func AnalyzeMosaic(q MosaicRequest) (*MosaicResult, error) {
 		}
 	}
 	r.Fit = math.Exp(-D[best]/2) * (1 + D[best]/2) // Chi-Quadrat, 4 Freiheitsgrade
-	if q.ClickPx == 0 {
-		r.ClickRel = es[best]
-	}
+	r.ClickRel = es[best].click
 	hi := math.Inf(-1)
 	for _, v := range ll {
 		hi = math.Max(hi, v)
@@ -338,6 +364,8 @@ func AnalyzeMosaic(q MosaicRequest) (*MosaicResult, error) {
 		r.State, r.Title = "eingerastet", "Eingerastet: Das Mosaik ruht"
 	case r.Weights[mosMove] >= 0.9:
 		r.State, r.Title = "bewegung", "In Bewegung: Das Mosaik ist gestört und noch nicht zur Ruhe gekommen"
+	case r.Weights[mosFlow]+r.Weights[mosRest] >= 0.9:
+		r.State, r.Title = "ausgeglichen", "Ausgeglichen: fließend oder eingerastet, am Foto nicht zu trennen"
 	default:
 		r.State, r.Title = "unklar", "Nicht eindeutig: Das Foto passt zu mehreren Zuständen"
 	}
@@ -348,7 +376,7 @@ func AnalyzeMosaic(q MosaicRequest) (*MosaicResult, error) {
 	span := func(kind, a int, f float64, d int) string {
 		lo, hi := math.Inf(1), math.Inf(-1)
 		for i := range refs {
-			if refs[i].kind == kind && es[i] == r.ClickRel {
+			if refs[i].kind == kind && es[i] == es[best] {
 				lo, hi = math.Min(lo, f*S[i].m[a]), math.Max(hi, f*S[i].m[a])
 			}
 		}
@@ -367,12 +395,20 @@ func AnalyzeMosaic(q MosaicRequest) (*MosaicResult, error) {
 	}
 
 	// Anzeige: „versetzt“ sind Zellen, deren Mitte weiter verschoben ist als bei 99 % der Zellen eines ruhenden Mosaiks
+	// ohne vergessene und doppelte Zellen (die lägen sonst selbst über der Grenze und höben sie an)
 	lim99 := math.Inf(1)
-	for i := range refs {
-		if o := S[i].offs; len(o) > 0 && es[i] == r.ClickRel {
-			sort.Float64s(o)
-			lim99 = o[int(0.99*float64(len(o)-1))]
+	var offs []float64
+	rng := rand.New(rand.NewSource(1))
+	for k := 0; k < M; k++ {
+		for _, c := range openMosaic(base[0].window(H, rad, countErr{click: es[best].click}, rng)) {
+			if c.ok && !c.big {
+				offs = append(offs, c.off)
+			}
 		}
+	}
+	if len(offs) > 0 {
+		sort.Float64s(offs)
+		lim99 = offs[int(0.99*float64(len(offs)-1))]
 	}
 	moved := 0
 	for _, c := range C {
@@ -399,12 +435,16 @@ func (r *MosaicResult) text(st mosStat, moved int) {
 	add := func(f string, a ...interface{}) { r.Text = append(r.Text, fmt.Sprintf(f, a...)) }
 	switch r.State {
 	case "fliessend":
-		add("Die Zellen sind so gleichmäßig, wie es im Modell nur entsteht, wenn sie sich frei gegeneinander verschieben können.")
-		add("Folge im Modell: Ein örtlicher Zellverlust verteilt sich über die Fläche. Die Zählung an einer Stelle steht dann für die Umgebung.")
+		add("Die Zellen sind so gleichmäßig, wie es im Modell nur entsteht, wenn sie sich frei gegeneinander verschieben konnten.")
+		add("Folge im Modell: Nur wenn die Zellen auch weiter wandern, verteilt sich ein örtlicher Zellverlust über die Fläche. Ob sie das tun, zeigt das Foto nicht.")
 	case "eingerastet":
 		add("Die Zellform entspricht dem ruhenden Mosaik des Modells: Kleine Verschiebungen gleichen sich nicht mehr aus.")
 		add("Folge im Modell: Ein örtlicher Zellverlust bleibt örtlich. Eine Zählung an dieser Stelle kann einen Schaden daneben übersehen.")
 		add("Ein früherer, inzwischen beruhigter Zellverlust ist an der Form nicht zu erkennen, nur an der Dichte.")
+	case "ausgeglichen":
+		add("Die Zellen sind geordnet; für einen frischen, verstreuten Zellverlust spricht nichts. Ein ruhendes und ein fließendes Mosaik sehen bei dieser Zellzahl und diesen Zählfehlern gleich aus.")
+		add("Ob eine Zählung an dieser Stelle für die Umgebung steht, bleibt damit offen. Ein früherer, beruhigter Zellverlust ist nur an der Dichte zu erkennen.")
+		add("Mehr Zellen, keine vergessenen Zellen und ein kleinerer Klickfehler können die beiden trennen.")
 	case "bewegung":
 		if r.LossLo == r.LossHi {
 			add("Die Unordnung entspricht im Modell einem frischen, verstreuten Zellverlust von etwa %.0f %%, der noch nicht ausgeglichen ist.", r.LossLo)
@@ -413,9 +453,9 @@ func (r *MosaicResult) text(st mosStat, moved int) {
 		}
 		add("Andere Ursachen ungleicher Zellen (z. B. Kontaktlinsen, Diabetes, Guttae) kennt das Modell nicht; sie sehen in dieser Auswertung gleich aus.")
 	case "fremd":
-		add("Die Zellform weicht stärker ab, als Zellzahl und Klickfehler erklären. Bitte die Punkte prüfen (vergessene oder doppelte Zellen, schräge Aufnahme). Sonst folgt dieses Endothel nicht den Regeln des Modells.")
+		add("Die Zellform weicht stärker ab, als Zellzahl und Zählfehler erklären. Bitte die Punkte prüfen (vergessene oder doppelte Zellen, schräge Aufnahme). Sonst folgt dieses Endothel nicht den Regeln des Modells.")
 	default:
-		add("Mehr Zellen oder ein kleinerer Klickfehler können die Zustände trennen.")
+		add("Mehr Zellen, keine vergessenen Zellen und ein kleinerer Klickfehler können die Zustände trennen.")
 	}
 	add("%d von %d ausgewerteten Zellen liegen weiter neben ihrem Schwerpunkt als 99 %% der Zellen eines ruhenden Mosaiks (rot); in Ruhe wären es etwa %.0f.", moved, st.N, 0.01*float64(st.N))
 }
@@ -474,28 +514,28 @@ func mahal(c [4][4]float64, z, m [4]float64) (d, det float64) {
 }
 
 // MosaicExample: künstliches Foto in bekanntem Zustand (für Probelauf und Tests), Zellmitten in Bildpunkten.
-// Rückgabe: Zellgrenzen zum Zeichnen, Mitten der Zellen im Inneren, Maßstab (µm je Bildpunkt), Bildgröße.
-func MosaicExample(state string, seed int64) (cells [][][2]float64, pts [][2]float64, um, width, height float64) {
+// Rückgabe: Zellgrenzen zum Zeichnen, Mitten der Zellen im Inneren, Maßstab (µm je Bildpunkt), Klickfehler (Bildpunkte),
+// Bildgröße.
+func MosaicExample(state string, seed int64) (cells [][][2]float64, pts [][2]float64, um, click, width, height float64) {
 	rng := rand.New(rand.NewSource(seed))
-	kind, v, rho := mosRest, 0.0, 2400.0
+	kind, v, rho, n := mosRest, 0.0, 2400.0, 500
 	switch state {
 	case "fliessend":
-		kind, v = mosFlow, 60
+		kind, v = mosFlow, 150
 	case "bewegung":
-		kind, v, rho = mosMove, 0.4, 1400
+		kind, v, rho, n = mosMove, 0.55, 1400, 900 // auch nach dem Verlust größer als der Bildausschnitt
 	}
-	r := refSheet(kind, v, 900, rng)
+	r := refSheet(kind, v, n, rng)
 	const w, h = 14.0, 10.5 // Bildausschnitt in Zellabständen
 	um = 0.5
 	k := math.Sqrt(1e6/rho) / um
-	width, height = w*k, h*k
+	width, height, click = w*k, h*k, 0.04*k
 	var X, Y []float64
 	for i := range r.x {
 		if r.px[i] < w+4 && r.py[i] < h+4 {
 			X, Y = append(X, (r.px[i]-2)*k), append(Y, (r.py[i]-2)*k)
 		}
-		// geklickt mit 4 % Fehler
-		if u, v := (r.x[i]-2+0.04*rng.NormFloat64())*k, (r.y[i]-2+0.04*rng.NormFloat64())*k; u > 0.3*k && v > 0.3*k && u < (w-0.3)*k && v < (h-0.3)*k {
+		if u, v := (r.x[i]-2)*k+click*rng.NormFloat64(), (r.y[i]-2)*k+click*rng.NormFloat64(); u > 0.3*k && v > 0.3*k && u < (w-0.3)*k && v < (h-0.3)*k {
 			pts = append(pts, [2]float64{u, v})
 		}
 	}
