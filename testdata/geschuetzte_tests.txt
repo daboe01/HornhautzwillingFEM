@@ -43,6 +43,10 @@ sim/TestInflationRate 13e85519db46970f
 sim/TestInterfaceSektor 67323fbdf521e33e
 sim/TestJodaGleichung 1f8f1dd1106688ab
 sim/TestKreuzstich cf7e55b3c63c4d75
+sim/TestMosaikBeispiele 4944c3855e14d124
+sim/TestMosaikGedaechtnis 50a0d5a37ef02482
+sim/TestMosaikUnsinn f0908a9643b0300f
+sim/TestMosaikZustand 25864f7f849f9d37
 sim/TestNanoindentation 916d4e5815381317
 sim/TestNarbeSektor 83df6fb597f5eea6
 sim/TestOrgankulturWolf bd76878cdff40ae8

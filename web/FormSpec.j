@@ -5,6 +5,7 @@
 
 /*
  * FormSpec.j – deklarative Beschreibung der Parameterformulare (Muster wie im Digitalen Augenzwilling).
+ * Abschnitte: ["sec", Titel, Schalter?, "fest" | "klapp"?] – „fest“ immer offen, „klapp“ aufklappbar ohne Schalter
  * Typen: sec (Abschnitt), sub (Trenner), num (Zahl), chk (Checkbox), pop (Auswahl), btn (Aktion), note (Hinweis), preset (Vorlagen)
  */
 
@@ -41,12 +42,82 @@ function AZProgressForm()
     ]];
 }
 
-function AZFormTabs()
+// Reiter Crosslinking: Einstellungen links, Ergebnis rechts
+function AZCxlForm()
 {
     var protocols = [["dresden", "Dresden 3 mW/cm² · 30 min · Riboflavin + HPMC"], ["iso", "Dresden · Riboflavin 0,1 % ohne Zusatz"],
                      ["dextran", "Dresden · Riboflavin + 20 % Dextran"], ["acc6", "beschleunigt 6 mW/cm² · 15 min"],
                      ["acc9", "beschleunigt 9 mW/cm² · 10 min"], ["acc18", "beschleunigt 18 mW/cm² · 5–6 min"],
                      ["acc30", "beschleunigt 30 mW/cm² · 3 min"], ["epion", "epi-on (Annahme)"], ["elza", "ELZA-PACE (individualisiert)"]];
+    return [
+        ["sec", "Corneales Crosslinking (CXL)", null, "fest"],
+        ["chk", "aktiv", "cxl.enable"],
+        ["pop", "Protokoll", "cxl.protocol", protocols],
+        ["num", "Behandlungszone Ø (mm)", "cxl.zoneMm", [4, 11]],
+        ["chk", "auf den Konus zentrieren", "cxl.centerOnCone"],
+        ["num", "Entquellung bis UV-Beginn (µm)", "cxl.soakUm", [-100, 150]],
+        ["note", "Wirkung: k1 der Kollagenfasern × 16,3 bei Dresden (Frigelli 2026), linear bis zur Demarkationslinie abfallend, radial gaußförmig. Andere Protokolle skaliert nach ΔE_HZ (Lohmüller 2025)."],
+        ["sec", "Endothel: Zellzahl und Grenze", null, "klapp"],
+        ["num", "Endothelzelldichte vorher (Zellen/mm²)", "cxl.endoCellsPerMm", [500, 4000]],
+        ["num", "hinnehmbarer Zelltod (%)", "cxl.endoLossMaxPct", [0.1, 20]],
+        ["num", "noch deckbare Dichte (Zellen/mm²)", "cxl.endoCoverMin", [200, 2000]],
+        ["num", "Schadensschwelle (Faktor)", "cxl.endoToleranceX", [0.25, 8]],
+        ["note", "Der hinnehmbare Zelltod gilt an der dünnsten Stelle. Faktor 1: Schadenskurve wie bei Kymionis 2012."],
+        ["sec", "Endothel: Reserve und Pupille", null, "klapp"],
+        ["chk", "Höchstdauer nach Reserve und Pupille beurteilen", "cxl.endoByReserve"],
+        ["num", "Pupille: mindestens (Zellen/mm²)", "cxl.endoReservePupil", [300, 3500]],
+        ["num", "außerhalb: mindestens (Zellen/mm²)", "cxl.endoReserveOut", [300, 3500]],
+        ["num", "Pupille Ø (mm)", "cxl.pupilMm", [2, 8]],
+        ["num", "Pupillenmitte x (mm)", "cxl.pupilXMm", [-2, 2]],
+        ["num", "Pupillenmitte y (mm)", "cxl.pupilYMm", [-2, 2]],
+        ["sec", "Dünne Hornhaut: vorher quellen", null, "klapp"],
+        ["num", "Stroma quellen auf (µm, 0 = nicht)", "cxl.swellToUm", [0, 600]],
+        ["chk", "mit hypoosmolarem Riboflavin (statt sterilem Wasser)", "cxl.swellRibo"],
+        ["num", "Halbwertszeit Rückgang (min)", "cxl.swellHalfMin", [0, 120]],
+        ["note", "Hypoosmolares Riboflavin quillt das Stroma vor der Bestrahlung auf. Das schützt das Endothel, die vernetzte Schicht schrumpft aber beim Entquellen wieder mit. Halbwertszeit 0: Die Quellung hält an."],
+        ["sec", "Bestrahlung und Lage von Hand", null, "klapp"],
+        ["num", "Stärke (mW/cm², 0 = Protokoll)", "cxl.irradMWcm2", [0, 30]],
+        ["num", "Dauer (min, 0 = Protokoll)", "cxl.minutes", [0, 60]],
+        ["num", "Demarkation (µm, 0 = Protokoll)", "cxl.depthUm", [0, 450]],
+        ["num", "Zentrum x (mm, ohne Konus)", "cxl.xMm", [-3, 3]],
+        ["num", "Zentrum y (mm, ohne Konus)", "cxl.yMm", [-3, 3]]
+    ];
+}
+
+// Reiter Organkultur: Einstellungen links, Ergebnis rechts
+function AZCultureForm()
+{
+    return [
+        ["sec", "Organkultur (Hornhautbank)", null, "fest"],
+        ["chk", "aktiv", "culture.enable"],
+        ["num", "Medium I: Dauer (Tage)", "culture.daysI", [0, 34]],
+        ["num", "Medium II (Dextran): Dauer (h)", "culture.hoursII", [1, 168]],
+        ["num", "Endothelpumpe (kPa, 0 = ausgefallen)", "culture.pumpKPa", [0, 12]],
+        ["num", "Dicke beim Umsetzen (µm, 0 = Modell)", "culture.startIIUm", [0, 1800]],
+        ["num", "Wirkliche Zelldichte (Zellen/mm²)", "culture.cellsPerMm2", [300, 4500]],
+        ["chk", "Falten nehmen die überschüssige Fläche auf", "culture.foldsAbsorb"],
+        ["note", "An: Die gezählte Dichte auf ebenen Stellen hängt nicht von der Dicke ab (Standard). Aus: glatte Hinterfläche, rund 3 % mehr gezählte Zellen je 100 µm Quellung."],
+        ["note", "Rechnet, wie die Hornhaut in Medium I quillt und in Medium II entquillt, wann Falten der Descemet-Membran verschwinden und wie sich die gezählte Zelldichte dadurch verschiebt. Ausgangsdicke ist die zentrale Dicke im Reiter Auge; das Auge in den anderen Reitern bleibt unverändert."],
+        ["sec", "Endothel auf Zellebene", null, "klapp"],
+        ["chk", "Zellmosaik rechnen", "culture.cells"],
+        ["num", "Zelltod auf flachen Stellen (%/Tag)", "culture.deathPct", [0, 20]],
+        ["num", "Zelltod an der Falte (Vielfaches)", "culture.foldFactor", [1, 100]],
+        ["num", "Breite des Faltenstreifens (µm)", "culture.foldBandUm", [20, 1000]],
+        ["num", "Abstand der Falten (µm)", "culture.foldSpaceUm", [100, 3000]],
+        ["chk", "Mosaik fließt dauerhaft (sonst verklemmt)", "culture.flow"],
+        ["num", "Verletzung: Streifen (mm, 0 = keine)", "culture.woundMm", [0, 2]],
+        ["note", "Jede Zelle ist ein Voronoi-Gebiet, ihr Mittelpunkt wandert zum Schwerpunkt. Verklemmt heißt: Kleine Verschiebungen gleichen sich nicht mehr aus, wie nach Wundschluss in Organkultur gemessen. Standard an der Falte: 3,7-facher Zelltod (Albon 2000). Die Sterberate stammt nur der Größenordnung nach aus Zellzählungen in der Hornhautbank, der Faltenabstand ist angenommen."],
+        ["sec", "Medien und Durchlässigkeit", null, "klapp"],
+        ["num", "Medium I: Kolloiddruck (kPa)", "culture.colloidIKPa", [0, 15]],
+        ["num", "Medium II: Kolloiddruck (kPa)", "culture.colloidIIKPa", [0, 20]],
+        ["num", "Ruhende Schicht (mm)", "culture.layerMm", [0, 15]],
+        ["num", "Durchlässigkeit Endothel (%)", "culture.endoLeakPct", [10, 1000]],
+        ["note", "Dextran-Druck und ruhende Schicht sind an Wolf 2009 angepasst, die übrigen Stoffwerte stammen aus der Literatur."]
+    ];
+}
+
+function AZFormTabs()
+{
     var kinds = [["lasik", "LASIK"], ["prk", "PRK"], ["smile", "SMILE"]];
     var tabs = [];
 
@@ -161,64 +232,11 @@ function AZFormTabs()
         ["num", "Zunahme der Stromadicke (µm)", "edema.stromaUm", [0, 900]],
         ["chk", "Epithelödem (Mikrozysten)", "edema.epithelial"],
         ["chk", "ohne Augendruck (Organkultur) – für Descemet-Falten", "edema.organCulture"],
-        ["note", "Das Stroma quillt, Kollagen und Matrix bleiben erhalten (verdünnt): die Hornhaut wird dicker, aber kaum steifer. Die Hinterfläche wird dabei kleiner, die Descemet-Membran gestaucht; über der kritischen Stauchung bilden sich Falten (Karte und Kennzahlen). Unter der Goldmann-Platte gibt das gequollene Gewebe in der Dicke nach: Goldmann misst trotz dickerer Hornhaut zu wenig, um so mehr, je höher der Druck (Modellannahme, abgestimmt an Neuburger 2013 und Kontadakis 2020). Die zentrale Dicke im Reiter Auge ist die Dicke vor dem Ödem."],
-        ["sec", "Organkultur (Hornhautbank)"],
-        ["chk", "aktiv", "culture.enable"],
-        ["num", "Medium I: Dauer (Tage)", "culture.daysI", [0, 34]],
-        ["num", "Medium II (Dextran): Dauer (h)", "culture.hoursII", [1, 168]],
-        ["num", "Endothelpumpe (kPa, 0 = ausgefallen)", "culture.pumpKPa", [0, 12]],
-        ["num", "Dicke beim Umsetzen (µm, 0 = Modell)", "culture.startIIUm", [0, 1800]],
-        ["num", "Wirkliche Zelldichte (Zellen/mm²)", "culture.cellsPerMm2", [300, 4500]],
-        ["chk", "Falten nehmen die überschüssige Fläche auf", "culture.foldsAbsorb"],
-        ["note", "An: Die gezählte Dichte auf ebenen Stellen hängt nicht von der Dicke ab (Standard). Aus: glatte Hinterfläche, rund 3 % mehr gezählte Zellen je 100 µm Quellung."],
-        ["sub", "Endothel auf Zellebene"],
-        ["chk", "Zellmosaik rechnen", "culture.cells"],
-        ["num", "Zelltod auf flachen Stellen (%/Tag)", "culture.deathPct", [0, 20]],
-        ["num", "Zelltod an der Falte (Vielfaches)", "culture.foldFactor", [1, 100]],
-        ["num", "Breite des Faltenstreifens (µm)", "culture.foldBandUm", [20, 1000]],
-        ["num", "Abstand der Falten (µm)", "culture.foldSpaceUm", [100, 3000]],
-        ["chk", "Mosaik fließt dauerhaft (sonst verklemmt)", "culture.flow"],
-        ["num", "Verletzung: Streifen (mm, 0 = keine)", "culture.woundMm", [0, 2]],
-        ["note", "Jede Zelle ist ein Voronoi-Gebiet, ihr Mittelpunkt wandert zum Schwerpunkt. Verklemmt heißt: Kleine Verschiebungen gleichen sich nicht mehr aus, wie nach Wundschluss in Organkultur gemessen. Standard an der Falte: 3,7-facher Zelltod (Albon 2000). Die Sterberate stammt nur der Größenordnung nach aus Zellzählungen in der Hornhautbank, der Faltenabstand ist angenommen."],
-        ["sub", "Details: Medien und Endothel"],
-        ["num", "Medium I: Kolloiddruck (kPa)", "culture.colloidIKPa", [0, 15]],
-        ["num", "Medium II: Kolloiddruck (kPa)", "culture.colloidIIKPa", [0, 20]],
-        ["num", "Ruhende Schicht (mm)", "culture.layerMm", [0, 15]],
-        ["num", "Durchlässigkeit Endothel (%)", "culture.endoLeakPct", [10, 1000]],
-        ["note", "Rechnet, wie die Hornhaut in Medium I quillt und in Medium II entquillt, wann Falten der Descemet-Membran verschwinden und wie sich die gezählte Zelldichte allein durch die Formänderung verschiebt (Ergebnis-Reiter Organkultur). Ausgangsdicke ist die zentrale Dicke im Reiter Auge. Dextran-Druck und ruhende Schicht sind an Wolf 2009 angepasst, die übrigen Stoffwerte stammen aus der Literatur. Das Auge in den anderen Reitern bleibt unverändert."]
+        ["note", "Das Stroma quillt, Kollagen und Matrix bleiben erhalten (verdünnt): die Hornhaut wird dicker, aber kaum steifer. Die Hinterfläche wird dabei kleiner, die Descemet-Membran gestaucht; über der kritischen Stauchung bilden sich Falten (Karte und Kennzahlen). Unter der Goldmann-Platte gibt das gequollene Gewebe in der Dicke nach: Goldmann misst trotz dickerer Hornhaut zu wenig, um so mehr, je höher der Druck (Modellannahme, abgestimmt an Neuburger 2013 und Kontadakis 2020). Die zentrale Dicke im Reiter Auge ist die Dicke vor dem Ödem."]
     ]]);
 
     tabs.push(["Eingriffe", [
-        ["note", "Die Eingriffe sind kombinierbar und werden in klinischer Reihenfolge angewandt: refraktiver Eingriff, Relaxationsschnitte, CXL, Nähte. Alle Kennzahlen zeigen vorher → nachher."],
-        ["sec", "Corneales Crosslinking (CXL)"],
-        ["chk", "aktiv", "cxl.enable"],
-        ["pop", "Protokoll", "cxl.protocol", protocols],
-        ["num", "Behandlungszone Ø (mm)", "cxl.zoneMm", [4, 11]],
-        ["chk", "auf den Konus zentrieren", "cxl.centerOnCone"],
-        ["sub", "Details"],
-        ["num", "Zentrum x (mm, ohne Konus)", "cxl.xMm", [-3, 3]],
-        ["num", "Zentrum y (mm, ohne Konus)", "cxl.yMm", [-3, 3]],
-        ["num", "Demarkationstiefe (µm, 0 = Protokoll)", "cxl.depthUm", [0, 450]],
-        ["sub", "Dünne Hornhaut: Quellen und Bestrahlung anpassen"],
-        ["note", "Hypoosmolares Riboflavin quillt das Stroma vor der Bestrahlung auf. Das schützt das Endothel, die vernetzte Schicht schrumpft aber beim Entquellen wieder mit."],
-        ["num", "Entquellung bis UV-Beginn (µm, 0 = keine)", "cxl.soakUm", [-100, 150]],
-        ["num", "Stroma vor der Bestrahlung quellen auf (µm, 0 = nicht)", "cxl.swellToUm", [0, 600]],
-        ["chk", "mit hypoosmolarem Riboflavin (statt sterilem Wasser)", "cxl.swellRibo"],
-        ["num", "Halbwertszeit des Quellungsrückgangs (min, 0 = hält an)", "cxl.swellHalfMin", [0, 120]],
-        ["num", "Bestrahlungsstärke (mW/cm², 0 = Protokoll)", "cxl.irradMWcm2", [0, 30]],
-        ["num", "Bestrahlungsdauer (min, 0 = Protokoll)", "cxl.minutes", [0, 60]],
-        ["sub", "Endothel nach der Bestrahlung"],
-        ["num", "Endothelzelldichte vorher (Zellen/mm²)", "cxl.endoCellsPerMm", [500, 4000]],
-        ["num", "noch deckbare Dichte (Zellen/mm², größte Zellausbreitung)", "cxl.endoCoverMin", [200, 2000]],
-        ["num", "hinnehmbarer Zelltod an der dünnsten Stelle (%)", "cxl.endoLossMaxPct", [0.1, 20]],
-        ["num", "Schadensschwelle × (1 = an Kymionis 2012 angepasst)", "cxl.endoToleranceX", [0.25, 8]],
-        ["chk", "Höchstdauer nach Reserve und Pupille beurteilen", "cxl.endoByReserve"],
-        ["num", "Mindestdichte in der Pupille (Zellen/mm²)", "cxl.endoReservePupil", [300, 3500]],
-        ["num", "Mindestdichte außerhalb (Zellen/mm²)", "cxl.endoReserveOut", [300, 3500]],
-        ["num", "Pupille Ø (mm)", "cxl.pupilMm", [2, 8]],
-        ["num", "Pupillenmitte x (mm)", "cxl.pupilXMm", [-2, 2]],
-        ["num", "Pupillenmitte y (mm)", "cxl.pupilYMm", [-2, 2]],
-        ["note", "Wirkung: k1 der Kollagenfasern × 16,3 bei Dresden (Frigelli 2026), linear bis zur Demarkationslinie abfallend, radial gaußförmig. Andere Protokolle skaliert nach ΔE_HZ (Lohmüller 2025)."],
+        ["note", "Die Eingriffe sind kombinierbar und werden in klinischer Reihenfolge angewandt: refraktiver Eingriff, Relaxationsschnitte, Crosslinking, Nähte. Alle Kennzahlen zeigen vorher → nachher. Das Crosslinking steht im Reiter „Crosslinking“ auf der rechten Seite."],
         ["sec", "Refraktive Chirurgie (LASIK / PRK / SMILE)"],
         ["chk", "aktiv", "refractive.enable"],
         ["pop", "Verfahren", "refractive.kind", kinds],

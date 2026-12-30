@@ -427,7 +427,7 @@ func ablDepth(corrD, oz, r float64) float64 {
 func cxlSVG(pl cornea.Plan) string {
 	mins, um, mw := pl.B.EndoCourse(120)
 	const W, HH = 720.0, 290.0
-	lo, hi := math.Floor(pl.EndUm/50)*50-50, math.Ceil(pl.UVStartUm/50)*50+50
+	lo, hi := math.Floor(math.Min(pl.EndUm, pl.DepthUm)/50)*50-50, math.Ceil(pl.UVStartUm/50)*50+50
 	a := newChart(W, HH, 0, pl.B.Minutes, lo, hi)
 	a.axes(ticks(0, pl.B.Minutes, 6), ticks(lo, hi, 6), fmtv(0), fmtv(0), "Minuten der Bestrahlung", "dünnstes Stroma (µm)", "Crosslinking: Stromadicke während der Bestrahlung")
 	a.line([]float64{0, pl.B.Minutes}, []float64{pl.DepthUm, pl.DepthUm}, cS2, "4 3", 1.6)

@@ -22,6 +22,12 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
 
 ## Highlights
 
+- **Endothelfoto beurteilen:** Foto laden, Zellmitten anklicken, und das Programm vergleicht die Zellform mit Mosaiken des
+  Zellmodells in bekanntem Zustand: fließend (ausgeglichen), eingerastet (in Ruhe) oder in Bewegung (frisch gestört). Mit
+  Maßstab dazu Dichte und Reserve. Das Foto bleibt im Browser. Auch über `POST /api/endothel`
+  (`{"points": [[x, y], …], "umPerPx": 0.5, "clickPx": 1.2}`, Maßstab und Klickfehler wahlweise).
+- **Aufgeräumte Oberfläche:** Crosslinking und Organkultur haben Einstellungen und Ergebnis jetzt zusammen in ihrem Reiter;
+  ein Punkt vor dem Namen zeigt, was eingeschaltet ist.
 - **Pentacam-Ausdrucke einlesen:** „4 Maps Refractive“ als PNG, JPEG oder PDF. Farben und aufgedruckte Zahlen werden in µm
   zurückgerechnet und gegeneinander geprüft, das Auge des Zwillings wird an Vorderfläche und Dicke angepasst, dazu die
   individuelle Crosslinking-Grenze. In der Oberfläche, über `POST /api/pentacam` und als Stapellauf für ganze Kohorten

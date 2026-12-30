@@ -14,6 +14,7 @@
 
 @import "FormSpec.j"
 @import "Presets.j"
+@import "Endothelfoto.j"
 
 // --------------------------------------------------------------------------------
 // JS-Hilfsfunktionen
@@ -24,6 +25,7 @@ var AZTreeMode = false;
 var AZNoAuto = false;   // Felder ohne automatisches Neurechnen (Druckreihe)
 var AZSeriesHeaderH = 206;
 var AZProgressHeaderH = 190;
+var AZSideFormW = 424;
 var AZQuietPush = false;
 var AZSchemSeq = 0, AZSchemKey = null, AZSchemTimer = null;
 
@@ -357,6 +359,8 @@ var AZLabelFont = nil;
     CPString        lastSeriesKey;
     CPView          seriesHeader;
     CPTextField     seriesState;
+    CPScrollView    cxlForm;
+    CPScrollView    cultureForm;
     CPView          progressHeader;
     CPTextField     progressState;
     CPString        lastProgressSvg;
@@ -380,7 +384,7 @@ var AZLabelFont = nil;
         bounds = [contentView bounds],
         W = CGRectGetWidth(bounds),
         H = CGRectGetHeight(bounds),
-        leftW = 520.0,
+        leftW = 440.0,
         barH = 48.0;
 
     [contentView setBackgroundColor:[CPColor colorWithHexString:@"f4f4f4"]];
@@ -545,6 +549,30 @@ var AZLabelFont = nil;
     }
     [self _buildSeriesForm];
     [self _buildProgressForm];
+    [self _buildSideForm:AZCxlForm() into:cxlForm];
+    [self _buildSideForm:AZCultureForm() into:cultureForm];
+}
+
+// Einstellungen links in einem Ergebnis-Reiter (Crosslinking, Organkultur)
+- (void)_buildSideForm:(CPArray)rows into:(CPScrollView)scroll
+{
+    var doc = [[CPView alloc] initWithFrame:CGRectMake(0, 0, AZSideFormW - 18, 100)];
+    var y = [self _buildRows:rows into:doc];
+    [doc setFrameSize:CGSizeMake(AZSideFormW - 18, y + 20)];
+    [scroll setDocumentView:doc];
+}
+
+// eingeschaltete Rechnungen sind am Reiter zu erkennen
+- (void)_markTabs
+{
+    if (!config) return;
+    for (var i = 0; i < [rightTabs numberOfTabViewItems]; i++)
+    {
+        var it = [rightTabs tabViewItemAtIndex:i], id = [it identifier],
+            on = (id === "Crosslinking" && config.cxl.enable) || (id === "Organkultur" && config.culture.enable),
+            t = (on ? "● " : "") + id;
+        if ([it label] !== t) [it setLabel:t];
+    }
 }
 
 - (void)_buildProgressForm
@@ -663,10 +691,11 @@ var AZLabelFont = nil;
             // Schalter des Abschnitts: explizit (["sec", Titel, "pfad" oder "pfad=wert"]),
             // sonst die Checkbox „aktiv“ bzw. eine Checkbox direkt unter der Überschrift
             var enablePath = r[2] || null;
-            for (var q = i + 1; !enablePath && q < rows.length && rows[q][0] !== "sec"; q++)
+            var how = r[3] || "";
+            for (var q = i + 1; !enablePath && how !== "klapp" && q < rows.length && rows[q][0] !== "sec"; q++)
                 if (rows[q][0] === "chk" && (rows[q][1] === "aktiv" || q === i + 1)) { enablePath = rows[q][2]; break; }
             // aufklappbar nur Abschnitte mit Schalter in den Baum-Reitern (Erkrankungen, Linse/IOL)
-            var collapsible = AZTreeMode && !!enablePath;
+            var collapsible = how === "klapp" || (how !== "fest" && AZTreeMode && !!enablePath);
             var open = collapsible ? AZLoad(key, false) : true;
             var b = null;
             if (collapsible)
@@ -925,6 +954,9 @@ var AZLabelFont = nil;
     [self _refreshTrees];
     [self _schematicSoon];
     [self _updateSeriesState];
+    // Ein- und Ausschalten im Ergebnis-Reiter rechnet gleich, sonst stünde dort weiter das alte Ergebnis
+    if (["cxl.enable", "culture.enable", "culture.cells"].indexOf(sender._azPath) >= 0)
+        [self _simulateSoon];
 }
 
 - (void)_popChanged:(id)sender
@@ -985,6 +1017,7 @@ var AZLabelFont = nil;
 {
     for (var i = 0; i < AZTrees.length; i++)
         [self _layoutTree:AZTrees[i]];
+    [self _markTabs];
 }
 
 - (float)_layoutTree:(JSObject)tree
@@ -1094,6 +1127,7 @@ var AZLabelFont = nil;
     [l setFont:AZLabelFont];
     [l setFrame:CGRectMake(p.x, p.y, 226, 20)];
     [l setLineBreakMode:CPLineBreakByTruncatingTail];
+    [l setToolTip:t];
     [doc addSubview:l];
 }
 
@@ -1305,14 +1339,46 @@ var AZLabelFont = nil;
     [rightTabs addTabViewItem:item];
 }
 
+- (CPScrollView)_sideTab:(CPString)label image:(CPString)name width:(float)W height:(float)H
+{
+    var v = [[CPView alloc] initWithFrame:CGRectMake(0, 0, W, H)],
+        form = [[CPScrollView alloc] initWithFrame:CGRectMake(0, 0, AZSideFormW, H)];
+    [form setAutohidesScrollers:YES];
+    [form setHasHorizontalScroller:NO];
+    [form setAutoresizingMask:CPViewHeightSizable];
+    [v addSubview:form];
+    [v addSubview:[self _imageScroll:name frame:CGRectMake(AZSideFormW, 0, W - AZSideFormW, H)]];
+    [self _tab:label view:v];
+    return form;
+}
+
+// gemessene Zelldichte aus dem Endothelfoto in beide Zellrechnungen übernehmen
+- (void)_useDensity:(float)d
+{
+    if (!config) return;
+    [self _pushFormsIntoConfig];
+    config.cxl.endoCellsPerMm = Math.min(4000, Math.max(500, d));
+    config.culture.cellsPerMm2 = Math.min(4500, Math.max(300, d));
+    [self _pullConfigIntoForms];
+    [self setStatus:@"Zelldichte " + d + "/mm² für Crosslinking und Organkultur übernommen."];
+}
+
 - (void)_buildResultTabs
 {
     var b = [rightTabs bounds],
         W = CGRectGetWidth(b), H = CGRectGetHeight(b) - 30;
-    var names = [["Topographie", "maps"], ["Schnittbild", "schematic"], ["Corvis ST", "corvis"], ["Tonometrie", "tonometry"],
-                 ["Nanoindentation", "ni"], ["Crosslinking", "cxl"], ["Organkultur", "culture"]];
+    var names = [["Topographie", "maps"], ["Schnittbild", "schematic"], ["Tonometrie", "tonometry"], ["Corvis ST", "corvis"],
+                 ["Indentation", "ni"]];
     for (var i = 0; i < names.length; i++)
         [self _tab:names[i][0] view:[self _imageScroll:names[i][1] frame:CGRectMake(0, 0, W, H)]];
+    cxlForm = [self _sideTab:@"Crosslinking" image:"cxl" width:W height:H];
+    cultureForm = [self _sideTab:@"Organkultur" image:"culture" width:W height:H];
+
+    // Endothelfoto: reine HTML-Ansicht in einer Cappuccino-Hülle
+    var ep = [[CPView alloc] initWithFrame:CGRectMake(0, 0, W, H)];
+    [self _tab:@"Endothelfoto" view:ep];
+    var me = self;
+    AZEndoView(ep._DOMElement, function(d) { [me _useDensity:d]; AZFlush(); });
 
     // Verlauf: Einstellungen oben (aus AZProgressForm), Ergebnis darunter
     var cp = [[CPView alloc] initWithFrame:CGRectMake(0, 0, W, H)];
@@ -1416,8 +1482,8 @@ var AZLabelFont = nil;
     [self _showSVG:"corvis" svg:r.corvisSvg];
     [self _showSVG:"tonometry" svg:r.tonometrySvg];
     [self _showSVG:"ni" svg:r.niSvg];
-    [self _showSVG:"cxl" svg:r.cxlSvg || '<svg xmlns="http://www.w3.org/2000/svg" width="760" height="70"><text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#666666"><tspan x="12" y="30">Crosslinking nicht aktiv &#8211; im Reiter &#8222;Eingriffe&#8220; den Abschnitt &#8222;Corneales Crosslinking (CXL)&#8220; einschalten (epi-off).</tspan></text></svg>'];
-    [self _showSVG:"culture" svg:r.cultureSvg || '<svg xmlns="http://www.w3.org/2000/svg" width="760" height="70"><text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#666666"><tspan x="12" y="30">Organkultur nicht aktiv – im Reiter „Erkrankungen“ den Abschnitt „Organkultur (Hornhautbank)“ einschalten.</tspan></text></svg>'];
+    [self _showSVG:"cxl" svg:r.cxlSvg || '<svg xmlns="http://www.w3.org/2000/svg" width="760" height="70"><text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#666666"><tspan x="12" y="30">Crosslinking nicht aktiv &#8211; links &#8222;aktiv&#8220; ankreuzen (epi-off).</tspan></text></svg>'];
+    [self _showSVG:"culture" svg:r.cultureSvg || '<svg xmlns="http://www.w3.org/2000/svg" width="760" height="70"><text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#666666"><tspan x="12" y="30">Organkultur nicht aktiv – links „aktiv“ ankreuzen.</tspan></text></svg>'];
     if (r.progressSvg)
     {
         lastProgressSvg = r.progressSvg;

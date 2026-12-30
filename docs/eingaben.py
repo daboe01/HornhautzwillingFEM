@@ -41,6 +41,10 @@ for z in open("../web/FormSpec.j", encoding="utf-8"):
         zeilen.append(r"\multicolumn{3}{l}{\rule{0pt}{4ex}\large\bfseries Reiter %s} \\" % tex(m[1]))
         reiter = m[1]
         continue
+    m = re.match(r'// Reiter (Crosslinking|Organkultur): ', z)
+    if m:
+        zeilen.append(r"\multicolumn{3}{l}{\rule{0pt}{4ex}\large\bfseries Ergebnis-Reiter %s} \\" % m[1])
+        continue
     m = re.match(r'\["(sec|sub)",\s*"([^"]+)"', z)
     if m:
         stil = r"\bfseries" if m[1] == "sec" else r"\itshape"
@@ -68,7 +72,8 @@ for z in open("../web/FormSpec.j", encoding="utf-8"):
 
 # Einstellungen der Ergebnis-Reiter stehen in FormSpec.j zuerst: ans Ende; Abschnitte ohne Felder weglassen
 k = next(i for i, z in enumerate(zeilen) if "Reiter Auge" in z)
-zeilen = zeilen[k:] + [r"\multicolumn{3}{l}{\rule{0pt}{4ex}\large\bfseries Ergebnis-Reiter Druckreihe und Verlauf} \\"] + zeilen[:k]
+c = next(i for i, z in enumerate(zeilen) if "Reiter Crosslinking" in z)
+zeilen = zeilen[k:] + zeilen[c:k] + [r"\multicolumn{3}{l}{\rule{0pt}{4ex}\large\bfseries Ergebnis-Reiter Druckreihe und Verlauf} \\"] + zeilen[:c]
 zeilen = [z for i, z in enumerate(zeilen) if not (r"{\bfseries" in z and (i + 1 == len(zeilen) or r"{\bfseries" in zeilen[i + 1] or "4ex" in zeilen[i + 1]))]
 
 with open("eingaben.tex", "w", encoding="utf-8") as f:

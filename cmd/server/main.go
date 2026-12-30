@@ -159,6 +159,34 @@ func main() {
 		log.Printf("series: %v", time.Since(t0).Round(time.Millisecond))
 		writeJSON(w, res)
 	})
+	// Endothelfoto: angeklickte Zellmitten → Zustand gemäß Zellmodell. Das Foto selbst bleibt im Browser.
+	mux.HandleFunc("/api/endothel", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			w.Header().Set("Allow", http.MethodPost)
+			http.Error(w, "nur POST", http.StatusMethodNotAllowed)
+			return
+		}
+		var q sim.MosaicRequest
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&q); err != nil {
+			fail(w, fmt.Errorf("Punkte nicht lesbar"))
+			return
+		}
+		res, err := sim.AnalyzeMosaic(q)
+		if err != nil {
+			fail(w, err)
+			return
+		}
+		writeJSON(w, res)
+	})
+	mux.HandleFunc("/api/endothel/beispiel", func(w http.ResponseWriter, r *http.Request) {
+		z := r.URL.Query().Get("zustand")
+		if z != "eingerastet" && z != "fliessend" && z != "bewegung" {
+			fail(w, fmt.Errorf("zustand: eingerastet, fliessend oder bewegung"))
+			return
+		}
+		c, p, um, b, h := sim.MosaicExample(z, time.Now().UnixNano())
+		writeJSON(w, map[string]interface{}{"cells": c, "points": p, "umPerPx": um, "width": b, "height": h})
+	})
 	// Pentacam-Ausdruck → Auge und individuelle Crosslinking-Grenze
 	mux.HandleFunc("/api/pentacam", pentacamHandler)
 	// Schnittbild aus der Konfiguration ohne Rechnung (live beim Editieren)

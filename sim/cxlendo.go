@@ -374,8 +374,12 @@ func safeSVG(c cornea.CXL, pl cornea.Plan) string {
 	// dieses Auge
 	x := math.Max(math.Min(pl.UVStartUm, hi), lo)
 	y := math.Min(pl.EndoMin, ymax)
-	fmt.Fprintf(&ch.b, `<circle cx="%.1f" cy="%.1f" r="5" fill="none" stroke="%s" stroke-width="2"/><text x="%.1f" y="%.1f" font-size="11" fill="%s" %s>dieses Auge: %s µm, %s min</text>`,
-		ch.X(x), ch.Y(y), cS1, ch.X(x)+9, ch.Y(y)+4, cS1, font, f0(pl.UVStartUm), f1(pl.EndoMin))
+	tx, ty, anchor := ch.X(x)+9, ch.Y(y)+4, "start"
+	if x > lo+0.6*(hi-lo) { // rechts ist kein Platz für die Schrift
+		tx, ty, anchor = ch.X(x)-4, ch.Y(y)+52, "end"
+	}
+	fmt.Fprintf(&ch.b, `<circle cx="%.1f" cy="%.1f" r="5" fill="none" stroke="%s" stroke-width="2"/><text x="%.1f" y="%.1f" font-size="11" fill="%s" text-anchor="%s" %s>dieses Auge: %s µm, %s min</text>`,
+		ch.X(x), ch.Y(y), cS1, tx, ty, cS1, anchor, font, f0(pl.UVStartUm), f1(pl.EndoMin))
 	ch.legend([][3]string{{"Höchstdauer (Standardschwelle)", cS1, ""}, {"bei halber / doppelter Schadensschwelle", cS2, "3 3"}, {"sub400-Nomogramm (Hafezi 2021)", cInk, "1 4"}}, 66, 40)
 	return ch.end()
 }
