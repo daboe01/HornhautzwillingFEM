@@ -74,7 +74,7 @@ spannungsfreie Referenz per Vorspannungsrechnung) mit virtuellen Messungen. Begl
   kritischen Stauchung (dünner Film auf nachgiebiger Unterlage, Membrandaten nach Danielsen 2004) bilden sich Falten.
   Karte, Faltenabstand und Vorlage für die Organkultur (≈ 1190 µm ohne Augendruck).
 - **Organkultur in der Hornhautbank:** Quellen im Medium I und Entquellen in Dextran aus dem Wassertransport durch Endothel,
-  Stroma und Epithel, mit oder ohne Endothelpumpe; Zeitpunkt, zu dem die Descemet-Falten verschwinden, und die Änderung der
+  Stroma und Epithel, mit oder ohne Endothelpumpe; Fläche in Descemet-Falten (an eigene Endothelbilder angepasst) und die Änderung der
   gezählten Zelldichte allein durch die Formänderung (Vergleich mit Wolf et al. 2009). Eigener Reiter und zwei Vorlagen.
 - **Endothel auf Zellebene:** Zellmosaik aus Voronoi-Gebieten, deren Mittelpunkte zum Schwerpunkt wandern; Zelltod an
   Descemet-Falten, wirklicher gegen auf flachen Stellen gezählten Verlust und Wundschluss (angepasst an Messungen in Organkultur).

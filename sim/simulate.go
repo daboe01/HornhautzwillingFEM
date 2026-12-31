@@ -284,7 +284,7 @@ func Simulate(cfg cornea.Config) (*Result, error) {
 			kv("Descemet-Falten", "keine")
 		}
 		if c.Edema.OrganCult {
-			res.Notes = append(res.Notes, "Descemet: ohne Augendruck gerechnet (Organkultur); Topographie und Messungen gelten weiter beim eingestellten IOP.")
+			res.Notes = append(res.Notes, "Descemet: ohne Augendruck gerechnet (Organkultur); Topographie und Messungen gelten weiter beim eingestellten IOP. Die Karte zeigt nur Falten aus der Quellung; in Bildern der Hornhautbank fanden sich Falten auch bei dünneren Hornhäuten (Abschnitt Organkultur).")
 		}
 	}
 	if pl := post.cxlPlan(); pl != nil && !pl.Pr.EpiOn {

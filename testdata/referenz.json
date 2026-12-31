@@ -858,7 +858,8 @@
    "Organkultur: nach 6 h Medium II Dicke (µm) / gezählte Zelldichte (gegenüber dem Umsetzen)": "995 / 2547 (-1,0 %)",
    "Organkultur: nach 24 h Medium II Dicke (µm) / gezählte Zelldichte (gegenüber dem Umsetzen)": "578 / 2322 (-9,8 %)",
    "Organkultur: nach 48 h Medium II Dicke (µm) / gezählte Zelldichte (gegenüber dem Umsetzen)": "512 / 2278 (-11,5 %)",
-   "Organkultur: Descemet-Falten im Medium II verschwinden nach (h)": "11  (unter ≈ 856 µm)"
+   "Organkultur: Fläche in Falten beim Umsetzen / nach 5 h / nach 24 h / nach 48 h (%, an eigene Bilder angepasst)": "60 / 52 / 21 / 15",
+   "Organkultur: Falten nur aus der Quellung (Theorie dünner Filme)": "bis 11 h nach dem Umsetzen  (über ≈ 856 µm)"
   },
   "warnungen": []
  },
@@ -880,7 +881,8 @@
    "Organkultur: nach 6 h Medium II Dicke (µm) / gezählte Zelldichte (gegenüber dem Umsetzen)": "517 / 2300 (0,0 %)",
    "Organkultur: nach 24 h Medium II Dicke (µm) / gezählte Zelldichte (gegenüber dem Umsetzen)": "490 / 2300 (0,0 %)",
    "Organkultur: nach 48 h Medium II Dicke (µm) / gezählte Zelldichte (gegenüber dem Umsetzen)": "490 / 2300 (0,0 %)",
-   "Organkultur: Descemet-Falten im Medium II": "keine"
+   "Organkultur: Fläche in Falten beim Umsetzen / nach 5 h / nach 24 h / nach 48 h (%, an eigene Bilder angepasst)": "24 / 16 / 13 / 13",
+   "Organkultur: Falten nur aus der Quellung (Theorie dünner Filme)": "keine"
   },
   "warnungen": []
  },
@@ -902,7 +904,8 @@
    "Organkultur: nach 6 h Medium II Dicke (µm) / gezählte Zelldichte (gegenüber dem Umsetzen)": "517 / 2300 (0,0 %)",
    "Organkultur: nach 24 h Medium II Dicke (µm) / gezählte Zelldichte (gegenüber dem Umsetzen)": "490 / 2300 (0,0 %)",
    "Organkultur: nach 48 h Medium II Dicke (µm) / gezählte Zelldichte (gegenüber dem Umsetzen)": "490 / 2300 (0,0 %)",
-   "Organkultur: Descemet-Falten im Medium II": "keine",
+   "Organkultur: Fläche in Falten beim Umsetzen / nach 5 h / nach 24 h / nach 48 h (%, an eigene Bilder angepasst)": "24 / 16 / 13 / 13",
+   "Organkultur: Falten nur aus der Quellung (Theorie dünner Filme)": "keine",
    "Endothel: Zellverlust in der Kultur wirklich / auf flachen Stellen gezählt (%)": "17,8 / 11,5",
    "Endothel: Dichte auf dem Faltenkamm am Ende (Zellen/mm²)": "1670",
    "Endothel: Zellform Umfang/√Fläche / Sechsecke (%) / Streuung der Zellfläche": "3,80 / 65 / 0,17",

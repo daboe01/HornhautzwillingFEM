@@ -6,6 +6,7 @@ package sim
 import (
 	"fmt"
 	"math"
+	"strings"
 	"sync"
 
 	"hornhautzwilling/cornea"
@@ -30,11 +31,29 @@ var (
 	CulCells   = 24
 )
 
+// Faltenfläche im Endothelbild, angepasst an eigene Bilder (Hornhautbank, ab 2019): Punktlücken des U-Net ab 1,5 % des Bildfelds;
+// in einer verblindeten Sichtprüfung lagen 50 von 60 auf Falten. Dieselben 234 Hornhäute zeigten im Medium I 24,4 % und ab dem Tag
+// nach dem Umsetzen 12,6 %. Der Zwilling rechnet dafür mit arbeitender Pumpe 621 und 490 µm. Der bleibende Teil hängt nicht von der
+// Quellung ab (Entnahme, Einspannung oder keine Falten). Die Filmtheorie (sim/descemet.go) ergäbe hier gar keine Falten.
+// Über etwa 650 µm ist der Verlauf nicht belegt; dass er sich der vollen Fläche nur nähert, ist eine Modellannahme.
+var (
+	CulFoldRest  = 0.126  // bleibender Flächenanteil
+	CulFoldRefUm = 490.0  // Dicke, bei der nur der bleibende Anteil übrig ist
+	CulFoldPerUm = 0.0011 // Zunahme je µm Quellung, bezogen auf die noch faltenfreie Fläche
+	CulFoldMaxUm = 650.0  // bis hier durch Bilder belegt
+)
+
+// culFoldArea: Anteil der Endothelfläche in Falten (%) bei gegebener Dicke, ohne Augendruck.
+func culFoldArea(um float64) float64 {
+	return 100 * (1 - (1-CulFoldRest)*math.Exp(-CulFoldPerUm*math.Max(um-CulFoldRefUm, 0)))
+}
+
 // CultureResult: Verlauf in beiden Medien.
 type CultureResult struct {
 	DayI, UmI, CountI  []float64 // Medium I: Tage, Dicke (µm), gezählte Zelldichte
 	HII, UmII, CountII []float64 // Medium II: Stunden, Dicke, gezählte Zelldichte
-	FoldUm             float64   // Dicke, ab der sich die Descemet-Membran faltet (0 = im gerechneten Bereich nie)
+	FoldI, FoldII      []float64 // Anteil der Fläche in Falten (%), an eigene Bilder angepasst
+	FoldUm             float64   // Filmtheorie: Dicke, ab der sich die Descemet-Membran faltet (0 = im gerechneten Bereich nie)
 	FoldEndH           float64   // Stunde im Medium II, ab der sie wieder glatt ist (−1 = bleibt gefaltet, 0 = von Anfang an glatt)
 	StartUm            float64
 	Notes, Warnings    []string
@@ -226,10 +245,12 @@ func RunCulture(cfg cornea.Config) (*CultureResult, error) {
 	}
 	for _, v := range r.UmI {
 		r.CountI = append(r.CountI, c.CellsPerMm*s.density(v))
+		r.FoldI = append(r.FoldI, culFoldArea(v))
 	}
 	r.FoldEndH = 0
 	for i, v := range r.UmII {
 		r.CountII = append(r.CountII, c.CellsPerMm*s.density(v))
+		r.FoldII = append(r.FoldII, culFoldArea(v))
 		if s.folded(v) {
 			r.FoldEndH = -1
 			if i < n {
@@ -239,7 +260,10 @@ func RunCulture(cfg cornea.Config) (*CultureResult, error) {
 	}
 	r.Notes = append(r.Notes, fmt.Sprintf("Organkultur: Wassertransport durch Endothel, Stroma und Epithel (Stoffwerte nach Klyce & Russell 1979); Dextran-Druck %s kPa und ruhende Schicht %s mm an Wolf 2009 angepasst (Standardwerte), Pumpe %s kPa.", f1(c.ColloidII), f1(c.LayerMm), f1(c.PumpKPa)),
 		"Gezählte Zelldichte: nur Formänderung der Hinterfläche, kein Zelltod; gilt für ebene Stellen zwischen den Falten (Modellannahme: dort bleibt die Stauchung bei der kritischen).")
-	r.Notes = append(r.Notes, "Faltenbeginn: nur aus der Quellung gerechnet. In der Organkultur werden Falten auch bei dünneren Hornhäuten beobachtet; Aufhängung, Einspannung und Vorgeschichte fehlen im Modell.")
+	r.Notes = append(r.Notes, "Faltenfläche: an Endothelbilder der Hornhautbank angepasst (Medium I und Tag nach dem Umsetzen), nicht aus der Mechanik gerechnet; etwa die Hälfte bleibt auch entquollen bestehen. Die Dicken dazu stammen aus dem Modell, nicht aus Messungen an denselben Hornhäuten.")
+	if hi > CulFoldMaxUm {
+		r.Notes = append(r.Notes, fmt.Sprintf("Faltenfläche über %.0f µm ist fortgeschrieben, nicht durch Bilder belegt.", CulFoldMaxUm))
+	}
 	if c.FoldsAbsorb {
 		r.Notes = append(r.Notes, "Annahme: Falten nehmen die überschüssige Fläche ganz auf. Die Zelldichte auf ebenen Stellen hängt dann nicht von der Dicke ab.")
 	}
@@ -268,13 +292,23 @@ func (r *CultureResult) metrics(c cornea.Culture) []KV {
 				fmt.Sprintf("%s / %s (%s %%)", f0(at(r.UmII, h)), f0(at(r.CountII, h)), fmtv(1)(100*(at(r.CountII, h)/r.CountII[0]-1))))
 		}
 	}
+	fl := []string{f0(r.FoldII[0])}
+	lab := "beim Umsetzen"
+	for _, h := range []float64{5, 24, 48} {
+		if h <= c.HoursII {
+			lab += fmt.Sprintf(" / nach %.0f h", h)
+			fl = append(fl, f0(at(r.FoldII, h)))
+		}
+	}
+	add("Organkultur: Fläche in Falten "+lab+" (%, an eigene Bilder angepasst)", strings.Join(fl, " / "))
+	const theo = "Organkultur: Falten nur aus der Quellung (Theorie dünner Filme)"
 	switch {
 	case r.FoldEndH == 0:
-		add("Organkultur: Descemet-Falten im Medium II", "keine")
+		add(theo, "keine")
 	case r.FoldEndH < 0:
-		add("Organkultur: Descemet-Falten im Medium II", "bis zum Ende")
+		add(theo, "bis zum Ende")
 	default:
-		add("Organkultur: Descemet-Falten im Medium II verschwinden nach (h)", f0(r.FoldEndH)+map[bool]string{true: "  (unter ≈ " + f0(r.FoldUm) + " µm)", false: ""}[r.FoldUm > 0])
+		add(theo, "bis "+f0(r.FoldEndH)+" h nach dem Umsetzen"+map[bool]string{true: "  (über ≈ " + f0(r.FoldUm) + " µm)", false: ""}[r.FoldUm > 0])
 	}
 	return kv
 }
@@ -284,6 +318,11 @@ var (
 	wolfH, wolfUm, wolfSD = []float64{0, 22, 44}, []float64{1194, 601, 513}, []float64{227, 99, 49}
 	wolfLossH, wolfLoss   = []float64{24, 30}, []float64{7.0, 7.4}
 )
+
+// Eigene Endothelbilder: Faltenfläche (%) im Medium I, am Tag des Umsetzens (Umsetzzeit unbekannt, laut Arbeitsanweisung nach
+// wenigstens 4–6 h) und am Tag danach. Der mittlere Wert ist nicht angepasst; er ist auf denselben Ausgangswert bezogen
+// (4016 Hornhäute, 22,5 → 16,9 %, also 75 % von 24,4 %).
+var foldBildH, foldBild = []float64{0, 5, 24}, []float64{24.4, 18.3, 12.6}
 
 func cultureSVG(c cornea.Culture, r *CultureResult) string {
 	hi := r.StartUm
@@ -303,7 +342,7 @@ func cultureSVG(c cornea.Culture, r *CultureResult) string {
 	fold := func(ch *chart) {
 		if r.FoldUm > 0 {
 			ch.line([]float64{ch.x0, ch.x1}, []float64{r.FoldUm, r.FoldUm}, cInk2, "4 3", 1)
-			fmt.Fprintf(&ch.b, `<text x="%.1f" y="%.1f" font-size="11" fill="%s" text-anchor="end" %s>Falten ab ≈ %.0f µm</text>`, W-20, ch.Y(r.FoldUm)-5, cInk2, font, r.FoldUm)
+			fmt.Fprintf(&ch.b, `<text x="%.1f" y="%.1f" font-size="11" fill="%s" text-anchor="end" %s>Filmtheorie: Falten ab ≈ %.0f µm</text>`, W-20, ch.Y(r.FoldUm)-5, cInk2, font, r.FoldUm)
 		}
 	}
 	var a string
@@ -352,5 +391,24 @@ func cultureSVG(c cornea.Culture, r *CultureResult) string {
 		}
 		fmt.Fprintf(&c3.b, `<circle cx="%.1f" cy="46" r="4" fill="%s"/><text x="%.1f" y="50" font-size="11" fill="%s" %s>gezählt (Wolf 2009)</text>`, W-230, cInk, W-218, cInk, font)
 	}
-	return stack(a, b, c3.end())
+	// Fläche in Falten
+	mx := r.FoldII[0]
+	bilder := math.Abs(r.StartUm-621) < 45
+	mx = math.Ceil((mx+4)/10) * 10
+	c4 := newChart(W, HH, 0, c.HoursII, 0, mx)
+	c4.axes(ticks(0, c.HoursII, 8), ticks(0, mx, 6), fmtv(0), fmtv(0), "Stunden im Medium II", "Fläche in Falten (%)", "Descemet-Falten im Endothelbild – an eigene Bilder angepasst")
+	c4.line(r.HII, r.FoldII, cS1, "", 2.2)
+	if bilder {
+		for i, h := range foldBildH {
+			if h <= c.HoursII {
+				fill := cInk
+				if i == 1 { // nicht angepasst: Vorhersage
+					fill = "#ffffff"
+				}
+				fmt.Fprintf(&c4.b, `<circle cx="%.1f" cy="%.1f" r="4" fill="%s" stroke="%s"/>`, c4.X(h), c4.Y(foldBild[i]), fill, cInk)
+			}
+		}
+		fmt.Fprintf(&c4.b, `<circle cx="%.1f" cy="46" r="4" fill="%s"/><text x="%.1f" y="50" font-size="11" fill="%s" %s>Bilder, angepasst</text><circle cx="%.1f" cy="62" r="4" fill="#ffffff" stroke="%s"/><text x="%.1f" y="66" font-size="11" fill="%s" %s>Bilder, nicht angepasst</text>`, W-230, cInk, W-218, cInk, font, W-230, cInk, W-218, cInk, font)
+	}
+	return stack(a, b, c4.end(), c3.end())
 }

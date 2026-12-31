@@ -385,6 +385,10 @@ um 0,7\,\%: keine Falten (\texttt{TestDescemetFalten}). Die Falten setzen im Zwi
 Stroma ein. Ihre Richtung und ihr Abstand hängen an der unsicheren Steifigkeit der Membran bei Stauchung (gemessen
 ist nur Zug) und am Bezugszustand.
 
+Eigene Endothelbilder der Hornhautbank widersprechen dieser Theorie in der Organkultur: Falten sind dort schon bei viel dünneren Hornhäuten
+die Regel. Der Abschnitt Organkultur rechnet die Faltenfläche deshalb nach diesen Bildern (Abschnitt~\ref{sec:organkultur}); Karte und
+Kennzahlen hier zeigen weiter nur die Falten, die die Quellung allein erzeugt.
+
 \begin{achtung}
 Die Ödem-Rechnung zeigt den Mechanismus der Fehlmessung; sie ist keine Korrekturformel für den gemessenen Augendruck.
 \end{achtung}
@@ -392,15 +396,15 @@ Die Ödem-Rechnung zeigt den Mechanismus der Fehlmessung; sie ist keine Korrektu
 % =====================================================================================
 \section{Organkultur: Quellen und Entquellen}\label{sec:organkultur}
 Der Abschnitt \ui{Organkultur (Hornhautbank)} rechnet, wie eine Spenderhornhaut in Medium~I quillt und in Medium~II
-(Dextran) entquillt, wann die Descemet-Falten verschwinden und wie sich die gezählte Endothelzelldichte allein durch die
+(Dextran) entquillt, wie viel der Fläche in Descemet-Falten liegt und wie sich die gezählte Endothelzelldichte allein durch die
 Formänderung verschiebt. Das Ergebnis steht im Reiter \ui{Organkultur} und unter \ui{Kennzahlen}; das Auge in den
 anderen Reitern bleibt unverändert.
 
 \begin{figure}[htbp]\centering
-\includegraphics[width=0.8\linewidth]{organkultur}
+\includegraphics[width=0.62\linewidth]{organkultur}
 \caption{Vorlage „Quellen und Entquellen nach Wolf 2009“: Pumpe ausgefallen, Umsetzen in Medium~II bei 1194\,µm. Punkte:
 Messwerte von Wolf 2009. Die Entquellkurve ist an die beiden Mittelwerte nach 22 und 44\,h angepasst, die Quellkurve und die
-Zelldichte sind Vorhersagen.}
+Zelldichte sind Vorhersagen. Die Faltenfläche ist über 650\,µm fortgeschrieben, nicht belegt.}
 \label{abb:organkultur}
 \end{figure}
 
@@ -437,6 +441,29 @@ sich nach 7 Tagen eine Dicke von 621\,µm ein (zweite Vorlage), mit 2\,kPa 726\,
 Größe, die eine gemessene Dicke in Medium~I am stärksten bestimmt; enthält das Medium selbst ein Kolloid (\ui{Medium I: Kolloiddruck}),
 wirkt es in dieselbe Richtung und lässt sich allein aus der Dicke nicht von der Pumpe trennen.
 
+\paragraph{Fläche in Falten.} Als Falte gilt im Endothelbild eine Fläche ohne erkannte Zellen ab 1,5\,\% des Bildfelds. In einer
+verblindeten Sichtprüfung lagen 50 von 60 solcher Stellen auf Falten. Unveröffentlichte Auswertung, Bilder ab 2019, dieselben Hornhäute
+vor und nach dem Umsetzen in Medium~II:
+\begin{center}\small
+\begin{tabular}{L{7.6cm}L{2.6cm}L{4.2cm}}
+\toprule
+Fläche in Falten (\texttt{TestOrgankulturFalten}) & Zwilling & Bilder \\
+\midrule
+Medium~I (angepasst) & 24,3\,\% & 24,4\,\% \\
+Tag nach dem Umsetzen (angepasst) & 12,6\,\% & 12,6\,\% (234 Hornhäute) \\
+Abnahme am Tag des Umsetzens nach 4 / 5 / 6\,h & 30 / 34 / 38\,\% & 25\,\% (4016 Hornhäute) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\includegraphics[width=0.66\linewidth]{faltenflaeche}
+\end{center}
+Gerechnet wird $A=1-(1-0{,}126)\,e^{-0{,}0011\,(d-490)}$ mit der Dicke $d$ in µm. Etwa die Hälfte der Faltenfläche hängt also nicht von der
+Quellung ab; sie kann von Entnahme und Einspannung stammen oder von Lücken, die keine Falten sind. Am Tag des Umsetzens nimmt sie im Zwilling
+etwas zu schnell ab; die Uhrzeit des Umsetzens ist nicht dokumentiert, laut Arbeitsanweisung liegen wenigstens 4 bis 6 Stunden dazwischen. Die
+Dicken (621 und 490\,µm, arbeitende Pumpe) stammen aus dem Modell, nicht aus Messungen an denselben Hornhäuten. Über etwa 650\,µm ist der Verlauf
+fortgeschrieben. Für eine einzelne Hornhaut ist die Faltenfläche kein Dickenmaß.
+
 \paragraph{Falten und gezählte Zelldichte.} Im Standard nehmen die Falten die überschüssige Fläche auf, die gezählte Dichte auf
 ebenen Stellen hängt dann nicht von der Dicke ab. Grund ist eine eigene, noch unveröffentlichte Auswertung mit vorab
 festgelegter Vorhersage: An Hornhäuten, die im Mittel nur mäßig entquollen (von rund 620 auf 480\,µm), war kein Einfluss der Dickenabnahme
@@ -445,7 +472,7 @@ glatter Hinterfläche; so ist die Vorlage nach Wolf eingestellt, und so gilt der
 zutrifft, ist offen: Wolf zählte nach dem Entquellen von 1194\,µm 7\,\% weniger Zellen, was zur glatten Hinterfläche passt, aber auch Zellverlust sein kann.
 
 Aus der Dicke folgt mit dem Schalenmodell die Stauchung der Hinterfläche
-(Abschnitt~\ref{sec:falten}). Bei Wolf verschwinden die Falten im Zwilling nach etwa 11\,h, sobald die Hornhaut dünner als
+(Abschnitt~\ref{sec:falten}). Nach der Theorie dünner Filme verschwinden die Falten bei Wolf nach etwa 11\,h, sobald die Hornhaut dünner als
 855\,µm ist. Dieselben Zellen sitzen auf der gequollenen Hornhaut auf kleinerer Fläche und liegen dichter; beim
 Entquellen sinkt die gezählte Dichte, ohne dass eine Zelle stirbt (\texttt{TestOrgankulturZelldichte}). Gezählt wird
 im Modell auf ebenen Stellen zwischen den Falten; dort bleibt die Stauchung nach der Theorie dünner Filme bei der
@@ -1256,6 +1283,7 @@ Protokolle\newline{\scriptsize\texttt{TestCXLProtokolle}} & Steifigkeit ×9,4 / 
 Ödem und Goldmann\newline{\scriptsize\texttt{TestGATOedem}} & Stroma +370\,µm: 17/33/50 → 8,1/14,6/19,7\,mmHg; +100\,µm: 15 → 10,0 (Epithelödem 8,4) & 7,7/14,6/17,4\,mmHg (Kontadakis 2020) \\
 Descemet-Falten\newline{\scriptsize\texttt{TestDescemetFalten}} & 1194\,µm ohne Druck: Stauchung 10,9\,\% > 6,0\,\%, Falten 100\,\%; +71\,µm: 1,1\,\% < 8,1\,\%; 510\,µm: 0,7\,\% & Falten in Organkultur, keine nach Entquellung (Wolf 2009, Zhao 2008) \\
 Organkultur, Dicke\newline{\scriptsize\texttt{TestOrgankulturWolf}} & 19 Tage 1289\,µm; Entquellung 22/44\,h 600/513\,µm & 1194\,$\pm$\,227; 601/513\,µm (Wolf 2009; Entquellung angepasst) \\
+Organkultur, Fläche in Falten\newline{\scriptsize\texttt{TestOrgankultur\-Falten}} & Medium~I 24,3\,\%, Tag danach 12,6\,\%; nach 4\,h $-30$\,\% & 24,4 und 12,6\,\% (angepasst); $-25$\,\% (eigene Bilder) \\
 Organkultur, Zelldichte\newline{\scriptsize\texttt{TestOrgankultur\-Zelldichte}} & nach 24/30\,h $-9{,}7$/$-10{,}8$\,\% & $-7{,}0$/$-7{,}4$\,\% (Wolf 2009) \\
 Endothelmosaik und Wunde\newline{\scriptsize\texttt{TestEndothelMosaik\-UndWunde}} & Form 3,80; 1-mm-Wunde zu nach 4,2 Tagen, 674/mm² & 3,87 (Brookes 2018), nicht erreicht; 4 Tage, 719/mm² (Bhogal 2016) \\
 Zellform gegen Handzählung\newline{\scriptsize\texttt{TestEndothelHand\-zaehlung}} & Streuung 0,218; Sechsecke 49\,\% & 0,208 und 0,219; 47,8 und 45,7\,\% (96 Bilder, angepasst) \\
@@ -1346,6 +1374,7 @@ Prognosen (Verlauf) ändern nie den Ausgangszustand.
   \item Ödem: Die Nachgiebigkeit in der Dicke ist eine Modellannahme, abgestimmt an zwei
         Ex-vivo-Studien (Spenderhornhäute, Schweineaugen); die Ausgangsdicke vor dem Ödem ist dort nicht gemessen; die Nachgiebigkeit wirkt nur in der Goldmann-Applanation, nicht im Luftstoß
         und nicht in der Nanoindentation. Ein Ödem nimmt der Zwilling als gleichmäßig über die Hornhaut an.
+  \item Falten in der Organkultur: Fläche an Bilder angepasst, nicht aus der Mechanik gerechnet; keine Dickenmessung an denselben Hornhäuten.
   \item Organkultur: Stoffwerte vom Kaninchen, Wassertransport nur über die Dicke (kein Rand, keine Sklera, keine
         Strömung im Medium), Salze und Stoffwechsel fehlen. Die ruhende Schicht ist erschlossen, nicht gemessen; sie kann auch für
         eine andere Bremse stehen. Die Streuung nach 44\,h ist im Zwilling viel zu klein, weil alle Hornhäute dieselbe

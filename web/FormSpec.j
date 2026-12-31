@@ -97,7 +97,7 @@ function AZCultureForm()
         ["num", "Wirkliche Zelldichte (Zellen/mm²)", "culture.cellsPerMm2", [300, 4500]],
         ["chk", "Falten nehmen die überschüssige Fläche auf", "culture.foldsAbsorb"],
         ["note", "An: Die gezählte Dichte auf ebenen Stellen hängt nicht von der Dicke ab (Standard). Aus: glatte Hinterfläche, rund 3 % mehr gezählte Zellen je 100 µm Quellung."],
-        ["note", "Rechnet, wie die Hornhaut in Medium I quillt und in Medium II entquillt, wann Falten der Descemet-Membran verschwinden und wie sich die gezählte Zelldichte dadurch verschiebt. Ausgangsdicke ist die zentrale Dicke im Reiter Auge; das Auge in den anderen Reitern bleibt unverändert."],
+        ["note", "Rechnet, wie die Hornhaut in Medium I quillt und in Medium II entquillt, wie viel der Fläche in Descemet-Falten liegt (an Endothelbilder der Hornhautbank angepasst; etwa die Hälfte bleibt auch entquollen) und wie sich die gezählte Zelldichte dadurch verschiebt. Ausgangsdicke ist die zentrale Dicke im Reiter Auge; das Auge in den anderen Reitern bleibt unverändert."],
         ["sec", "Endothel auf Zellebene", null, "klapp"],
         ["chk", "Zellmosaik rechnen", "culture.cells"],
         ["num", "Zelltod auf flachen Stellen (%/Tag)", "culture.deathPct", [0, 20]],

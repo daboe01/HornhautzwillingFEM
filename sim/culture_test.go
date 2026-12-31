@@ -79,3 +79,27 @@ func TestOrgankulturZelldichte(t *testing.T) {
 		t.Fatal("mit Falten darf die Dicke die Dichte auf ebenen Stellen nicht ändern")
 	}
 }
+
+// Fläche in Falten gegen eigene Endothelbilder (Hornhautbank, ab 2019): angepasst sind Medium I und der Tag nach dem Umsetzen,
+// der Tag des Umsetzens (Abnahme um 25 %, Aufnahme laut Arbeitsanweisung nach wenigstens 4–6 h) ist Vorhersage.
+func TestOrgankulturFalten(t *testing.T) {
+	c := cornea.Default()
+	c.Eye.AgeY = 70
+	c.Culture.Enable, c.Culture.DaysI, c.Culture.PumpKPa = true, 7, 4.9
+	r, err := RunCulture(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := func(h float64) float64 { return linInterp(r.HII, r.FoldII, h) }
+	drop := func(h float64) float64 { return 100 * (1 - at(h)/at(0)) }
+	t.Logf("Medium I %.0f µm: %.1f %% (Bilder 24,4); nach 24 h %.1f %% (12,6); Abnahme nach 3 / 4 / 5 / 6 h %.0f / %.0f / %.0f / %.0f %% (Bilder 25 %%, nicht angepasst); Filmtheorie: Ende nach %.0f h", r.StartUm, at(0), at(24), drop(3), drop(4), drop(5), drop(6), r.FoldEndH)
+	if math.Abs(at(0)-24.4) > 1 || math.Abs(at(24)-12.6) > 0.5 {
+		t.Fatal("angepasste Faltenfläche verfehlt")
+	}
+	if drop(4) < 15 || drop(4) > 40 {
+		t.Fatal("Tag des Umsetzens passt nicht zu den Bildern")
+	}
+	if culFoldArea(1194) > 80 || culFoldArea(1194) < culFoldArea(700) {
+		t.Fatal("Fortschreibung unplausibel")
+	}
+}
